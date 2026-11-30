@@ -26,7 +26,11 @@ Claude kiểm trong khung trình duyệt bằng dữ liệu giả, chủ dự á
 4. Kiểm `https://haidang21ktvptu.github.io/vptu-mvp-task/phien-ban.json` ghi `v3.36.0`, rồi merge PR phát hành bằng **merge commit**.
 5. Sau khi đã gắn thẻ, không đẩy thêm commit lên nhánh phát hành cho tới khi xong.
 
+**Kết quả 30/11/2026:** chủ dự án gửi câu xác nhận lúc 14:35, đẩy thẻ lúc 14:40, duyệt lúc 14:43. Lượt triển khai đạt lúc 14:50: sao lưu `prod-20261130-0743-v3.36.0`, áp đúng ba migration 0140, 0141, 0142, smoke đạt, thẻ `production` = `5f9fa4d`, `phien-ban.json` ghi `v3.36.0`. PR phát hành #222 merge bằng merge commit `36ee0dc`.
+
 ## Bước 3. Sau khi triển khai
+Thứ tự làm ngày 30/11: mục 2 (kiểm production) trước để xác nhận bản vừa lên chạy đúng, rồi mục 1 (bổ sung ngày hoàn thành), sau đó xem lại một việc có ghi "(bổ sung)".
+
 1. **Bổ sung ngày hoàn thành** (CAU-HOI V-2): GitHub, mục Actions, workflow "Bổ sung ngày hoàn thành", ở "Use workflow from" chọn **thẻ `v3.36.0`** (không chọn `main`), môi trường `production`, thao tác `xem-truoc`; duyệt lượt chạy. Phần Summary ghi số việc sẽ được ghi ngày, số bị từ chối kèm mã việc, số đúng hạn và trễ hạn sau khi ghi. Chủ dự án xem số, đồng ý thì chạy lại với thao tác `thuc-hien`. Cần bỏ thì chạy `hoan-tac` (chỉ bỏ ngày còn mang dấu bổ sung).
 2. **Claude kiểm production, chỉ xem** (qua phiên của chủ dự án): số phiên bản ở chân menu; Tổng quan; chuông hai thẻ; Cần xử lý; Nhiệm vụ; Báo cáo; một việc có ngày hoàn thành ghi "(bổ sung)" sau bước 1.
 3. **Báo cho cán bộ các thay đổi chính**: menu chia bốn nhóm, bấm tên nhóm để thu gọn; Tổng quan mới, bấm con số để xem danh sách; chuông có hai thẻ "Cần đồng chí xử lý" và "Để biết"; bánh răng có "Cỡ chữ lớn" và "Hiệu ứng chuyển động"; danh sách dài có nút "Xem tất cả"; trên điện thoại bấm "Lọc, sắp xếp" để mở các ô lọc.
