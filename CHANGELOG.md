@@ -1093,3 +1093,10 @@ Yêu cầu gốc: tách rõ thông báo Nhắn tin khỏi thông báo Chỉ đ�
 - Báo cáo: bảng xếp khối ở màn hẹp (≤ 900px) không hiện ô số bằng 0 (bản in vẫn ghi); thẻ "Việc cần lãnh đạo quyết định" có mã và nút Xem cùng dòng, chủ trì và hạn cùng dòng.
 - Sửa lỗi có từ trước ở Theo văn bản (mọi cỡ màn hình): ô giữ chỗ đầu dòng việc của bảng con nhận đệm 30px của lớp `.trong` chung, rộng 62px thay vì 24px, làm dòng việc lệch khỏi hàng tiêu đề của bảng con.
 - Bản xem thử cục bộ (375×812, cỡ chữ lớn): Nhiệm vụ 50 dòng từ 17,1 còn 10,7 màn hình (thẻ từ 200 đến 270px còn 130 đến 180px; việc đầu tiên từ vị trí 688px lên 401px); Theo văn bản 11 văn bản từ 5,9 còn 3,0; Báo cáo từ 10,3 còn 8,7. e2e: thêm một kịch bản khổ điện thoại ở `v336-gon-chu`. Unit 418 đạt.
+
+## 112. v3.36.0 (Đợt 1, phần 19) — Số trước, chi tiết bấm mới mở, phần 9: Việc của tôi trên điện thoại (30/11/2026, CAU-HOI V-13; chỉ giao diện, không migration)
+- Kiểm staging bằng demo_cv1 (375×812, cỡ chữ vừa): Việc của tôi dài 10,7 màn hình với 26 việc, mỗi thẻ 220 đến 340px, việc đầu tiên ở vị trí 1.006px (sang màn hình thứ hai). Đây là màn chính của chuyên viên.
+- Ở ≤ 600px: ô sắp xếp, ô chọn cán bộ, "Nhóm theo văn bản giao", chú giải màu gập sau nút "Lọc, sắp xếp" cạnh ô tìm (cùng thành phần với Nhiệm vụ, Theo văn bản); dòng tóm tắt đầu trang không hiện (hai số đã có ở ô số).
+- Thẻ: nội dung và sản phẩm đầu ra; văn bản giao cùng dòng với người giao, hạn cùng dòng với trạng thái (không nhãn ô); các nút việc cần làm cùng một hàng (màn dưới khoảng 340px ở cỡ chữ lớn thì xếp dọc như cũ), nút vẫn cao 44px.
+- Màn rộng hơn 600px và bản in không đổi (so ảnh trước và sau: giống hệt). Bản xem thử cục bộ (375×812, cỡ chữ vừa, 24 việc): từ 8,4 còn 6,4 màn hình, thẻ từ 200 đến 320px còn 160 đến 210px.
+- e2e: thêm kịch bản chuyên viên ở khổ điện thoại trong `v336-gon-chu`. Unit 418 đạt.
