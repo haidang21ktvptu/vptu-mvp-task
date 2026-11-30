@@ -1100,3 +1100,9 @@ Yêu cầu gốc: tách rõ thông báo Nhắn tin khỏi thông báo Chỉ đ�
 - Thẻ: nội dung và sản phẩm đầu ra; văn bản giao cùng dòng với người giao, hạn cùng dòng với trạng thái (không nhãn ô); các nút việc cần làm cùng một hàng (màn dưới khoảng 340px ở cỡ chữ lớn thì xếp dọc như cũ), nút vẫn cao 44px.
 - Màn rộng hơn 600px và bản in không đổi (so ảnh trước và sau: giống hệt). Bản xem thử cục bộ (375×812, cỡ chữ vừa, 24 việc): từ 8,4 còn 6,4 màn hình, thẻ từ 200 đến 320px còn 160 đến 210px.
 - e2e: thêm kịch bản chuyên viên ở khổ điện thoại trong `v336-gon-chu`. Unit 418 đạt.
+
+## 113. v3.36.0 — Phát hành production (30/11/2026; migration 0140, 0141, 0142)
+- Trước khi gắn thẻ: kiểm staging thêm tài khoản Thường trực (`demo_a0`, cỡ chữ lớn) ở 1366×768 và 375×812, tám màn không tràn ngang, đi hết các màn không có phản hồi lỗi từ máy chủ; cùng các lần kiểm `demo_cvp`, `demo_truongphong`, `demo_cv1` trong ngày. Tài khoản quản trị chưa kiểm tay trong đợt này.
+- Chủ dự án gửi trong phiên lúc 14:35 câu "Đồng ý áp migration 0140–0142 lên production", đẩy thẻ `v3.36.0` (`5f9fa4d`, đầu nhánh `release/v3.36.0`) lúc 14:40, duyệt lượt Deploy production lúc 14:43.
+- Lượt triển khai đạt lúc 14:50: sao lưu `prod-20261130-0743-v3.36.0`, áp đúng ba migration, triển khai Edge Functions, đưa giao diện lên Pages, smoke đạt; thẻ `production` = `5f9fa4d`; `phien-ban.json` ghi `v3.36.0`. PR phát hành #222 merge bằng merge commit `36ee0dc`.
+- Còn sau phát hành (`docs/GO-LIVE-V3.36.md` Bước 3): kiểm production chỉ xem, bổ sung ngày hoàn thành trên production, báo cho cán bộ các thay đổi chính, viết lại Hướng dẫn sử dụng.
