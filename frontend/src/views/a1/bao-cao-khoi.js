@@ -23,7 +23,7 @@ export const ctx = () => ({ phongCua: Object.fromEntries((state.accounts || []).
 export const COT = () => cotBaoCao(nguongCanhBao().vang);
 const SO_COT = 7;   // cột tên + sáu cột số
 const LOP = { qua: 'chinh', xong: 'lam', truoc: 'lam' };
-const NHAN_NGAN = { tong: 'Tổng', qua: 'Quá hạn', sap: 'Sắp đến hạn', dang: 'Đang thực hiện', xong: 'Hoàn thành', truoc: 'Trước hạn' };   // nhãn của ô số ở màn hẹp và bản in khổ dọc (bảng xếp thành khối, không có hàng tiêu đề)
+const NHAN_NGAN = { tong: 'Tổng', qua: 'Quá hạn', sap: 'Sắp đến hạn', dang: 'Đang thực hiện', xong: 'Hoàn thành', truoc: 'Trước hạn' };   // nhãn của ô số ở màn hẹp và bản in khổ dọc (bảng xếp thành khối, không có hàng tiêu đề); ô bằng 0 (so-0) không hiện ở màn hẹp, bản in vẫn ghi
 const locAttr = (loc) => `data-loc='${escapeHtml(JSON.stringify(loc))}'`;
 const nut = (n, loc, lop = '') => (n > 0 ? `<button type="button" class="nut nho ${lop}" data-action="bcMoRong" ${locAttr(loc)}>${n}</button>` : '<span class="chu-phu">·</span>');
 const DAU_BANG = (ten) => `<thead><tr><th>${ten}</th>${COT().map(([, t]) => `<th class="so">${t}</th>`).join('')}</tr></thead>`;
@@ -39,7 +39,7 @@ function hangMoRongHtml(bc, loc) {
 function dong(bc, ten, phu, loc, rows, lop = '') {
   const d = demCot(rows); const dangMo = bc.hangMo === khoaHangCua(loc);
   return `<tr class="bc-hang${lop ? ` ${lop}` : ''}${dangMo ? ' dang' : ''}" data-action="bcMoRong" ${locAttr(loc)} aria-expanded="${String(dangMo)}"><td class="tieude">${escapeHtml(ten)}${phu ? `<small>${phu}</small>` : ''}</td>
-    ${COT().map(([k]) => `<td class="so" data-nhan="${NHAN_NGAN[k]}">${nut(d[k], { ...loc, cot: k }, LOP[k] || '')}</td>`).join('')}</tr>${dangMo ? hangMoRongHtml(bc, JSON.parse(bc.hangMoLoc)) : ''}`;
+    ${COT().map(([k]) => `<td class="so${d[k] > 0 ? '' : ' so-0'}" data-nhan="${NHAN_NGAN[k]}">${nut(d[k], { ...loc, cot: k }, LOP[k] || '')}</td>`).join('')}</tr>${dangMo ? hangMoRongHtml(bc, JSON.parse(bc.hangMoLoc)) : ''}`;
 }
 const bang = (tieuDe, than) => `<table>${DAU_BANG(tieuDe)}<tbody>${than}</tbody></table>`;
 const bangPhong = (bc) => bang('Phòng chuyên môn', theoPhongChuyenMon(bc.rowsKy, ctx()).map((p) => dong(bc, p.ten, '', { b: 'p', phong: p.ma }, p.rows)).join(''));

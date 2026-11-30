@@ -20,6 +20,7 @@ import { tuyChonMucTieu } from '../../../lib/kl/tq-bo-loc.js';   // v3.24 (0105)
 import { phanTrang, chuHienThi } from '../../../lib/kl/bang-o.js';
 import { dauBangHtml, nutTrangHtml, giuTieuDiem, veChuGiai } from '../bang/khung.js';
 import { dongHtml } from './dong.js';
+import { demLoc } from '../../../components/loc-gap.js';
 import { laThuKyTT } from '../../../lib/kl/quyen-them.js';
 import { veLaiChiTiet, idDangMo, dongBoNgan } from './chi-tiet.js';
 import { td, laTheoDoi, locTheoDoi, veTheoDoi } from './theo-doi.js';
@@ -198,6 +199,7 @@ function veTrangThaiLoc() {
   setText('klSoLocThem', n ? ` (${n} đang áp dụng)` : '');
   show('klXoaLoc', Boolean(kl.loc.nhom) || Object.values(MAP_O).some((k) => !k.endsWith('Ngay') && kl.loc[k]));   // ô ngày chỉ có tác dụng cùng kỳ "khoảng ngày…"
   document.querySelectorAll('#klSapXep button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sx === kl.sx)));
+  demLoc(document.querySelector('#viewKl .kl-loc'));   // điện thoại: số ô lọc đang áp dụng cạnh nút "Lọc, sắp xếp"
 }
 
 function veChip() {

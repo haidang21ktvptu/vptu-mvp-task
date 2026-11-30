@@ -1,0 +1,60 @@
+/* Điện thoại (≤ 600px): màn danh sách gọn — v3.36, CAU-HOI V-13, DESIGN mục 17 quy tắc 5 và 6 (số trước, chi tiết bấm mới mở). Chỉ trên màn hình; màn
+   rộng hơn 600px và bản in không đổi (riêng ô số bằng 0 của Báo cáo: mọi màn hẹp ≤ 900px, nơi bảng xếp thành khối). Đứng sau nhiem-vu.css, bang.css,
+   can-bo-bao-cao.css, bang-nhiem-vu.css, theo-van-ban.css để ghi đè theo thứ tự. Tên lớp viết nguyên văn trong JS (Tailwind giữ lớp).
+   1. Hàng lọc có nút "Lọc, sắp xếp" (.kl-loc.co-gap — components/loc-gap.js): ô chọn, "Thêm bộ lọc", chú giải màu, thanh sắp xếp gập sau nút.
+   2. Ô số .bnv-so (Theo văn bản, Việc tôi đã giao, Việc của tôi): số đứng trước nhãn, cùng một dòng.
+   3. Thẻ nhiệm vụ (#klBang — bảng cot-nv, cot-td): nội dung, rồi chủ trì và văn bản giao, rồi hạn và trạng thái; không nhãn ô, không dòng phụ.
+   4. Thẻ văn bản đang gập (cot-vb): tên, trích yếu, thanh tiến độ, cảnh báo; ngày nhận, người giao, số nhiệm vụ hiện khi mở văn bản.
+   5. Báo cáo: ô số bằng 0 không hiện; thẻ "Việc cần lãnh đạo quyết định" gọn. */
+@layer components {
+  .loc-nut { display: none; }
+  .loc-nut > .so-loc { color: var(--chu-phu); font-weight: 600; }
+  @media screen and (max-width: 900px) {
+    .bc-hang td.so-0 { display: none; }
+  }
+  @media screen and (max-width: 600px) {
+    /* 1. Hàng lọc: ô tìm và nút cùng hàng; nút "Xoá bộ lọc" (khi có) xuống hàng dưới */
+    .loc-nut { display: inline-flex; flex: 0 0 auto; }
+    .loc-nut[aria-expanded="true"] { background: var(--navy-nhat); border-color: var(--navy); }
+    .kl-loc.co-gap > .kl-tim { flex: 1 1 10rem; width: auto; min-width: 0; }
+    .kl-loc.co-gap:not([data-mo="1"]) > select, .kl-loc.co-gap:not([data-mo="1"]) > .kl-them, .kl-loc.co-gap:not([data-mo="1"]) > [data-action="tvbGapTatCa"],
+    .kl-loc.co-gap:not([data-mo="1"]) ~ .bnv-chu-giai, .kl-loc.co-gap:not([data-mo="1"]) ~ .md .kl-sap { display: none; }
+    .kl-loc.co-gap[data-mo="1"] > select { flex: 1 1 100%; max-width: 100%; }
+    .tvb-loc.co-gap > .chu-phu { flex: 1 1 100%; }   /* dòng tóm tắt của Theo văn bản xuống hàng riêng: ô tìm đủ rộng */
+    /* 2. Ô số: số trước nhãn, một dòng */
+    .bnv-so .o-so { flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 6px; padding: 8px 12px; }
+    .bnv-so .o-so b { font-size: var(--chu-than); }
+    /* 3. Thẻ nhiệm vụ. Bộ chọn theo id để thắng cả quy tắc thẻ khi ngăn chi tiết đang mở (.md.co-ct — bang-nhiem-vu.css). */
+    #klBang .bnv-hang { gap: 3px 12px; padding: 10px 14px 10px 18px; }
+    #klBang .bnv-hang::after { content: ''; flex: 0 0 100%; order: 2; height: 0; }   /* ngắt dòng: chủ trì, văn bản giao ở trên; hạn, trạng thái ở dưới */
+    #klBang .bnv-c[data-nhan]:not(.bnv-th)::before, #klBang .bnv-c[data-nhan]:not(.bnv-th) > .bnv-phu { display: none; }
+    #klBang .bnv-c[data-nhan]:not(.bnv-th) { flex: 0 1 auto; max-width: 100%; }
+    #klBang .bnv-c[data-nhan] { order: 3; }
+    #klBang .bnv-c[data-nhan="Chủ trì theo dõi"] { order: 1; }
+    #klBang .bnv-c[data-nhan="Văn bản giao"] { order: 2; }
+    #klBang .bnv-c > .bnv-vb { font-weight: 400; color: var(--chu-phu); }
+    #klBang .bnv-c.bnv-th { order: 4; }
+    /* 4. Thẻ văn bản đang gập */
+    .cot-vb .tvb-goc[data-mo="0"] > .bnv-hang { gap: 4px 10px; padding: 10px 14px 10px 18px; }
+    .cot-vb .tvb-goc[data-mo="0"] .bnv-c[data-nhan]::before { display: none; }
+    .cot-vb .tvb-goc[data-mo="0"] .bnv-c-nv > .bnv-phu, .cot-vb .tvb-goc[data-mo="0"] .bnv-c[data-nhan="Ngày nhận"], .cot-vb .tvb-goc[data-mo="0"] .bnv-c[data-nhan="Người giao"],
+    .cot-vb .tvb-goc[data-mo="0"] .bnv-c[data-nhan="Nhiệm vụ"] > span:first-child { display: none; }
+    .cot-vb .tvb-goc[data-mo="0"] .bnv-c[data-nhan="Tiến độ"] { flex-wrap: nowrap; align-items: center; gap: 10px; order: 1; }
+    .cot-vb .tvb-goc[data-mo="0"] .bnv-c[data-nhan="Tiến độ"] > .tvb-thanh { flex: 1 1 auto; width: auto; min-width: 48px; }
+    .cot-vb .tvb-goc[data-mo="0"] .bnv-c[data-nhan="Cảnh báo"] { flex: 0 1 auto; order: 2; }
+    .cot-vb .tvb-goc[data-mo="0"] .bnv-c[data-nhan="Nhiệm vụ"] { flex: 0 1 auto; order: 3; }
+    /* việc trong bảng con của văn bản đang mở: nội dung, chủ trì, rồi hạn và trạng thái; không nhãn ô */
+    .cot-vb .tvb-nut .bnv-c[data-nhan]::before { display: none; }
+    .cot-vb .tvb-nut .bnv-c[data-nhan] { flex: 0 1 auto; }
+    .cot-vb .tvb-nut .bnv-c.chu-tri { flex: 1 1 100%; }
+    /* 5. Báo cáo: thẻ "Việc cần lãnh đạo quyết định" — mã và nút Xem cùng dòng; chủ trì và hạn cùng dòng, nhãn ngắn. Dòng ngoài các dòng đầu (data-sau) vẫn ẩn. */
+    #bcCanQuyet tbody tr:not([data-sau]) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+    #bcCanQuyet tbody td { flex: 1 1 100%; order: 3; }
+    #bcCanQuyet tbody td:first-child { flex: 1 1 0; order: 0; }
+    #bcCanQuyet tbody td:last-child { flex: 0 0 auto; order: 0; }
+    #bcCanQuyet tbody td:nth-child(2) { order: 1; }
+    #bcCanQuyet tbody td[data-nhan="Chủ trì theo dõi"], #bcCanQuyet tbody td[data-nhan="Hạn xử lý"] { flex: 0 1 auto; order: 2; }
+    #bcCanQuyet tbody td[data-nhan="Chủ trì theo dõi"]::before { content: "Chủ trì: "; }
+    #bcCanQuyet tbody td[data-nhan="Hạn xử lý"]::before { content: "Hạn: "; }
+  }
+}

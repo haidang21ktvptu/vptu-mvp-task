@@ -33,7 +33,7 @@
   .tvb-gap { width: 24px; height: 24px; flex: none; border: 1px solid var(--vien); border-radius: 6px; background: var(--the); color: var(--navy); cursor: pointer; position: relative; }
   .tvb-gap::before { content: ''; position: absolute; left: 8px; top: 6px; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
   .tvb-nhanh[data-mo="0"] > .tvb-hang > .tvb-gap::before { transform: rotate(-45deg); left: 6px; top: 8px; }
-  .tvb-gap.trong { border-color: transparent; background: transparent; cursor: default; } .tvb-gap.trong::before { display: none; }
+  .tvb-gap.trong { border-color: transparent; background: transparent; cursor: default; padding: 0; } .tvb-gap.trong::before { display: none; }   /* padding: lớp .trong chung (base.css) đệm 30px làm ô giữ chỗ rộng 62px, dòng việc lệch khỏi hàng tiêu đề của bảng con */
   .tvb-nut { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1.4fr) 116px 150px; column-gap: 12px; align-items: center; padding: 8px;
     border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: var(--chu-bang); text-align: left; cursor: pointer; color: var(--chu); }
   .tvb-nut:hover { background: var(--the); }
