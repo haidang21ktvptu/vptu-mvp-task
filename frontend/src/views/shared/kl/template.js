@@ -8,11 +8,13 @@
 // "Việc tôi đã giao": ô số #klTdSo (theo-doi.js). v3.31 (0128): bỏ ô lọc Người theo dõi và nút quan hệ — chỉ còn chủ trì theo dõi.
 // v3.36 (CAU-HOI V-13): dòng phụ đề chỉ còn phạm vi (ghi chú thêm ở nút "i" #klGhiChu, danh-sach.js); bốn nút xuất / in gom sau nút "Xuất, in"
 // (components/menu-tha.js — id và hành động của từng nút giữ nguyên); chú giải màu ghi ngắn, nghĩa đầy đủ ở gợi ý; ô số "sắp đến hạn" ghi ngắn, số ngày
-// ở gợi ý; "Thêm bộ lọc" khi đang gập đứng cùng hàng với các ô lọc (nhiem-vu.css).
+// ở gợi ý; "Thêm bộ lọc" khi đang gập đứng cùng hàng với các ô lọc (nhiem-vu.css). Điện thoại (≤ 600px): các ô chọn, "Thêm bộ lọc", chú giải màu và
+// thanh sắp xếp gập sau nút "Lọc, sắp xếp" cạnh ô tìm (components/loc-gap.js, dien-thoai-gon.css).
 import { THU_TU_NHOM, NHOM } from '../../../lib/kl/nhan.js';
 import { KY_NHAP, KY_HAN, CAP_GIAO, SAP_XEP } from '../../../lib/kl/loc-them.js';
 import { CHU_GIAI_MUC } from '../bang/khung.js';
 import { menuThaHtml } from '../../../components/menu-tha.js';
+import { nutLocHtml } from '../../../components/loc-gap.js';
 
 const opts = (ds, dau) => `<option value="">${dau}</option>${ds.map(([ma, ten]) => `<option value="${ma}">${ten}</option>`).join('')}`;
 const oNgay = (id, nhan) => `<input type="date" id="${id}" class="hidden" aria-label="${nhan}" title="${nhan}">`;
@@ -32,7 +34,7 @@ export const klTemplate = `
       <button type="button" id="klNutThem" class="nut nho chinh hidden" data-action="openGiaoViec">Giao việc</button></div></div>
 
   <div id="klTdSo" class="bnv-so so-8 hidden" role="group" aria-label="Lọc việc đã giao theo tình hình"></div>
-  <div class="kl-loc">
+  <div class="kl-loc co-gap">
     <div id="klPhamVi" class="pham-vi hidden" role="group" aria-label="Phạm vi xem" title="Cấu hình của Văn phòng cho phép chuyên viên xem mọi việc của phòng mình (chỉ xem)">
       <button type="button" data-action="klPhamVi" data-pv="toi" aria-pressed="false">Việc của tôi</button>
       <button type="button" data-action="klPhamVi" data-pv="phong" aria-pressed="true">Cả phòng</button></div>
@@ -44,7 +46,7 @@ export const klTemplate = `
       ${THU_TU_NHOM.map(oSo).join('')}
     </div>
     <label class="kl-tim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input type="search" id="klTimKiem" placeholder="Tìm mã nhiệm vụ, nội dung, số TB/KL, người" aria-label="Tìm nhiệm vụ"></label>
+      <input type="search" id="klTimKiem" placeholder="Tìm mã nhiệm vụ, nội dung, số TB/KL, người" aria-label="Tìm nhiệm vụ"></label>${nutLocHtml()}
     <select id="klLocDonVi" aria-label="Lọc theo đơn vị chủ trì theo dõi"><option value="">Đơn vị chủ trì theo dõi</option></select>
     <select id="klLocKetLuan" aria-label="Lọc theo số TB/KL"><option value="">Mọi số TB/KL</option></select>
     <select id="klLocChuTri" aria-label="Lọc theo chủ trì theo dõi"><option value="">Chủ trì theo dõi</option></select>

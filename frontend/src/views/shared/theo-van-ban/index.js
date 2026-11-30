@@ -21,6 +21,7 @@ import { moNhiemVu } from '../kl/index.js';
 import { ownerText } from '../kl/dong.js';
 import { oSoHtml, giuTieuDiem, veChuGiai } from '../bang/khung.js';
 import { theoVanBanTemplate, nhanPhamViTvb } from './template.js';
+import { demLoc } from '../../../components/loc-gap.js';
 import { nhanhHtml, vanBanHtml } from './dong.js';
 
 const DO_SAU_TOI_DA = 10;
@@ -78,6 +79,7 @@ function render() {
   $('tvbTomTat').textContent = `${hien.length}/${goc.length} văn bản · ${rows.length} nhiệm vụ ${tb ? 'toàn Văn phòng (việc ngoài phạm vi của đồng chí chỉ xem)' : `trong phạm vi${pv ? ` (${pv})` : ''}`}`;
   show('tvbToanBo', coNutToanBo());
   document.querySelectorAll('#tvbToanBo button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tb === '1') === tb)));
+  demLoc(document.querySelector('#viewTheoVanBan .kl-loc'));   // điện thoại: số ô lọc đang áp dụng cạnh nút "Lọc, sắp xếp"
   o.dataset.nap = String(Date.now());
 }
 

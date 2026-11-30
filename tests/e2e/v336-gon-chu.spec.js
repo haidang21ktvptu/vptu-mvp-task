@@ -2,6 +2,9 @@
 // cột (tên không bị ép), điện thoại xếp dọc. Nhiệm vụ: ô số "sắp đến hạn" ghi ngắn, số ngày ở gợi ý; "Thêm bộ lọc" đang gập đứng cùng hàng các ô lọc;
 // tên chủ trì một dòng. Báo cáo: danh sách việc dưới hàng mở rộng hiện 10 việc đầu, bản in đủ dòng. Theo văn bản: dòng phụ chỉ ghi ngày ban hành
 // ("nhập lên hệ thống" ở title và bản in), nhãn cảnh báo ghi ngắn. Phím Esc ẩn hộp gợi ý. Chỉ đọc; số dòng đọc tại chỗ nên chỉ so theo mẫu.
+// Điện thoại (≤ 600px, kịch bản thứ hai): ô lọc, chú giải, thanh sắp xếp gập sau nút "Lọc, sắp xếp" (số ô lọc đang áp dụng ghi cạnh tên nút); thẻ nhiệm vụ
+// không nhãn ô, không dòng phụ; thẻ văn bản đang gập chỉ còn tên, trích yếu, tiến độ, cảnh báo (mở văn bản thì hiện đủ); Báo cáo không hiện ô số bằng 0
+// (bản in vẫn ghi). Màn rộng không đổi.
 import { test, expect } from '@playwright/test';
 import { pageAs, nav, NAP } from './lib/app.js';
 
@@ -96,5 +99,88 @@ test('A1: Cán bộ, Nhiệm vụ, Báo cáo, Theo văn bản — dòng gọn �
   await page.keyboard.press('Escape');
   await expect(page.locator('#goiChung')).toBeHidden();
   await expect(i, 'Esc ẩn gợi ý, tiêu điểm giữ nguyên').toBeFocused();
+  await page.context().close();
+});
+
+test('A1 ở khổ điện thoại: ô lọc sau nút "Lọc, sắp xếp", thẻ nhiệm vụ và thẻ văn bản gọn, Báo cáo không hiện ô số bằng 0', async ({ browser }, testInfo) => {
+  const page = await pageAs(browser, 'A1', testInfo, { dsGon: true });
+  const rong = testInfo.project.use.viewport; const DT = { width: 360, height: 740 };
+  const khongTranNgang = async () => expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.innerWidth), 'không cuộn ngang').toBeLessThanOrEqual(0);
+
+  await nav(page, 'navKl');
+  await expect(page.locator('#klBody')).toHaveAttribute('data-nap', /./, NAP);
+  const kl = page.locator('#viewKl'); const nut = kl.locator('.loc-nut'); const oKl = page.locator('#klLocKetLuan');
+  const gap = [oKl, kl.locator('.kl-them'), kl.locator('.bnv-chu-giai'), kl.locator('.kl-sap')];
+  await expect(nut, 'màn rộng: không có nút, các ô lọc hiện sẵn').toBeHidden();
+  for (const o of gap) await expect(o).toBeVisible();
+  await page.setViewportSize(DT);
+  await expect(nut).toBeVisible();
+  await expect(nut).toHaveAttribute('aria-expanded', 'false');
+  for (const o of gap) await expect(o, 'điện thoại: gập sau nút').toBeHidden();
+  await expect(page.locator('#klTimKiem')).toBeVisible();
+  await expect(page.locator('#klStats .o-so').first()).toBeVisible();
+  await khongTranNgang();
+  const oVb = kl.locator('#klBody .bnv-c[data-nhan="Văn bản giao"]').first();
+  if (await oVb.count()) {
+    expect(await oVb.evaluate((d) => globalThis.getComputedStyle(d, '::before').display), 'thẻ nhiệm vụ không nhãn ô').toBe('none');
+    const phu = kl.locator('#klBody .bnv-c[data-nhan="Văn bản giao"] > .bnv-phu').first();
+    if (await phu.count()) await expect(phu, 'dòng phụ của ô chỉ còn ở ngăn chi tiết').toBeHidden();
+    await expect(kl.locator('#klBody .bnv-c.han').first()).toBeVisible();
+    const thuTu = await kl.locator('#klBody .hang-nv').first().evaluate((d) => ['Chủ trì theo dõi', 'Văn bản giao', 'Hạn xử lý'].map((n) => globalThis.getComputedStyle(d.querySelector(`.bnv-c[data-nhan="${n}"]`)).order));
+    expect(thuTu, 'thẻ: chủ trì, văn bản giao, rồi hạn').toEqual(['1', '2', '3']);
+  }
+  await nut.click();
+  await expect(nut).toHaveAttribute('aria-expanded', 'true');
+  for (const o of gap) await expect(o).toBeVisible();
+  if (await oKl.locator('option').count() > 1) {
+    await oKl.selectOption({ index: 1 });
+    await expect(nut).toHaveText('Lọc, sắp xếp (1)');
+    await nut.click();
+    await expect(oKl).toBeHidden();
+    await expect(nut, 'đang gập vẫn ghi số ô lọc đang áp dụng').toHaveText('Lọc, sắp xếp (1)');
+    await page.locator('#klXoaLoc').click();
+    await expect(nut).toHaveText('Lọc, sắp xếp');
+  } else await nut.click();
+  await page.setViewportSize(rong);
+  for (const o of gap) await expect(o).toBeVisible();
+
+  await nav(page, 'navTheoVanBan');
+  const tvb = page.locator('#viewTheoVanBan');
+  await expect(tvb.locator('#tvbCay')).toHaveAttribute('data-nap', /./, NAP);
+  const dau = tvb.locator('.tvb-goc[data-mo="0"]').first();
+  if (await dau.count()) {
+    const goc = tvb.locator(`[id="${await dau.getAttribute('id')}"]`);   // giữ đúng văn bản này khi data-mo đổi
+    const nguoi = goc.locator('.bnv-hang .bnv-c[data-nhan="Người giao"]');
+    await expect(nguoi).toBeVisible();
+    await page.setViewportSize(DT);
+    await expect(nguoi, 'điện thoại, văn bản đang gập: người giao hiện khi mở văn bản').toBeHidden();
+    await expect(goc.locator('.bnv-hang .bnv-c[data-nhan="Ngày nhận"]')).toBeHidden();
+    await expect(goc.locator('.tvb-thanh')).toBeVisible();
+    await expect(tvb.locator('#tvbLoai')).toBeHidden();
+    await expect(tvb.locator('.loc-nut')).toBeVisible();
+    await khongTranNgang();
+    await goc.locator('.tvb-mo-vb').click();
+    await expect(goc).toHaveAttribute('data-mo', '1');
+    await expect(nguoi).toBeVisible();
+    await goc.locator('.tvb-mo-vb').click();
+    await expect(goc).toHaveAttribute('data-mo', '0');
+    await page.setViewportSize(rong);
+  }
+
+  await nav(page, 'navBaoCao');
+  const bc = page.locator('#viewBaoCao');
+  await expect(bc.locator('#bcTheoPhong tbody tr.bc-hang').first()).toBeVisible(NAP);
+  const o0 = bc.locator('#bcTheoPhong .bc-hang td.so-0, #bcTheoChuyenVien .bc-hang td.so-0, #bcTheoNguon .bc-hang td.so-0').first();   // ba bảng không ẩn dòng
+  if (await o0.count()) {
+    await expect(o0, 'màn rộng: ô số bằng 0 ghi dấu chấm').toBeVisible();
+    await page.setViewportSize(DT);
+    await expect(o0, 'điện thoại: ô số bằng 0 không hiện').toBeHidden();
+    await expect(bc.locator('.bc-hang td.so:not(.so-0)').first()).toBeVisible();
+    await khongTranNgang();
+    await page.emulateMedia({ media: 'print' });
+    await expect(o0, 'bản in vẫn ghi ô số bằng 0').toBeVisible();
+    await page.emulateMedia({ media: 'screen' });
+    await page.setViewportSize(rong);
+  }
   await page.context().close();
 });
