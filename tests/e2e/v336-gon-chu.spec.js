@@ -5,6 +5,8 @@
 // Điện thoại (≤ 600px, kịch bản thứ hai): ô lọc, chú giải, thanh sắp xếp gập sau nút "Lọc, sắp xếp" (số ô lọc đang áp dụng ghi cạnh tên nút); thẻ nhiệm vụ
 // không nhãn ô, không dòng phụ; thẻ văn bản đang gập chỉ còn tên, trích yếu, tiến độ, cảnh báo (mở văn bản thì hiện đủ); Báo cáo không hiện ô số bằng 0
 // (bản in vẫn ghi). Màn rộng không đổi.
+// Việc của tôi trên điện thoại (kịch bản thứ ba): ô sắp xếp, "Nhóm theo văn bản giao", chú giải gập sau nút "Lọc, sắp xếp"; dòng tóm tắt không hiện; thẻ
+// không nhãn ở ô văn bản giao; hai nút việc cần làm cùng một hàng.
 import { test, expect } from '@playwright/test';
 import { pageAs, nav, NAP } from './lib/app.js';
 
@@ -182,5 +184,36 @@ test('A1 ở khổ điện thoại: ô lọc sau nút "Lọc, sắp xếp", th�
     await page.emulateMedia({ media: 'screen' });
     await page.setViewportSize(rong);
   }
+  await page.context().close();
+});
+
+test('A3 ở khổ điện thoại: Việc của tôi — ô sắp xếp sau nút "Lọc, sắp xếp", thẻ gọn, các nút việc cần làm cùng hàng', async ({ browser }, testInfo) => {
+  const page = await pageAs(browser, 'A3', testInfo);
+  const man = page.locator('#viewDieuHanh');
+  await expect(man.locator('#vctBang')).toHaveAttribute('data-nap', /./, NAP);
+  const nut = man.locator('.loc-nut');
+  const gap = [page.locator('#vctSapXep'), man.locator('.bnv-gat'), man.locator('.bnv-chu-giai'), page.locator('#vctTom')];
+  await expect(nut, 'màn rộng: không có nút, ô sắp xếp hiện sẵn').toBeHidden();
+  for (const o of gap) await expect(o).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(nut).toBeVisible();
+  for (const o of gap) await expect(o, 'điện thoại: gập sau nút (dòng tóm tắt không hiện)').toBeHidden();
+  await expect(page.locator('#vctTim')).toBeVisible();
+  await expect(man.locator('#vctSo .o-so').first()).toBeVisible();
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.innerWidth), 'không cuộn ngang').toBeLessThanOrEqual(0);
+  const oVb = man.locator('#vctBang .bnv-c[data-nhan="Văn bản giao"]').first();
+  if (await oVb.count()) expect(await oVb.evaluate((d) => globalThis.getComputedStyle(d, '::before').display), 'thẻ không nhãn ở ô văn bản giao').toBe('none');
+  const haiNut = man.locator('#vctBang .bnv-dong[data-viec="nhan"] .bnv-c-viec').first();
+  if (await haiNut.count()) {
+    const tren = await haiNut.locator('.nut').evaluateAll((ds) => ds.map((d) => Math.round(d.getBoundingClientRect().top)));
+    expect(new Set(tren).size, 'Xác nhận đã nhận việc và Từ chối cùng một hàng').toBe(1);
+  }
+  await nut.click();
+  await expect(nut).toHaveAttribute('aria-expanded', 'true');
+  for (const o of gap.slice(0, 3)) await expect(o).toBeVisible();
+  await nut.click();
+  await expect(page.locator('#vctSapXep')).toBeHidden();
+  await page.setViewportSize(testInfo.project.use.viewport);
+  for (const o of gap) await expect(o).toBeVisible();
   await page.context().close();
 });

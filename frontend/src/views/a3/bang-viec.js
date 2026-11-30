@@ -15,6 +15,7 @@ import { dh, deNghiCuaToi } from '../shared/dieu-hanh/du-lieu.js';
 import { oSoHtml, nutTrangHtml, giuTieuDiem, veChuGiai } from '../shared/bang/khung.js';
 import { chiDaoCua, nhomViecCuaToi } from './viec-cua-toi.js';
 import { dongViecHtml, nhomHtml } from './dong-viec.js';
+import { demLoc } from '../../components/loc-gap.js';
 
 const macDinh = () => ({ loc: 'can', sx: 'moi', nhomVb: false, tuKhoa: '', pham: 'toi', canBo: { chuTri: '' }, khoi: null, vanBan: new Map(), dangHien: [], trang: 1, canBoHtml: '' });
 export const vct = macDinh();
@@ -83,6 +84,7 @@ export function veBangViec() {
   setText('vctChan', `${chuHienThi(p, ds.length, tong, 'việc')}${toanVP() ? ' · toàn Văn phòng (việc ngoài phạm vi chỉ xem)' : ''}${dh.luc ? ` · số liệu tính đến ${formatDateTime(dh.luc)}` : ''}`);
   $('vctTrang').innerHTML = nutTrangHtml(p, 'vctTrang');
   $('vctBang').dataset.nap = String(Date.now());
+  demLoc(document.querySelector('#viewDieuHanh .kl-loc'));   // điện thoại: số ô lọc đang áp dụng cạnh nút "Lọc, sắp xếp"
   traNhap(); traTd();
 }
 
