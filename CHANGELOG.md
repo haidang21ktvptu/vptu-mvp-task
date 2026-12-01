@@ -1106,3 +1106,8 @@ Yêu cầu gốc: tách rõ thông báo Nhắn tin khỏi thông báo Chỉ đ�
 - Chủ dự án gửi trong phiên lúc 14:35 câu "Đồng ý áp migration 0140–0142 lên production", đẩy thẻ `v3.36.0` (`5f9fa4d`, đầu nhánh `release/v3.36.0`) lúc 14:40, duyệt lượt Deploy production lúc 14:43.
 - Lượt triển khai đạt lúc 14:50: sao lưu `prod-20261130-0743-v3.36.0`, áp đúng ba migration, triển khai Edge Functions, đưa giao diện lên Pages, smoke đạt; thẻ `production` = `5f9fa4d`; `phien-ban.json` ghi `v3.36.0`. PR phát hành #222 merge bằng merge commit `36ee0dc`.
 - Còn sau phát hành (`docs/GO-LIVE-V3.36.md` Bước 3): kiểm production chỉ xem, bổ sung ngày hoàn thành trên production, báo cho cán bộ các thay đổi chính, viết lại Hướng dẫn sử dụng.
+
+## 114. v3.36.0 — Sau phát hành: kiểm production, bổ sung ngày hoàn thành (30/11 và 1/12/2026)
+- Kiểm production 30/11 bằng phiên `qt_vptu` của chủ dự án, chỉ đọc: chân menu ghi `v3.36.0`; mười màn ở 1366×768 và năm màn ở 375×812 không tràn ngang, 172 lượt gọi máy chủ đều thành công; Tổng quan và Báo cáo khớp số; chuông hai thẻ. Chưa kiểm ngăn chi tiết nhiệm vụ quý, phần nhắn tin và các vai khác.
+- Bổ sung ngày hoàn thành trên production 1/12 lúc 09:02 (CAU-HOI V-2, chủ dự án yêu cầu và tự duyệt từng lượt chạy): 430 việc, cả 430 là ngày ước tính (ngày giao cộng 30 ngày), không việc nào bị từ chối; 272 đúng hạn, 158 trễ hạn. Xem trước lúc 08:58 cho cùng kết quả. Cần bỏ thì chạy thao tác `hoan-tac`.
+- Lượt Cảnh báo tự động chiều 30/11 đã chụp số liệu hằng ngày trên production thành công. Ghi nhận: lịch chạy tự động của GitHub trễ nhiều giờ so với giờ đặt (đề xuất ở TRANG-THAI).

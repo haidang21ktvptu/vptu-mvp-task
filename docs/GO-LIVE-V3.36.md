@@ -31,6 +31,8 @@ Claude kiểm trong khung trình duyệt bằng dữ liệu giả, chủ dự á
 ## Bước 3. Sau khi triển khai
 Thứ tự làm ngày 30/11: mục 2 (kiểm production) trước để xác nhận bản vừa lên chạy đúng, rồi mục 1 (bổ sung ngày hoàn thành), sau đó xem lại một việc có ghi "(bổ sung)".
 
+**Kết quả:** mục 2 làm 30/11 từ 15:15 đến 15:30, đạt (chi tiết ở TRANG-THAI). Mục 1 làm 1/12 lúc 09:02: xem trước và thực hiện cùng kết quả, 430 việc được ghi ngày ước tính, 272 đúng hạn, 158 trễ hạn, không việc nào bị từ chối; chủ dự án duyệt từng lượt chạy. Còn: xem lại production sau bổ sung, mục 3 và mục 4.
+
 1. **Bổ sung ngày hoàn thành** (CAU-HOI V-2): GitHub, mục Actions, workflow "Bổ sung ngày hoàn thành", ở "Use workflow from" chọn **thẻ `v3.36.0`** (không chọn `main`), môi trường `production`, thao tác `xem-truoc`; duyệt lượt chạy. Phần Summary ghi số việc sẽ được ghi ngày, số bị từ chối kèm mã việc, số đúng hạn và trễ hạn sau khi ghi. Chủ dự án xem số, đồng ý thì chạy lại với thao tác `thuc-hien`. Cần bỏ thì chạy `hoan-tac` (chỉ bỏ ngày còn mang dấu bổ sung).
 2. **Claude kiểm production, chỉ xem** (qua phiên của chủ dự án): số phiên bản ở chân menu; Tổng quan; chuông hai thẻ; Cần xử lý; Nhiệm vụ; Báo cáo; một việc có ngày hoàn thành ghi "(bổ sung)" sau bước 1.
 3. **Báo cho cán bộ các thay đổi chính**: menu chia bốn nhóm, bấm tên nhóm để thu gọn; Tổng quan mới, bấm con số để xem danh sách; chuông có hai thẻ "Cần đồng chí xử lý" và "Để biết"; bánh răng có "Cỡ chữ lớn" và "Hiệu ứng chuyển động"; danh sách dài có nút "Xem tất cả"; trên điện thoại bấm "Lọc, sắp xếp" để mở các ô lọc.
