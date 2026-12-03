@@ -1118,3 +1118,4 @@ Yêu cầu gốc: tách rõ thông báo Nhắn tin khỏi thông báo Chỉ đ�
 - Migration 0143: `giao_viec` (đổi một nhánh) và `kl_duoc_xem_lai_minh_chung` (thêm một chốt); các hàm quyền khác không sửa. Giao diện: danh sách chủ trì, chú thích ô Thay mặt, câu báo sau khi giao, ẩn nút Đánh giá và Trả lại với người nhập.
 - Kiểm thử: RLS `kl-0143` (7 loại văn bản × 3 cấp lãnh đạo, quyền sau giao, nhiều thẻ, nhập Excel), sửa `kl-0085` ca 3; unit `giao-thang`, `quyen-them`; e2e `cv-giao-viec` ca 1, 4, 5.
 - Staging 3/12: Claude kiểm tay bằng `demo_cv1` và `demo_cvp` (5 việc thử `KIEM-V337/…`): giao cho Chánh VP, Phó Chánh VP, Trưởng phòng khác phòng, nhiều thẻ; quyền của người nhập và của lãnh đạo chủ trì đúng như quyết định; không lỗi.
+- Phát hành 3/12/2026 21:00: thẻ `v3.37.0`, sao lưu `prod-20261203-1353-v3.37.0`, production nhận đúng một migration 0143; PR phát hành #226.
