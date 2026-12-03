@@ -32,6 +32,10 @@ export const duocSuaVanBan = (r, u) => Boolean(r?.van_ban_id) && laToanQuyen(u);
 // lại (mọi lúc, kể cả việc đã hoàn thành / đã đánh giá); gỡ — chỉ tài khoản quản trị. m: dòng minh chứng (hop_le false = bị trả lại).
 export const duocSuaMinhChung = (u, r, m) => Boolean(u) && (laToanQuyen(u) || (Boolean(r) && chuTriTheoDoi(r) === u.id && m?.hop_le !== false));
 export const duocGoMinhChung = (u) => laToanQuyen(u);
+// v3.37 (0143, CAU-HOI W-1): chuyên viên nhập việc cho lãnh đạo tự chủ trì (người giao = chủ trì: giao_thay_mat_cho = owner_tai_khoan) chỉ là người
+// nhập — không trả lại / đánh giá minh chứng của lãnh đạo (kl_duoc_xem_lai_minh_chung). Tài khoản quản trị (toàn quyền) không thuộc quy tắc này.
+export const nguoiNhapChoLanhDao = (r, u) => Boolean(r?.giao_thay_mat_cho && u) && r.giao_thay_mat_cho === r.owner_tai_khoan && r.tao_boi === u.id
+  && r.tao_boi !== r.giao_thay_mat_cho && !laToanQuyen(u);
 // Lần gia hạn tiếp theo nếu lùi hạn (đúng như hàm DB: lùi = so_lan_gia_han + 1, rút ngắn không cộng). → chữ ghi chú dưới ô hạn mới. homNay: hạn mới
 // không trước hôm nay (trừ tài khoản toàn quyền — choQuaKhu, đính chính).
 export function ghiChuHanMoi(r, hanMoi, { homNay = '', choQuaKhu = false } = {}) {

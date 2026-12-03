@@ -19,12 +19,17 @@ const a3ThayMat = (me, thayMat) => me?.role_group === 'A3' && Boolean(thayMat);
 // Cán bộ được chọn làm Owner theo vai người giao (A0 — GĐ22: chỉ lãnh đạo Văn phòng, hoặc một phòng ở nhóm dưới; nhuA0 = thay mặt Thường
 // trực, cùng quy tắc). v3.17: lãnh đạo (A1, A2) giao được cho chính mình — A2 thêm chính mình bên cạnh chuyên viên phòng (giao_viec 0078 là
 // chốt; cấp nhận = cấp trên của chính họ). Đợt E (0085): chuyên viên không thay mặt (thayMat trống) giao thẳng cho chuyên viên phòng bất kỳ
-// hoặc chính mình; người quản trị KL chọn thay mặt thì như trước.
+// hoặc chính mình; người quản trị KL chọn thay mặt thì như trước. v3.37 (0143, CAU-HOI W-1): chuyên viên không thay mặt chọn được cả lãnh đạo
+// (Chánh VP, Phó Chánh VP, Trưởng phòng — phòng bất kỳ): giao_viec ghi như nhập thay chính lãnh đạo đó (người giao = lãnh đạo chủ trì, chuyên viên
+// là người nhập); chủ trì là phòng / Văn phòng vẫn phải ghi Thay mặt.
 export const laGiaoThang = (me, thayMat = '') => me?.role_group === 'A3' && !thayMat;
+export const laLanhDao = (a) => ['A1', 'A2'].includes(a?.role_group);
+// Chuyên viên không thay mặt mà chủ trì là lãnh đạo → tài khoản lãnh đạo đó (người giao được ghi), không thì null. Dùng cho thông báo sau khi giao.
+export const lanhDaoTuChuTri = (me, thayMat, ownerId, accounts) => (laGiaoThang(me, thayMat) ? accounts.find((a) => a.id === ownerId && !a.is_system && laLanhDao(a)) || null : null);
 export function canBoOwner(accounts, me, nhuA0 = false, thayMat = '') {
   const ds = accounts.filter((a) => !a.is_system && a.role_group !== 'A0');
   if (me?.role_group === 'A0' || nhuA0) return ds.filter((a) => a.role_group === 'A1');
-  if (laGiaoThang(me, thayMat)) return ds.filter((a) => a.role_group === 'A3');
+  if (laGiaoThang(me, thayMat)) return ds.filter((a) => a.role_group === 'A3' || laLanhDao(a));
   if (laQtkl(me) || a3ThayMat(me, thayMat) || me?.role_group === 'A1') return ds;
   if (me?.role_group === 'A2') return ds.filter((a) => (a.role_group === 'A3' && a.department === me.department) || a.id === me.id);
   return [];
@@ -35,12 +40,17 @@ export function ownerOptionsHtml(dm, accounts, me, nhuA0 = false, thayMat = '') 
   const sapTen = (a, b) => (a.full_name || '').localeCompare(b.full_name || '', 'vi'); // tên trống (tài khoản tạm) không làm hỏng biểu mẫu
   const a0 = me?.role_group === 'A0' || nhuA0; const thang = laGiaoThang(me, thayMat);
   const laToi = (a) => a.id === me?.id;   // chính tôi: xếp đầu nhóm cán bộ, nhãn "(chính tôi)"
-  const canBo = canBoOwner(accounts, me, nhuA0, thayMat).sort((a, b) => Number(laToi(b)) - Number(laToi(a)) || sapTen(a, b))
+  const tatCa = canBoOwner(accounts, me, nhuA0, thayMat);
+  const canBo = tatCa.filter((a) => !thang || !laLanhDao(a)).sort((a, b) => Number(laToi(b)) - Number(laToi(a)) || sapTen(a, b))
     .map((a) => opt(`tk:${a.id}`, `${a.full_name}${laToi(a) ? ' (chính tôi)' : ''} — ${tenPhong(a.department) || 'Lãnh đạo Văn phòng'}`));
+  // v3.37: chuyên viên không thay mặt — nhóm "Lãnh đạo" riêng (lãnh đạo Văn phòng, Chánh VP trước; rồi Trưởng phòng), nhãn có chức danh.
+  const lanhDao = !thang ? [] : tatCa.filter(laLanhDao)
+    .sort((a, b) => a.role_group.localeCompare(b.role_group) || Number(Boolean(b.is_chief)) - Number(Boolean(a.is_chief)) || sapTen(a, b))
+    .map((a) => opt(`tk:${a.id}`, `${a.full_name} — ${a.position_title || (a.role_group === 'A1' ? 'Lãnh đạo Văn phòng' : 'Trưởng phòng')}${a.role_group === 'A2' && a.department ? ` · ${tenPhong(a.department)}` : ''}`));
   const trongVp = a0 ? dm.donVi.filter((d) => d.trong_van_phong && d.phong).map((d) => opt(`dv:${d.ma}`, d.ten))
     : !thang && (laQtkl(me) || a3ThayMat(me, thayMat) || me?.role_group === 'A1') ? dm.donVi.filter((d) => d.trong_van_phong).map((d) => opt(`dv:${d.ma}`, d.ten)) : [];
-  return opt('', a0 ? 'Chọn lãnh đạo Văn phòng hoặc phòng nhận việc' : thang ? 'Chọn chuyên viên thực hiện (hoặc chính tôi)' : 'Chọn phòng hoặc cán bộ chủ trì theo dõi')
-    + nhomOpt(a0 ? 'Lãnh đạo Văn phòng' : thang ? 'Chuyên viên' : 'Cán bộ', canBo) + nhomOpt(a0 ? 'Các phòng' : 'Văn phòng và các phòng', trongVp);
+  return opt('', a0 ? 'Chọn lãnh đạo Văn phòng hoặc phòng nhận việc' : thang ? 'Chọn chuyên viên hoặc lãnh đạo chủ trì theo dõi (hoặc chính tôi)' : 'Chọn phòng hoặc cán bộ chủ trì theo dõi')
+    + nhomOpt(a0 ? 'Lãnh đạo Văn phòng' : thang ? 'Chuyên viên' : 'Cán bộ', canBo) + nhomOpt('Lãnh đạo', lanhDao) + nhomOpt(a0 ? 'Các phòng' : 'Văn phòng và các phòng', trongVp);
 }
 
 // Lãnh đạo được giao thay mặt (GĐ22): nhóm (v3.18 — "nhom:<mã>", cả nhóm được báo / duyệt) rồi A1/A2 đang hoạt động; giao_viec kiểm phạm vi với Owner.

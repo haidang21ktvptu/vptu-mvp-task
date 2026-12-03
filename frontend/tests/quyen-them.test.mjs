@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { laThuKyTT, thuKyGhi, chiXemVoi, chuTriTheoDoi, cheDoDieuChinhHan, duocDoiChuTri, duocSuaToanBo, duocMoLai, duocSuaVanBan, duocSuaMinhChung, duocGoMinhChung,
-  ghiChuHanMoi } from '../src/lib/kl/quyen-them.js';
+  ghiChuHanMoi, nguoiNhapChoLanhDao } from '../src/lib/kl/quyen-them.js';
 import { hoSoHieuDung } from '../src/lib/toan-quyen.js';
 
 const HOM_NAY = '2026-10-22';
@@ -85,4 +85,16 @@ test('v3.32 (0130): sửa minh chứng — chủ trì theo dõi (cả việc đ�
   assert.equal(duocSuaMinhChung({ id: 'tp', role_group: 'A2' }, phong, mc), true, 'việc của phòng: Trưởng phòng (người đại diện)');
   assert.equal(duocSuaMinhChung(null, xong, mc), false); assert.equal(duocSuaMinhChung(ct, null, mc), false);
   assert.equal(duocGoMinhChung(QT), true); assert.equal(duocGoMinhChung(ct), false);
+});
+
+test('v3.37 (0143): người nhập việc cho lãnh đạo tự chủ trì — chỉ chuyên viên nhập, việc có người giao = chủ trì; tài khoản quản trị không thuộc quy tắc', () => {
+  const cv = { id: 'cv', role_group: 'A3' }; const viec = { tao_boi: 'cv', giao_thay_mat_cho: 'tp', owner_tai_khoan: 'tp' };
+  assert.equal(nguoiNhapChoLanhDao(viec, cv), true);
+  assert.equal(nguoiNhapChoLanhDao(viec, { id: 'cv2', role_group: 'A3' }), false, 'không phải người nhập');
+  assert.equal(nguoiNhapChoLanhDao(viec, { id: 'tp', role_group: 'A2' }), false, 'chính lãnh đạo chủ trì');
+  assert.equal(nguoiNhapChoLanhDao({ ...viec, owner_tai_khoan: 'cv2' }, cv), false, 'thay mặt lãnh đạo giao cho người khác: tầng giao như cũ');
+  assert.equal(nguoiNhapChoLanhDao({ tao_boi: 'cv', giao_thay_mat_cho: null, owner_tai_khoan: 'cv2' }, cv), false, 'giao thẳng cho chuyên viên');
+  assert.equal(nguoiNhapChoLanhDao({ tao_boi: 'tp', giao_thay_mat_cho: 'tp', owner_tai_khoan: 'tp' }, { id: 'tp', role_group: 'A2' }), false);
+  assert.equal(nguoiNhapChoLanhDao(viec, { ...cv, toan_quyen: true }), false, 'tài khoản quản trị');
+  assert.equal(nguoiNhapChoLanhDao(null, cv), false); assert.equal(nguoiNhapChoLanhDao(viec, null), false);
 });
