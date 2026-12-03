@@ -27,7 +27,7 @@ import { timKlRow } from '../kl/danh-sach.js';
 import { giaoViecTemplate } from './template.js';
 import { apDienSan, boHoanThien } from './dien-san.js';
 import { hienTabGiaoViec } from '../nhap-excel/tab.js';
-import { ownerOptionsHtml, parseOwner, thayMatOptionsHtml, LOAI_VAN_BAN, LOAI_CO_HOI_NGHI } from '../kl/them-owner.js';
+import { ownerOptionsHtml, parseOwner, thayMatOptionsHtml, lanhDaoTuChuTri, LOAI_VAN_BAN, LOAI_CO_HOI_NGHI } from '../kl/them-owner.js';
 import { dienThongTinNguon } from './thong-tin-nguon.js';   // Đợt C2: mức quan trọng, cơ quan trình, Thường trực chỉ đạo
 import { ganSauGiao, vanBanDoiMucTieu, datLaiMucTieuGv, datLaiTheMot, ganSuKienMucTieu, khoaCacThe, khiMucTieuDoi, KHOA_1 } from './muc-tieu.js';   // v3.25: mục tiêu then chốt theo thẻ
 import { canNganhBatBuoc, thieuMucTieu, nganhChoPhep, chuThichNganh, linhVucTuDong, nhoLinhVuc, mucThieuNganh, MUC_THIEU_MT, nhacPhanLoai, boGoiYLinhVuc } from './phan-loai.js';   // v3.26: phân loại bắt buộc
@@ -115,7 +115,7 @@ async function thayMatDoi() {
 }
 function dienOwner() {
   const cu = $('klThOwner').value;
-  $('klThOwner').innerHTML = ownerOptionsHtml(danhMucKl(), state.accounts, state.user, laThayMatTT(), $('klThThayMat').value);   // 0085: chuyên viên không thay mặt → chỉ chuyên viên
+  $('klThOwner').innerHTML = ownerOptionsHtml(danhMucKl(), state.accounts, state.user, laThayMatTT(), $('klThThayMat').value);   // chuyên viên không thay mặt → chuyên viên (0085) và lãnh đạo (0143)
   locOwner($('klThOwner'), danhMucKl(), state.accounts);
   if ([...$('klThOwner').options].some((o) => o.value === cu)) $('klThOwner').value = cu;
   tim.owner?.apLai(); lamMoiLuaChonLuoi();
@@ -195,7 +195,7 @@ export async function openGiaoViec(opts = {}) {
   $('klThNgayBH').max = homNay; $('klThNgayNhanVB').max = homNay;
   ['klThOwnerTim', 'klThThayMatTim'].forEach((id) => { $(id).value = ''; });
   $('klThOwner').innerHTML = ''; dienOwner();
-  $('klThThayMat').innerHTML = opt('', 'Không — giao thẳng cho chuyên viên') + thayMatOptionsHtml(state.accounts); tim.thayMat?.apLai();
+  $('klThThayMat').innerHTML = opt('', 'Không — giao thẳng cho chuyên viên hoặc lãnh đạo chủ trì') + thayMatOptionsHtml(state.accounts); tim.thayMat?.apLai();
   datLaiNguon(); dienThongTinNguon();
   $('klThSanPham').innerHTML = opt('', 'Chọn sản phẩm đầu ra') + dm.sanPham.map((s) => opt(s.ma, s.ten)).join('');
   $('klThCapNhan').innerHTML = dm.cap.map((c) => opt(c.ma, c.ten)).join('');
@@ -248,7 +248,8 @@ async function luu(nhapTiep) {
       try { await datTrichYeuVanBan(kq.van_ban_id, trichYeu); } catch (e) { notifyError(`Đã giao việc ${kq.ma} nhưng chưa lưu được trích yếu văn bản: ${e.message}`); }
     }
     await ganSauGiao({ vbId: kq.van_ban_id, vbMoi: Boolean(p.van_ban), viec: [{ id: kq.id, ma: kq.ma, khoa: khoaCacThe()[0] }] });
-    notifySuccess(`Đã giao việc ${kq.ma}.${nhuA0() ? ' Người nhận và Chánh Văn phòng có thông báo; lãnh đạo nhận việc được tính đã nhận ngay.' : ''}`);   // GV-18 (0090)
+    const ld = lanhDaoTuChuTri(state.user, $('klThThayMat').value, p.owner_tai_khoan, state.accounts);   // v3.37 (0143): chuyên viên nhập việc lãnh đạo chủ trì
+    notifySuccess(`Đã giao việc ${kq.ma}.${nhuA0() ? ' Người nhận và Chánh Văn phòng có thông báo; lãnh đạo nhận việc được tính đã nhận ngay.' : ld ? ` Người giao ghi là đồng chí ${ld.full_name} (chủ trì theo dõi), đồng chí là người nhập.` : ''}`);   // GV-18 (0090)
     if (p.van_ban) themVanBanMoi({ id: kq.van_ban_id, ...p.van_ban, trich_yeu: trichYeu || null }, nhanMoi());
     if (p.dong_nhap_id) { boHoanThien(); await openGiaoViec({ tab: 'cho' }); await moNhiemVu(kq.id, kq.ma); return; }   // dòng chờ đã thành việc
     if (!nhapTiep) { await openGiaoViec(); await moNhiemVu(kq.id, kq.ma); return; } // v9 đợt 2: ở lại Giao việc (biểu mẫu mở lại sạch), việc vừa giao hiện trong ngăn chi tiết

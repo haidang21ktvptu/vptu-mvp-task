@@ -9,7 +9,7 @@ import { state, findAccount } from '../state.js';
 import { homNayVN } from './ngay.js';
 import { laTangGiao } from './sua-tang.js';
 import { chiXem } from './pham-vi.js';
-import { chiXemVoi, thuKyGhi } from './quyen-them.js';
+import { chiXemVoi, thuKyGhi, nguoiNhapChoLanhDao } from './quyen-them.js';
 
 const loi = (r, viec) => { if (r.error) throw new Error(`${viec}: ${r.error.message}`); return r.data; };
 const rpc = async (ham, thamSo) => loi(await supabase.rpc(ham, thamSo), 'không thực hiện được');
@@ -41,7 +41,7 @@ export function duocNopMinhChung(r) {
 export function duocXemLaiMinhChung(r, m) {
   const me = state.user?.id;
   if (!me || !r || !m || chiXem(r) || m.nop_boi === me || (laViecTtGiaoCvp(r) && r.owner_tai_khoan === me)) return false;
-  if (laTangGiao(r)) return true;
+  if (laTangGiao(r) && !(nguoiNhapChoLanhDao(r, state.user) && !qtklConHan())) return true;   // v3.37 (0143): người nhập việc cho lãnh đạo tự chủ trì không xem lại
   if (laViecTtGiaoCvp(r)) return nghiemThuViecTt(r, m.nop_boi);
   return ['A1', 'A2'].includes(state.user?.role_group) || qtklConHan();
 }

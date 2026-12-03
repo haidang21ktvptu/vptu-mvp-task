@@ -2,10 +2,11 @@
 // Dữ liệu hư cấu. Chạy `npm test` trong frontend/ (node:test).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canBoOwner, ownerOptionsHtml, laGiaoThang, theoDoiTheoChuTri } from '../src/views/shared/kl/them-owner.js';
+import { canBoOwner, ownerOptionsHtml, laGiaoThang, theoDoiTheoChuTri, lanhDaoTuChuTri } from '../src/views/shared/kl/them-owner.js';
 
 const CVP = { id: 'cvp', full_name: 'Hoàng Văn Bình', role_group: 'A1', is_chief: true, department: 'LANH_DAO_VAN_PHONG' };
 const TP = { id: 'tp', full_name: 'Đàm Văn Khánh', role_group: 'A2', department: 'TONG_HOP' };
+const PCVP = { id: 'pcvp', full_name: 'Lê Thị An', role_group: 'A1', is_chief: false, department: 'LANH_DAO_VAN_PHONG', position_title: 'Phó Chánh Văn phòng' };
 const CV = { id: 'cv', full_name: 'Trần Thu Hà', role_group: 'A3', department: 'TONG_HOP' };
 const CV2 = { id: 'cv2', full_name: 'Nông Văn Long', role_group: 'A3', department: 'QUAN_TRI' };
 const TT = { id: 'tt', full_name: 'Nguyễn Văn Thường', role_group: 'A0' };
@@ -14,18 +15,33 @@ const DS = [CVP, TP, CV, CV2, TT, HT];
 const DM = { donVi: [{ ma: 'VAN_PHONG_TINH_UY', ten: 'Văn phòng Tỉnh ủy', trong_van_phong: true, phong: null }, { ma: 'TONG_HOP', ten: '1. Phòng Tổng hợp', trong_van_phong: true, phong: 'TONG_HOP' }] };
 const ids = (ds) => ds.map((a) => a.id).sort();
 
-test('chuyên viên không thay mặt: chỉ chuyên viên (mọi phòng, kể cả chính mình), không phòng, không lãnh đạo; không có tài khoản hệ thống', () => {
+test('v3.37 (0143): chuyên viên không thay mặt — chuyên viên (mọi phòng, kể cả chính mình) và lãnh đạo (Chánh VP, Phó Chánh VP, Trưởng phòng); không phòng, không Thường trực, không tài khoản hệ thống', () => {
   assert.ok(laGiaoThang(CV) && laGiaoThang({ ...CV, quan_tri_kl: true }, '') && !laGiaoThang({ ...CV, quan_tri_kl: true }, 'cvp') && !laGiaoThang(TP));
-  assert.deepEqual(ids(canBoOwner(DS, CV)), ['cv', 'cv2']);
-  const html = ownerOptionsHtml(DM, DS, CV);
-  assert.match(html, /Chọn chuyên viên thực hiện \(hoặc chính tôi\)/); assert.match(html, /<optgroup label="Chuyên viên">/);
+  const ds = [...DS, PCVP];
+  assert.deepEqual(ids(canBoOwner(ds, CV)), ['cv', 'cv2', 'cvp', 'pcvp', 'tp']);
+  const html = ownerOptionsHtml(DM, ds, CV);
+  assert.match(html, /Chọn chuyên viên hoặc lãnh đạo chủ trì theo dõi \(hoặc chính tôi\)/);
+  assert.deepEqual([...html.matchAll(/<optgroup label="([^"]+)">/g)].map((m) => m[1]), ['Chuyên viên', 'Lãnh đạo'], 'hai nhóm, không có nhóm phòng');
   assert.ok(html.indexOf('tk:cv"') < html.indexOf('tk:cv2"'), 'chính tôi xếp đầu'); assert.match(html, /Trần Thu Hà \(chính tôi\)/);
-  assert.doesNotMatch(html, /dv:TONG_HOP|dv:VAN_PHONG_TINH_UY|tk:tp|tk:cvp/);
+  const nhomLd = html.slice(html.indexOf('<optgroup label="Lãnh đạo">'));
+  assert.doesNotMatch(html.slice(0, html.indexOf('<optgroup label="Lãnh đạo">')), /tk:tp|tk:cvp|tk:pcvp/, 'lãnh đạo không lẫn trong nhóm Chuyên viên');
+  assert.ok(nhomLd.indexOf('tk:cvp"') < nhomLd.indexOf('tk:pcvp"') && nhomLd.indexOf('tk:pcvp"') < nhomLd.indexOf('tk:tp"'), 'Chánh VP, Phó Chánh VP, rồi Trưởng phòng');
+  assert.match(nhomLd, /Lê Thị An — Phó Chánh Văn phòng</); assert.match(nhomLd, /Hoàng Văn Bình — Lãnh đạo Văn phòng</, 'chưa có chức danh: ghi nhóm lãnh đạo');
+  assert.match(nhomLd, /Đàm Văn Khánh — Trưởng phòng · Phòng Tổng hợp</, 'Trưởng phòng kèm phòng');
+  assert.doesNotMatch(html, /dv:TONG_HOP|dv:VAN_PHONG_TINH_UY|tk:tt|tk:ht/);
+});
+
+test('v3.37 (0143): lanhDaoTuChuTri — chỉ khi chuyên viên không thay mặt và chủ trì là lãnh đạo', () => {
+  const ds = [...DS, PCVP];
+  assert.equal(lanhDaoTuChuTri(CV, '', 'pcvp', ds)?.id, 'pcvp'); assert.equal(lanhDaoTuChuTri(CV, '', 'tp', ds)?.id, 'tp');
+  assert.equal(lanhDaoTuChuTri(CV, '', 'cv2', ds), null, 'chủ trì là chuyên viên: giao thẳng');
+  assert.equal(lanhDaoTuChuTri(CV, 'cvp', 'tp', ds), null, 'có ghi thay mặt');
+  assert.equal(lanhDaoTuChuTri(TP, '', 'tp', ds), null, 'người giao là lãnh đạo'); assert.equal(lanhDaoTuChuTri(CV, '', null, ds), null);
 });
 
 test('người quản trị KL: không thay mặt → như chuyên viên; chọn thay mặt → đủ cán bộ, Văn phòng và các phòng như trước', () => {
   const qtkl = { ...CV, quan_tri_kl: true };
-  assert.deepEqual(ids(canBoOwner(DS, qtkl, false, '')), ['cv', 'cv2']);
+  assert.deepEqual(ids(canBoOwner(DS, qtkl, false, '')), ['cv', 'cv2', 'cvp', 'tp']);   // v3.37: như mọi chuyên viên — cả lãnh đạo
   assert.deepEqual(ids(canBoOwner(DS, qtkl, false, 'nhom:LANH_DAO_VP')), ['cv', 'cv2', 'cvp', 'tp']);
   assert.match(ownerOptionsHtml(DM, DS, qtkl, false, 'cvp'), /dv:TONG_HOP.*dv:VAN_PHONG_TINH_UY|dv:VAN_PHONG_TINH_UY.*dv:TONG_HOP/);
   assert.deepEqual(ids(canBoOwner(DS, qtkl, true, 'nhom:THUONG_TRUC')), ['cvp'], 'thay mặt Thường trực: chỉ lãnh đạo Văn phòng');
