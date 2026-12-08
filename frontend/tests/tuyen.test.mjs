@@ -36,10 +36,14 @@ test('Bảng đường dẫn: tên không trùng; tìm không phân biệt hoa /
   assert.equal(duongCua({ nav: 'navNhapExcel', the: 'cho' }), 'Cho-hoan-thien');
   assert.equal(duongCua({ nav: '' }), '');
   assert.ok(DS_TEP.includes('Tong-quan') && DS_TEP.includes('Quan-tri/Thong-ke-su-dung'));
-  assert.equal(DS_TEP.length, 2 + new Set(TUYEN.map((t) => t.duong)).size + Object.keys(THE_QUAN_TRI).length, 'gồm cả "Dang-nhap" và "Xem" (v3.38)');
+  assert.equal(DS_TEP.length, 1 + new Set(TUYEN.map((t) => t.duong)).size + Object.keys(THE_QUAN_TRI).length, 'gồm cả "Dang-nhap"');
   assert.equal(DS_TEP[0], 'Dang-nhap');
-  assert.ok(DS_TEP.includes('Xem') && DS_TEP.includes('Quan-tri/Lien-ket-xem'), 'v3.38: trang Xem không cần đăng nhập, thẻ Liên kết xem của Quản trị');
-  assert.equal(timTuyen('Xem'), null, '"Xem" không phải chức năng của menu (main.js mở trước khi khôi phục phiên)');
+  assert.ok(DS_TEP.includes('Quan-tri/Cong-thong-tin') && !DS_TEP.includes('Xem') && !DS_TEP.includes('Quan-tri/Lien-ket-xem'), 'v3.39: thẻ Cổng thông tin thay thẻ Liên kết xem; không còn trang Xem');
+  assert.equal(timTuyen('Xem'), null, 'v3.39: trang Xem bằng liên kết có mã đã gỡ');
+  // v3.39 (0147): khách của cổng thông tin không mở được trang Cá nhân; Trợ giúp vẫn mở được
+  assert.deepEqual(chonMo({ duong: 'Ca-nhan', the: '' }, { vai: 'A3', menu: [], quyen: { khach: true } }), { tuChoi: true });
+  assert.deepEqual(chonMo({ duong: 'Tro-giup', the: '' }, { vai: 'A3', menu: [], quyen: { khach: true } }), { action: 'openTroGiup', ds: {} });
+  assert.deepEqual(chonMo({ duong: 'Ca-nhan', the: '' }, { vai: 'A3', menu: [], quyen: {} }), { action: 'openCaNhan', ds: {} });
   DS_TEP.forEach((d) => assert.match(d, /^[A-Za-z]+(-[A-Za-z]+)*(\/[A-Za-z]+(-[A-Za-z]+)*)?$/, `${d}: chỉ chữ không dấu và gạch nối`));
 });
 

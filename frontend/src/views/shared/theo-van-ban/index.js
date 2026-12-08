@@ -9,7 +9,7 @@ import { state } from '../../../lib/state.js';
 import { notifyError, notifySuccess } from '../../../components/toast.js';
 import { loadKlRows, loadVanBan, soViecTheoVanBan, datRaSoatVanBan, chuyenVienXemPhong, xemToanBo } from '../../../lib/kl/du-lieu.js';
 import { chiXem } from '../../../lib/kl/pham-vi.js';
-import { laChiXem } from '../../../lib/chi-xem.js';   // v3.38 (0144)
+import { laChiXem, nhanChiXem } from '../../../lib/chi-xem.js';   // v3.38 (0144); v3.39: khách của cổng thông tin
 import { loiDeHieu } from '../../../lib/kl/loi.js';
 import { homNayVN } from '../../../lib/kl/ngay.js';
 import { tongHopVanBan, lopVanBan, raSoatVanBan, O_SO_VB, locOVb, demOVb, sapXepVanBan } from '../../../lib/kl/van-ban-bang.js';
@@ -77,7 +77,7 @@ function render() {
   traNhap(); traTd();
   const pv = nhanPhamViTvb(state.user, chuyenVienXemPhong());   // v3.22.1: Trưởng phòng / chuyên viên — ghi rõ phạm vi
   const tb = coNutToanBo() && toanBo;
-  $('tvbTomTat').textContent = `${hien.length}/${goc.length} văn bản · ${rows.length} nhiệm vụ ${tb ? (laChiXem() ? 'toàn Văn phòng (tài khoản chỉ xem)' : 'toàn Văn phòng (việc ngoài phạm vi của đồng chí chỉ xem)') : `trong phạm vi${pv ? ` (${pv})` : ''}`}`;
+  $('tvbTomTat').textContent = `${hien.length}/${goc.length} văn bản · ${rows.length} nhiệm vụ ${tb ? (laChiXem() ? `toàn Văn phòng (${nhanChiXem()})` : 'toàn Văn phòng (việc ngoài phạm vi của đồng chí chỉ xem)') : `trong phạm vi${pv ? ` (${pv})` : ''}`}`;
   show('tvbToanBo', coNutToanBo() && !laChiXem());   // 0144: tài khoản chỉ xem không có "Phạm vi của tôi"
   document.querySelectorAll('#tvbToanBo button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tb === '1') === tb)));
   demLoc(document.querySelector('#viewTheoVanBan .kl-loc'));   // điện thoại: số ô lọc đang áp dụng cạnh nút "Lọc, sắp xếp"

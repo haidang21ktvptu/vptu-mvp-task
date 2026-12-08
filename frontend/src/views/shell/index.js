@@ -65,6 +65,8 @@ export function initUserInterface() {
   renderAvatar(user);
   renderChucDanh(user);
   document.body.classList.toggle('ban-gon', user.role_group === 'A0' && user.tuy_chon?.ban_gon === true);
+  document.body.classList.toggle('khach', Boolean(user.khach));   // v3.39 (0147): khách của cổng thông tin — ẩn chuông, hiện nút Đăng nhập
+  show('khachDangNhap', Boolean(user.khach));
   renderNav(user);
   renderBanhRang(user);
   view?.init();

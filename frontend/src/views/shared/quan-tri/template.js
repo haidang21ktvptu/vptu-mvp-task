@@ -5,7 +5,7 @@ import { quanTriDanhMucTemplate, quanTriNhatKyDanhMucTemplate } from './template
 import { quanTriHeThongTemplate } from './template-he-thong.js';
 import { quanTriThongKeTemplate } from './template-thong-ke.js';
 import { quanTriMucTieuTemplate } from './template-muc-tieu.js';   // v3.25: Danh mục mục tiêu, Cấu hình AI
-import { quanTriLienKetTemplate } from './template-lien-ket.js';   // v3.38 (0146): Liên kết xem không cần đăng nhập
+import { quanTriCongTemplate } from './template-cong.js';   // v3.39 (0147): Cổng thông tin xem không cần đăng nhập
 
 export const quanTriTemplate = `
   <div class="dau"><h1>Quản trị</h1><span>phân công lãnh đạo phụ trách phòng và lĩnh vực, tài khoản, danh mục lĩnh vực và mục tiêu then chốt, trợ lý AI, nhật ký, thống kê sử dụng</span>
@@ -13,7 +13,7 @@ export const quanTriTemplate = `
   <div class="tab-hang" id="qtTabs" role="tablist">
     <button type="button" id="qtTabPhuTrach" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuPhuTrach" aria-selected="true">Phân công phụ trách</button>
     <button type="button" id="qtTabTaiKhoan" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuTaiKhoan" aria-selected="false">Tài khoản và cờ</button>
-    <button type="button" id="qtTabLienKet" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuLienKet" aria-selected="false">Liên kết xem</button>
+    <button type="button" id="qtTabCong" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuCong" aria-selected="false">Cổng thông tin</button>
     <button type="button" id="qtTabDanhMuc" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuDanhMuc" aria-selected="false">Danh mục lĩnh vực</button>
     <button type="button" id="qtTabMucTieu" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuMucTieu" aria-selected="false">Danh mục mục tiêu</button>
     <button type="button" id="qtTabCauHinh" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuCauHinh" aria-selected="false">Ngưỡng cảnh báo</button>
@@ -44,7 +44,7 @@ export const quanTriTemplate = `
     </div>
   </div>
 
-  <div id="qtKhuLienKet" class="qt-khu hidden">${quanTriLienKetTemplate}</div>
+  <div id="qtKhuCong" class="qt-khu hidden">${quanTriCongTemplate}</div>
 
   <div id="qtKhuDanhMuc" class="qt-khu hidden">${quanTriDanhMucTemplate}</div>
 

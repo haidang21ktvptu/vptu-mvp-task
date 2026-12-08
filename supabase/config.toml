@@ -433,3 +433,8 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# v3.39 (migration 0147): Edge Function cong-thong-tin là hàm CÔNG KHAI của cổng thông tin — trang gọi khi chưa đăng nhập, chỉ kèm khoá anon. Khoá anon
+# kiểu mới (publishable) không phải JWT nên không qua được bước kiểm JWT mặc định của cổng function; hàm không dựa vào danh tính người gọi.
+[functions.cong-thong-tin]
+verify_jwt = false

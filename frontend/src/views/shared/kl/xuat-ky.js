@@ -2,7 +2,7 @@
 // (giao, hoàn thành, đến hạn, còn mở cuối kỳ) rồi tải .xlsx (lib/kl/xuat.js xuatTheoKy, nạp động). Phạm vi mặc định = toàn bộ việc RLS trả về
 // (getKlRows), tick "chỉ danh sách đang lọc" thì lấy dsDangHien().
 import { $, show, setText, escapeHtml } from '../../../lib/dom.js';
-import { state } from '../../../lib/state.js';
+import { tenNguoiXuat } from '../../../lib/chi-xem.js';   // v3.39 (0147): tên người xuất (khách của cổng thông tin không có tên đăng nhập)
 import { registerActions } from '../../../lib/actions.js';
 import { notifySuccess, notifyError } from '../../../components/toast.js';
 import { homNayVN } from '../../../lib/kl/ngay.js';
@@ -54,7 +54,7 @@ async function thucHienXuatKy() {
   const btn = $('xkXuat'); btn.disabled = true;
   try {
     const { xuatTheoKy } = await import('../../../lib/kl/xuat.js');
-    const { ten, so } = xuatTheoKy(rowsChon(), k, { phamVi: $('xkLoc').checked ? 'Danh sách đang lọc trên màn hình' : 'Toàn bộ việc trong phạm vi', nguoi: `${state.user.full_name} (${state.user.username})` });
+    const { ten, so } = xuatTheoKy(rowsChon(), k, { phamVi: $('xkLoc').checked ? 'Danh sách đang lọc trên màn hình' : 'Toàn bộ việc trong phạm vi', nguoi: tenNguoiXuat() });
     notifySuccess(`Đã xuất ${k.ten}: ${so.giao} giao, ${so.xong} hoàn thành, ${so.denHan} đến hạn, ${so.mo} còn mở — tệp ${ten}.`);
     show('xkModal', false);
   } catch (e) { notifyError('Không xuất được Excel: ' + e.message); } finally { btn.disabled = false; }

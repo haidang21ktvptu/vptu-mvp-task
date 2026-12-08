@@ -39,7 +39,7 @@ export async function enterApp() {
   ]);
   initUserInterface();
   hooks.onEnter.forEach((fn) => fn());
-  batDemPhien(() => hooks.onLeave.forEach((fn) => fn()));   // v3.15.1: tự đăng xuất khi không thao tác (lib/het-phien.js)
+  if (!state.user?.khach) batDemPhien(() => hooks.onLeave.forEach((fn) => fn()));   // v3.15.1: tự đăng xuất khi không thao tác (lib/het-phien.js); v3.39: khách không có phiên để hết
 }
 
 export async function handleLogout() {
@@ -55,14 +55,21 @@ export async function handleLogout() {
 }
 
 // Khôi phục phiên do Supabase Auth lưu (localStorage) khi tải lại trang.
-export async function restoreSession(startSession) {
+// v3.39 (0147): chưa đăng nhập mà cổng thông tin đang mở → vaoKhach() đưa vào ứng dụng ở chế độ khách (auth/khach.js); không thì màn đăng nhập như cũ.
+export async function restoreSession(startSession, vaoKhach = null, hienLoiXemKhach = null) {
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session) { boManCho(); ghiDangNhap(); return; }   // v3.29: chưa đăng nhập → "/Dang-nhap" (nhớ chức năng đang mở)
+  if (!session) {
+    if (vaoKhach && await vaoKhach()) return;
+    boManCho(); ghiDangNhap();   // v3.29: chưa đăng nhập → "/Dang-nhap" (nhớ chức năng đang mở)
+    if (hienLoiXemKhach) hienLoiXemKhach();
+    return;
+  }
   if (phienDaQuaHan()) {   // treo qua đêm rồi mở lại: coi như hết phiên, không vào app, giải thích ngay trên màn đăng nhập
     tatDemPhien();
     await supabase.auth.signOut({ scope: 'local' });
     boManCho(); boMaTruocKhiThoat(); ghiDangNhap();   // như tự đăng xuất: giữ chức năng, không giữ mã việc
     showInlineError('loginError', CAU_HET_PHIEN(soPhut()));
+    if (hienLoiXemKhach) hienLoiXemKhach();
     return;
   }
   await startSession(session);

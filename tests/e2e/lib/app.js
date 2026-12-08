@@ -81,7 +81,7 @@ export async function pageAs(browser, role, testInfo, { oTongQuan = false, chuye
 // Đăng nhập qua form (SPEC AUTH-1) và chờ vào đúng view theo vai trò (AUTH-5). Tốn 1 lượt đăng nhập — chỉ dùng ở dang-nhap.spec.js.
 export async function loginAs(page, role, password = SEED_PASSWORD) {
   const user = USERS[role];
-  await page.goto('./');
+  await page.goto('./Dang-nhap');   // v3.39 (0147): "/Dang-nhap" luôn là màn đăng nhập — cổng thông tin đang mở thì "./" vào thẳng chế độ khách
   await page.locator('#loginUsername').fill(user.username);
   await page.locator('#loginPassword').fill(password);
   await page.locator('#loginSubmitBtn').click();

@@ -1,11 +1,14 @@
 // Edge Function quan-tri-tai-khoan (GĐ23): việc cần service_role (tạo auth user, đặt mật khẩu tạm, khoá/mở) — key chỉ nằm trong secrets
 // của function (SUPABASE_SERVICE_ROLE_KEY do Supabase cấp sẵn). Người gọi phải đăng nhập và có accounts.quan_tri_he_thong (kiểm bằng RPC
 // me_quan_tri_he_thong với JWT của chính họ). Mọi hành động ghi nhat_ky_he_thong (0041). Mật khẩu tạm chỉ trả về MỘT lần trong response.
-//   POST { hanh_dong: 'tao' | 'reset_mat_khau' | 'khoa' | 'mo' | 'cap_co' | 'xoa', ... }  →  { ok, mat_khau_tam?, id? }
+//   POST { hanh_dong: 'tao' | 'reset_mat_khau' | 'khoa' | 'mo' | 'cap_co' | 'xoa' | 'mo_cong' | 'dong_cong', ... }  →  { ok, mat_khau_tam?, id? }
 //   v3.38 (0144): 'tao' nhận chi_xem: true → tài khoản CHỈ XEM (vai A3, không phòng, cờ chi_xem — cơ sở dữ liệu chặn mọi lệnh ghi).
 //   v3.38 (0145): 'xoa' { id, ly_do } → { ok, kieu: 'xoa_han' | 'go_khoi_danh_sach' } — hàm SQL qt_xoa_tai_khoan quyết định kiểu và ghi nhật ký;
 //     function làm phần đăng nhập: xoá hẳn người dùng Auth, hoặc chặn đăng nhập + đổi email theo tên đăng nhập mới. Tài khoản đã xoá không nhận
 //     hành động nào khác.
+//   v3.39 (0147): 'mo_cong' / 'dong_cong' { ly_do } → { ok, mo } — CỔNG THÔNG TIN xem không cần đăng nhập: mở = tạo (lần đầu) hoặc mở khoá tài khoản chỉ
+//     xem dành riêng "khach-cong-thong-tin"; đóng = khoá tài khoản đó (mã function cong-thong-tin đã cấp không đọc được nhiệm vụ, tệp, danh bạ nữa).
+//     Tài khoản khách không nhận hành động nào khác (đặt mật khẩu, khoá / mở, cấp cờ, xoá); tên có gạch nối nên 'tao' không tạo trùng được.
 //   POST { hanh_dong: 'reset_hang_loat', ids: string[] (≤ 100), ly_do, ke_ca_dang_dung? }  →  { ok, dat_lai: [{ id, username, full_name, mat_khau_tam }], bo_qua: [{ username, ly_do }] }
 //     (v3.15 bàn giao tài khoản: bỏ qua chính người gọi, tài khoản hệ thống, đang bị khoá, và tài khoản đã đổi mật khẩu lần đầu trừ khi ke_ca_dang_dung;
 //      mỗi tài khoản một dòng nhật ký reset_mat_khau + một dòng tổng reset_hang_loat; mật khẩu chỉ nằm trong response).
@@ -31,6 +34,7 @@ const VAI = ['A0', 'A1', 'A2', 'A3'];
 const USERNAME = /^[a-z0-9_.]{3,40}$/;
 const TOI_DA_HANG_LOAT = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TEN_KHACH = 'khach-cong-thong-tin';   // tài khoản chỉ xem dành riêng cho khách của cổng thông tin (0147; function cong-thong-tin)
 type TaiKhoanNgan = { id: string; username: string; full_name: string; is_system: boolean; bi_khoa: boolean; must_change_password: boolean };
 
 // Lý do bỏ qua một tài khoản khi đặt lại hàng loạt (cùng quy tắc với frontend/src/lib/ban-giao-xuat.js — ở đây là chốt thật).
@@ -38,6 +42,7 @@ function lyDoBoQua(tk: TaiKhoanNgan | undefined, meId: string, keCaDangDung: boo
   if (!tk) return 'không tìm thấy tài khoản';
   if (tk.id === meId) return 'chính tài khoản đang thao tác';
   if (tk.is_system) return 'tài khoản hệ thống';
+  if (tk.username === TEN_KHACH) return 'tài khoản khách của cổng thông tin';
   if (tk.bi_khoa) return 'đang bị khoá';
   if (!tk.must_change_password && !keCaDangDung) return 'đã đổi mật khẩu lần đầu (đang dùng)';
   return null;
@@ -77,6 +82,39 @@ async function resetHangLoat(body: Record<string, unknown>, meId: string, admin:
   return json({ ok: true, dat_lai: datLai, bo_qua: boQua });
 }
 
+// Cổng thông tin (v3.39, 0147): mở = tạo (lần đầu) hoặc mở khoá tài khoản khách; đóng = khoá. Đóng thì khoá trong cơ sở dữ liệu TRƯỚC (quyền đọc
+// nhiệm vụ, tệp, danh bạ đòi tài khoản không bị khoá — mã đã cấp không đọc được nữa), rồi mới chặn đăng nhập.
+async function congThongTin(mo: boolean, body: Record<string, unknown>, admin: ReturnType<typeof createClient>,
+  ghiNhatKy: (hanh_dong: string, doi_tuong: string, chi_tiet?: Record<string, unknown>) => PromiseLike<unknown>) {
+  const lyDo = String(body.ly_do || '').trim();
+  if (!lyDo) return loi(`Phải ghi lý do ${mo ? 'mở' : 'đóng'} cổng thông tin.`);
+  const { data: tk, error } = await admin.from('accounts').select('id, chi_xem, bi_khoa, is_system').eq('username', TEN_KHACH).maybeSingle();
+  if (error) return loi(`Không đọc được tài khoản khách: ${error.message}`, 500);
+  if (tk && (!tk.chi_xem || tk.is_system)) return loi(`Tên đăng nhập "${TEN_KHACH}" đang dùng cho một tài khoản không phải tài khoản chỉ xem. Đồng chí báo người phụ trách kỹ thuật.`, 409);
+  if (!mo) {
+    if (!tk || tk.bi_khoa) return json({ ok: true, mo: false });   // đang đóng sẵn
+    const { error: e1 } = await admin.from('accounts').update({ bi_khoa: true }).eq('id', tk.id);
+    if (e1) return loi(`Không đóng được cổng: ${e1.message}`, 500);
+    await admin.auth.admin.updateUserById(tk.id, { ban_duration: '876000h' });
+    await ghiNhatKy('dong_cong_thong_tin', TEN_KHACH, { ly_do: lyDo });
+    return json({ ok: true, mo: false });
+  }
+  if (tk) {
+    const { error: e1 } = await admin.auth.admin.updateUserById(tk.id, { ban_duration: 'none' });
+    if (e1) return loi(`Không mở được cổng: ${e1.message}`, 500);
+    const { error: e2 } = await admin.from('accounts').update({ bi_khoa: false, must_change_password: false }).eq('id', tk.id);
+    if (e2) return loi(`Không mở được cổng: ${e2.message}`, 500);
+  } else {   // lần đầu: tạo tài khoản khách; mật khẩu ngẫu nhiên không lưu ở đâu (khách không đăng nhập bằng mật khẩu)
+    const { data: u, error: eU } = await admin.auth.admin.createUser({ email: `${TEN_KHACH}@${EMAIL_DOMAIN}`, password: `${crypto.randomUUID()}${crypto.randomUUID()}`, email_confirm: true });
+    if (eU || !u.user) return loi(`Không tạo được tài khoản khách: ${eU?.message || ''}`, 500);
+    const { error: eA } = await admin.from('accounts').insert({ id: u.user.id, username: TEN_KHACH, full_name: 'Khách xem cổng thông tin', role_group: 'A3', position_title: 'Khách',
+      department: null, manager_id: null, is_chief: false, must_change_password: false, chi_xem: true });
+    if (eA) { await admin.auth.admin.deleteUser(u.user.id); return loi(`Không ghi được tài khoản khách: ${eA.message}`, 500); }
+  }
+  await ghiNhatKy('mo_cong_thong_tin', TEN_KHACH, { ly_do: lyDo });
+  return json({ ok: true, mo: true });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return loi('Chỉ nhận POST.', 405);
@@ -98,13 +136,15 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return loi('Nội dung yêu cầu không phải JSON.'); }
   const hanhDong = String(body.hanh_dong || '');
-  if (!['tao', 'reset_mat_khau', 'khoa', 'mo', 'cap_co', 'reset_hang_loat', 'xoa'].includes(hanhDong)) return loi(`Hành động không hợp lệ: "${hanhDong}".`);
+  if (!['tao', 'reset_mat_khau', 'khoa', 'mo', 'cap_co', 'reset_hang_loat', 'xoa', 'mo_cong', 'dong_cong'].includes(hanhDong)) return loi(`Hành động không hợp lệ: "${hanhDong}".`);
   if (hanhDong === 'reset_hang_loat') return resetHangLoat(body, me.user.id, admin, ghiNhatKy);
+  if (hanhDong === 'mo_cong' || hanhDong === 'dong_cong') return congThongTin(hanhDong === 'mo_cong', body, admin, ghiNhatKy);
   const id = typeof body.id === 'string' ? body.id : '';
   const taiKhoan = id ? (await admin.from('accounts').select('id, username, full_name, is_system, quan_tri_he_thong, chi_xem, da_xoa_luc').eq('id', id).maybeSingle()).data : null;
   if (hanhDong !== 'tao' && !taiKhoan) return loi('Không tìm thấy tài khoản.', 404);
   // 0145: tài khoản đã xoá không khoá / mở / đặt mật khẩu / cấp cờ; 'xoa' gọi lại chỉ để chặn đăng nhập lần nữa (khi lần trước phần đăng nhập lỗi).
   if (hanhDong !== 'tao' && hanhDong !== 'xoa' && taiKhoan!.da_xoa_luc) return loi('Tài khoản này đã xoá.', 409);
+  if (hanhDong !== 'tao' && taiKhoan!.username === TEN_KHACH) return loi('Tài khoản khách của cổng thông tin chỉ mở, đóng ở Quản trị › Cổng thông tin.', 409);
 
   try {
     if (hanhDong === 'tao') {
