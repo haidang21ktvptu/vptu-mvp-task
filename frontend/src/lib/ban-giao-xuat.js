@@ -6,7 +6,7 @@ import { DEPT_NAMES, ROLE_LABELS } from './constants.js';
 export const TOI_DA_HANG_LOAT = 100;
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const tenPhong = (a) => DEPT_NAMES[a?.department] || a?.department || (a?.role_group === 'A0' ? 'Thường trực Tỉnh ủy' : '');
-const tenVai = (a) => ROLE_LABELS[a?.role_group] || a?.role_group || '';
+const tenVai = (a) => (a?.chi_xem ? 'Chỉ xem' : ROLE_LABELS[a?.role_group] || a?.role_group || '');   // v3.38 (0144): tài khoản chỉ xem
 
 // Lý do một tài khoản bị bỏ qua khi đặt lại hàng loạt; null = sẽ đặt lại.
 export function lyDoBoQua(tk, meId, keCaDangDung = false) {

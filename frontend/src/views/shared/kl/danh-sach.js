@@ -5,12 +5,13 @@
 // v3.25 (bảng theo cột, mẫu NhiemVu 16/10/2026): 50 dòng mỗi trang (kl.trang; đổi lọc / tìm / sắp xếp / ô số → trang 1; nạp lại, realtime giữ
 // trang; In / Xuất Excel lấy đủ danh sách), hàng tiêu đề theo bộ cột; chế độ "Việc tôi đã giao" (theo-doi.js; v3.31) khi có khoá daGiaoCuaToi.
 import { $, show, setText, escapeHtml, formatDateTime } from '../../../lib/dom.js';
-import { state } from '../../../lib/state.js';
+import { state, findAccount } from '../../../lib/state.js';
 import { notifyError } from '../../../components/toast.js';
 import { nutGoi } from '../../../components/goi.js';
 import { datSo, veSauNap } from '../../../lib/chuyen-dong.js';
 import { loadDanhMucKl, loadCauHinhKl, loadKlRows, danhMucKl, loadPhanCongHieuLuc, xemToanBo, coMucTieu } from '../../../lib/kl/du-lieu.js';
 import { trongPhamVi, locCanBo, tuyChonCanBo, chiXem } from '../../../lib/kl/pham-vi.js';
+import { laChiXem } from '../../../lib/chi-xem.js';   // v3.38 (0144)
 import { tongHop, sapXep, locRows, kiemBatBien, CHUA_CO_NGANH, CHUA_CO_NGUON } from '../../../lib/kl/tong-hop.js';
 import { THU_TU_NHOM, tenNhom, boSoThuTu, tenMuc, nguongCanhBao } from '../../../lib/kl/nhan.js';
 import { homNayVN } from '../../../lib/kl/ngay.js';
@@ -40,7 +41,7 @@ const coNutToanBo = () => xemToanBo() && kl.rows.some(chiXem);
 
 // Khoá lọc do màn hình điều hành đặt — hiện thành chip có nút bỏ; khoá ở ô chọn/ô tìm (đơn vị, kết luận, hội nghị, ngành, lĩnh vực) không hiện chip.
 const NHAN_CHIP = {
-  canBo: (v) => `Cán bộ: ${state.accounts.find((a) => a.id === v)?.full_name || v}`,
+  canBo: (v) => `Cán bộ: ${findAccount(v)?.full_name || v}`,
   cuaToi: () => 'Việc của tôi (chủ trì theo dõi)',   // v3.31 (0128): trước "(chủ trì theo dõi hoặc người theo dõi)"
   daGiaoCuaToi: () => 'Việc tôi đã giao (người khác chủ trì theo dõi)',
   chiMo: () => 'Chỉ việc đang mở',
@@ -119,7 +120,7 @@ function dienBoLoc() {
   $('klLocDonVi').innerHTML = opt('', `Đơn vị chủ trì theo dõi (${dv.size})`) + ds.map(([ma, c]) => opt(ma, `${c.ten} (${c.n})`, kl.loc.donVi === ma)).join('');
   show('klLocDonVi', dv.size > 1 || Boolean(kl.loc.donVi));
   // v3.23: các ô lọc theo cán bộ (có đếm, trên dòng của phạm vi đang xem); ô chỉ một lựa chọn và chưa chọn thì ẩn.
-  const tc = tuyChonCanBo(rows, { ten: (id) => state.accounts.find((a) => a.id === id)?.full_name, phanCong: kl.phanCong,
+  const tc = tuyChonCanBo(rows, { ten: (id) => findAccount(id)?.full_name, phanCong: kl.phanCong,
     lanhDaoVP: state.accounts.filter((a) => a.role_group === 'A1' && !a.is_chief && !a.is_system) });
   [['klLocChuTri', 'chuTri', 'Chủ trì theo dõi'], ['klLocLdvp', 'ldvp', 'Lãnh đạo VP phụ trách']].forEach(([id, k, nhan]) => {
     $(id).innerHTML = opt('', `${nhan} (${tc[k].length})`) + tc[k].map((o) => opt(o.ma, `${o.ten} (${o.n})`, kl.loc[k] === o.ma)).join('');
@@ -127,7 +128,7 @@ function dienBoLoc() {
   });
   // v3.24: người nhập (tao_boi) và độ khẩn — có đếm trên dòng của phạm vi đang xem; cấp giao, thời gian nhập, hạn là danh sách cố định.
   const nn = new Map(); rows.forEach((r) => { if (r.tao_boi) nn.set(r.tao_boi, (nn.get(r.tao_boi) || 0) + 1); });
-  const tenTk = (id) => state.accounts.find((a) => a.id === id)?.full_name || 'Tài khoản đã xoá';
+  const tenTk = (id) => findAccount(id)?.full_name || 'Tài khoản đã xoá';
   $('klLocNguoiNhap').innerHTML = opt('', `Mọi người nhập (${nn.size})`) + [...nn].sort((a, b) => tenTk(a[0]).localeCompare(tenTk(b[0]), 'vi'))
     .map(([id, n]) => opt(id, `${tenTk(id)} (${n})`, kl.loc.nguoiNhap === id)).join('');
   const dk = new Map(); rows.forEach((r) => { const m = r.do_khan || 'THUONG'; dk.set(m, (dk.get(m) || 0) + 1); });
@@ -136,7 +137,7 @@ function dienBoLoc() {
   const mt = tuyChonMucTieu(rows, danhMucKl().mucTieu || [], danhMucKl().nhomMucTieu).map((g) => { const o = g.ds.map((x) => opt(x.ma, `${x.ten} (${x.n})`, kl.loc.mucTieu === x.ma)).join(''); return g.nhom ? `<optgroup label="${escapeHtml(g.nhom)}">${o}</optgroup>` : o; });
   $('klLocMucTieu').innerHTML = opt('', 'Mọi mục tiêu then chốt') + mt.join('');
   show('klLocMucTieu', coMucTieu());   // v3.27: mục tiêu tạm ẩn
-  show('klRaSoatMt', state.user?.role_group !== 'A0' && !state.user?.bi_khoa);   // v3.25: lối vào Rà soát (v3.27: phân loại ngành – lĩnh vực, nhập tệp rà soát)
+  show('klRaSoatMt', state.user?.role_group !== 'A0' && !state.user?.bi_khoa && !laChiXem());   // v3.25: lối vào Rà soát (v3.27: phân loại ngành – lĩnh vực, nhập tệp rà soát)
   if (!coMucTieu()) $('klRaSoatMt').title = 'Ngành/lĩnh vực của các việc đã giao (số liệu "Thực hiện theo lĩnh vực trọng tâm" của Tổng quan) — chọn từng việc hoặc sửa hàng loạt bằng tệp Excel';
 }
 
@@ -179,7 +180,7 @@ export function render(veLaiNgan = false) {
   setText('klPhuDe', theoDoi ? 'do cán bộ, phòng khác chủ trì theo dõi' : toanVP ? 'toàn Văn phòng' : 'trong phạm vi của đồng chí');
   const ghiChu = theoDoi ? 'Việc đồng chí đã giao hoặc nhập. Cột Tình hình cho biết việc cần đôn đốc.'
     : toanVP ? (laThuKyTT(state.user) ? 'Thư ký Thường trực xử lý được mọi việc chưa hoàn thành; việc đã hoàn thành ngoài phạm vi ghi "Chỉ xem".'
-      : 'Việc ngoài phạm vi xử lý của đồng chí ghi "Chỉ xem".') : '';
+      : laChiXem() ? 'Tài khoản chỉ xem: xem được mọi nhiệm vụ, không cập nhật.' : 'Việc ngoài phạm vi xử lý của đồng chí ghi "Chỉ xem".') : '';
   if ($('klGhiChu') && $('klGhiChu').dataset.chu !== ghiChu) { $('klGhiChu').innerHTML = nutGoi(ghiChu); $('klGhiChu').dataset.chu = ghiChu; }
   dongBoNgan();
   if (kl.inDayDu) document.querySelector('#viewKl .md')?.classList.remove('co-ct');   // in: bảng đủ khổ giấy (ngăn chi tiết không in)
@@ -210,7 +211,7 @@ function veChip() {
   // 0086: nút phạm vi của chuyên viên xem cả phòng (Việc của tôi / Cả phòng) luôn khớp khoá cuaToi — kể cả khi bỏ chip.
   const toanVP = kl.loc.toanBo && coNutToanBo();   // v3.33: đang Toàn Văn phòng thì "Cả phòng" không sáng
   document.querySelectorAll('#klPhamVi button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pv === 'toi' ? Boolean(kl.loc.cuaToi) : !kl.loc.cuaToi && !toanVP)));
-  show('klToanBo', coNutToanBo());   // v3.23 (0103): chỉ khi có việc ngoài phạm vi (Thường trực, Chánh VP vốn thấy hết)
+  show('klToanBo', coNutToanBo() && !laChiXem());   // v3.23 (0103): chỉ khi có việc ngoài phạm vi (Thường trực, Chánh VP vốn thấy hết); 0144: tài khoản chỉ xem không có "Phạm vi của tôi"
   document.querySelectorAll('#klToanBo button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tb === '1') === Boolean(kl.loc.toanBo))));
 }
 

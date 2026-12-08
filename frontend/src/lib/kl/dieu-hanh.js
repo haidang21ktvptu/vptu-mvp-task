@@ -3,6 +3,7 @@
 // MỌI thao tác ghi đi qua hàm SECURITY DEFINER của 0026/0032 (chi_dao_gui / chi_dao_phan_hoi / chi_dao_dong / dat_cap_quyet_dinh /
 // đánh dấu đã đọc) — frontend không INSERT/UPDATE thẳng bảng chi_dao hay direct_messages loại hệ thống; quyền thật nằm trong hàm.
 import { supabase } from '../supabase.js';
+import { laChiXem } from '../chi-xem.js';
 import { COT_CHI_DAO, COT_CHI_DAO_TT, COT_DIEN_BIEN, taiTheoTrang } from './cot.js';
 
 const loi = (r, viec) => { if (r.error) throw new Error(`${viec}: ${r.error.message}`); return r.data; };
@@ -40,7 +41,8 @@ export const chiDaoGui = (p) => rpc('chi_dao_gui', { p });
 export const chiDaoPhanHoi = (p) => rpc('chi_dao_phan_hoi', { p });
 export const chiDaoDong = (id) => rpc('chi_dao_dong', { p_id: id });
 // Ghi "đã đọc" cho mọi dòng của luồng (gọi khi mở ngăn chi tiết); lỗi không chặn màn hình.
-export const chiDaoDanhDauDoc = (nhiemVuId) => supabase.rpc('chi_dao_danh_dau_doc', { p_nhiem_vu: nhiemVuId });
+// v3.38 (0144): tài khoản chỉ xem không gửi các lệnh "đã đọc" (cơ sở dữ liệu từ chối mọi lệnh ghi của tài khoản này).
+export const chiDaoDanhDauDoc = (nhiemVuId) => (laChiXem() ? Promise.resolve({ data: null, error: null }) : supabase.rpc('chi_dao_danh_dau_doc', { p_nhiem_vu: nhiemVuId }));
 // Cấp cần quyết định điền tại chỗ (CN-5.2(4)); '' = bỏ trống.
 export const datCapQuyetDinh = (id, cap) => rpc('dat_cap_quyet_dinh', { p_id: id, p_cap: cap || null });
 
@@ -55,8 +57,8 @@ export async function loadTinHeThong(gioiHan = 60, { nguoiNhan = null, muc = nul
   if (muc) q = q.eq('muc_tin', muc);
   return loi(await q.order('created_at', { ascending: false }).limit(gioiHan), 'đọc thông báo') || [];
 }
-export const tinHeThongDaDoc = (nhiemVuId = null) => rpc('tin_he_thong_da_doc', { p_nhiem_vu: nhiemVuId });
-export const tinHeThongDocHet = (muc) => rpc('tin_he_thong_doc_het', { p_muc: muc });   // "Đánh dấu đã đọc" của một thẻ (0142)
+export const tinHeThongDaDoc = (nhiemVuId = null) => (laChiXem() ? Promise.resolve(null) : rpc('tin_he_thong_da_doc', { p_nhiem_vu: nhiemVuId }));
+export const tinHeThongDocHet = (muc) => (laChiXem() ? Promise.resolve(null) : rpc('tin_he_thong_doc_het', { p_muc: muc }));   // "Đánh dấu đã đọc" của một thẻ (0142)
 
 // Từ chối nhận việc (0034): đề nghị (Owner/người theo dõi chưa xác nhận nhận việc) và duyệt (chỉ cấp duyệt). Lý do chỉ đọc được qua RLS tu_choi.
 export const deNghiTuChoi = (nhiemVuId, lyDo) => rpc('de_nghi_tu_choi', { p_nhiem_vu: nhiemVuId, p_ly_do: lyDo });

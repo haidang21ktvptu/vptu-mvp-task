@@ -5,7 +5,7 @@
 // theo đơn vị (KHOANG_TOI_DA); lượt nạp cũ về sau lượt mới bị bỏ (nm.lanNap). #tkNmCtBody[data-nap] = danh sách đã nạp xong (e2e chờ).
 import { supabase } from '../../../lib/supabase.js';
 import { $, setText, escapeHtml, showInlineError } from '../../../lib/dom.js';
-import { state } from '../../../lib/state.js';
+import { findAccount } from '../../../lib/state.js';
 import { notifyError } from '../../../components/toast.js';
 import { homNayVN, congNgay, formatNgay } from '../../../lib/kl/ngay.js';
 import { taiTheoTrang } from '../../../lib/kl/cot.js';
@@ -14,7 +14,7 @@ import { DON_VI, CACH_NHAP, KQ_LO_TAO_VIEC, KHOANG_TOI_DA, NHAN_KHOANG_TOI_DA, d
 
 const HIEN_TOI_DA = 300;
 const nm = { donVi: 'ngay', tu: '', den: '', dong: [], homNay: [], gom: null, chon: '', ct: [], lan: 0, lanNap: 0 };
-const tenCua = (id) => (id ? state.accounts.find((a) => a.id === id)?.full_name || 'Tài khoản đã xoá' : 'Bộ dữ liệu ban đầu');
+const tenCua = (id) => (id ? findAccount(id)?.full_name || 'Tài khoản đã xoá' : 'Bộ dữ liệu ban đầu');
 const loc = () => ({ nguoi: $('tkNmNguoi').value, cach: $('tkNmCach').value });
 const cat = (s, n = 140) => (s && s.length > n ? `${s.slice(0, n)}…` : s || '');
 

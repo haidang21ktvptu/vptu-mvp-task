@@ -18,6 +18,7 @@
 --   demo_e2e_tq      A3  CDS_CY — tài khoản toàn quyền (0100, v3.22): spec toan-quyen bật cờ toan_quyen lúc chạy rồi thu lại
 --   demo_e2e_tp / demo_e2e_cv  A2 / A3 phòng giả E2E_RT — realtime (nhắn tin 1-1)
 --   demo_e2e_cv2    A3  E2E_RT — giao lại đổi chủ trì (0045): chủ trì mới cùng phòng
+--   demo_e2e_xem    A3  không phòng, cờ chi_xem (0144, v3.38) — tài khoản CHỈ XEM: spec xem-chi-xem đăng nhập, không spec nào giao việc cho tài khoản này
 -- Đơn vị E2E_RT (dm_don_vi) và phân công demo_pcvp2 ↔ E2E_RT (mục 0, 3) khớp scripts/seed-demo.mjs — staging = seed.sql (PR-2a, D1).
 -- Mật khẩu chung: 123456 (chỉ tài khoản giả). Từ migration 0011, accounts.id là FK tới
 -- auth.users.id nên phải tạo auth user TRƯỚC, cùng id, rồi mới INSERT accounts.
@@ -52,7 +53,8 @@ WITH demo(id, username) AS (
     ('00000000-0000-4000-8000-000000000017'::uuid, 'demo_e2e_cv2'),
     ('00000000-0000-4000-8000-000000000018'::uuid, 'demo_e2e_tk'),
     ('00000000-0000-4000-8000-000000000019'::uuid, 'demo_e2e_anh'),
-    ('00000000-0000-4000-8000-000000000020'::uuid, 'demo_e2e_tq')
+    ('00000000-0000-4000-8000-000000000020'::uuid, 'demo_e2e_tq'),
+    ('00000000-0000-4000-8000-000000000021'::uuid, 'demo_e2e_xem')
 )
 INSERT INTO "auth"."users"
   ("instance_id", "id", "aud", "role", "email", "encrypted_password", "email_confirmed_at",
@@ -102,13 +104,17 @@ VALUES
   ('00000000-0000-4000-8000-000000000017', 'demo_e2e_cv2', 'Demo E2E Chuyên viên GL', 'A3', 'Chuyên viên', NULL, 'E2E_RT', false, false, false, false),
   ('00000000-0000-4000-8000-000000000018', 'demo_e2e_tk', 'Demo E2E Thư ký TT', 'A3', 'Chuyên viên', NULL, 'TONG_HOP', false, false, false, false),
   ('00000000-0000-4000-8000-000000000019', 'demo_e2e_anh', 'Demo E2E Chuyên viên Ảnh', 'A3', 'Chuyên viên', NULL, 'TONG_HOP', false, false, false, false),
-  ('00000000-0000-4000-8000-000000000020', 'demo_e2e_tq', 'Demo E2E Toàn quyền', 'A3', 'Chuyên viên', NULL, 'CDS_CY', false, false, false, false)
+  ('00000000-0000-4000-8000-000000000020', 'demo_e2e_tq', 'Demo E2E Toàn quyền', 'A3', 'Chuyên viên', NULL, 'CDS_CY', false, false, false, false),
+  ('00000000-0000-4000-8000-000000000021', 'demo_e2e_xem', 'Demo E2E Chỉ xem', 'A3', 'Tài khoản xem thử', NULL, NULL, false, false, false, false)
 ON CONFLICT ("id") DO UPDATE SET
   "manager_id" = EXCLUDED."manager_id",
   "department" = EXCLUDED."department",
   "is_chief" = EXCLUDED."is_chief",
   "is_system" = EXCLUDED."is_system",
   "quan_tri_he_thong" = EXCLUDED."quan_tri_he_thong";
+
+-- 2b. Tài khoản chỉ xem (0144, v3.38): cờ chi_xem — đọc toàn bộ nhiệm vụ, cơ sở dữ liệu chặn mọi lệnh ghi.
+UPDATE "public"."accounts" SET "chi_xem" = true WHERE "id" = '00000000-0000-4000-8000-000000000021' AND NOT "chi_xem";
 
 -- 3. Phân công PCVP phụ trách phòng (GĐ8, bảng phu_trach_phong) — chỉ dữ liệu giả cho test RLS:
 --    demo_pcvp ↔ TONG_HOP, demo_pcvp2 ↔ QUAN_TRI + E2E_RT (ly_do 'seed kiểm thử' như seed-demo.mjs), hiệu lực từ 01/01/2026. Migration 0013 tạo

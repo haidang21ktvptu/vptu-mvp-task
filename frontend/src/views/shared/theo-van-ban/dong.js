@@ -46,7 +46,7 @@ function canhBaoHtml(t) {
 // Sửa (người tạo văn bản, A1, quan_tri_kl — van_ban_dat_ra_soat).
 function chanConHtml(d, sua) {
   const id = d.vb.van_ban_id; const y = d.h.so_nhiem_vu_du_kien;
-  const giao = (state.user?.role_group && !state.user?.bi_khoa && id ? `<button type="button" class="nut nho tvb-giao-them" data-action="giaoThemTuVanBan" data-vb="${escapeHtml(id)}">+ Giao thêm nhiệm vụ từ văn bản này</button>` : '')
+  const giao = (state.user?.role_group && !state.user?.bi_khoa && !state.user?.chi_xem && id ? `<button type="button" class="nut nho tvb-giao-them" data-action="giaoThemTuVanBan" data-vb="${escapeHtml(id)}">+ Giao thêm nhiệm vụ từ văn bản này</button>` : '')
     + (laToanQuyen(state.user) && id ? `<button type="button" class="nut nho tvb-sua-vb" data-action="moSuaVanBan" data-vb="${escapeHtml(id)}">Sửa văn bản giao</button>` : '');
   const rs = `<span class="trang-thai ${d.rs.canhBao ? 'tt-cho' : 'tt-xong'} tvb-ra-soat" data-canh-bao="${d.rs.canhBao ? '1' : '0'}">${escapeHtml(d.rs.dong)}</span>`;
   const nut = sua ? `<button type="button" class="nut nho" data-action="moO" data-o="oRs-${id}">Sửa</button>` : '';

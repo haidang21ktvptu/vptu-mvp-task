@@ -15,7 +15,7 @@
 // v3.36 (CAU-HOI V-13, DESIGN mục 17 "số trước, chi tiết bấm mới mở"): tầng 1 mỗi số một nhãn ngắn, phần tách ở gợi ý data-goi; thanh lọc một hàng,
 // bộ lọc mở khi bấm; các khối phân tích gập mặc định, mỗi khối một dòng có số chính, bấm tiêu đề để mở, nhớ theo máy (khoi-gap.js).
 import { $, escapeHtml } from '../../../lib/dom.js';
-import { state } from '../../../lib/state.js';
+import { state, findAccount } from '../../../lib/state.js';
 import { DEPT_NAMES } from '../../../lib/constants.js';
 import { registerActions } from '../../../lib/actions.js';
 import { notifyError } from '../../../components/toast.js';
@@ -53,6 +53,7 @@ import { apKhoi, docKhoiMo, soChinhKhoi, hanhDongKhoi } from './khoi-gap.js';
 import { giaiNganHtml, hanhDongGn } from './giai-ngan.js';   // v3.28 (0119): khối Giải ngân vốn đầu tư công
 import { docNam } from '../../../lib/kl/giai-ngan-db.js';
 import { namHienThi } from '../../../lib/kl/giai-ngan.js';
+import { laChiXem } from '../../../lib/chi-xem.js';   // v3.38 (0144): tài khoản chỉ xem
 
 const tq = { rows: [], tatCa: [], cds: [], phanCong: [], ketQua: [], gn: null, chup: null, qhCN: new Map(), nvq: null, luc: null, ky: 'nam', loi: null, loc: { ...LOC_TRONG }, toanBo: true,
   ui: { locMo: false, khoiMo: docKhoiMo(), cap: '', tabMt: 'DOT_PHA', lvSap: 'qh', lvMo: new Set(), xh: 'dv', vbXem: 'vb', gnDu: false } };
@@ -63,8 +64,8 @@ const coNutToanBo = () => xemToanBo() && tq.tatCa.length > tq.rows.length;
 const toanVP = () => coNutToanBo() && tq.toanBo;
 const coSo = () => (toanVP() ? tq.tatCa : tq.rows);
 const vaiNhom = () => (toanVP() ? 'A1' : vai() === 'A3' ? 'A2' : vai());   // chuyên viên xem cả phòng: gom, tiêu đề bảng như Trưởng phòng
-const laLanhDaoVP = (id) => state.accounts.find((a) => a.id === id)?.role_group === 'A1';
-const laTruongPhong = (id) => { const a = state.accounts.find((x) => x.id === id); return a?.role_group === 'A2' && a.department === state.user?.department; };
+const laLanhDaoVP = (id) => findAccount(id)?.role_group === 'A1';   // findAccount: cả tài khoản đã xoá (0145) — chỉ đạo cũ giữ đúng cấp
+const laTruongPhong = (id) => { const a = findAccount(id); return a?.role_group === 'A2' && a.department === state.user?.department; };
 const ctxCd = () => ({ vai: toanVP() ? 'A1' : vai(), me: state.user?.id, laLanhDaoVP, laTruongPhong });
 const laCapVanPhongThat = () => vai() === 'A0' || (vai() === 'A1' && Boolean(state.user?.is_chief));
 const laCapVanPhong = () => laCapVanPhongThat() || toanVP();   // khối / ô lọc "Lãnh đạo VP phụ trách"
@@ -72,14 +73,14 @@ const lanhDaoVP = () => state.accounts.filter((a) => a.role_group === 'A1' && !a
 
 function tieuDe() {
   const u = state.user || {};
-  if (toanVP()) return ['Tổng quan thực hiện nhiệm vụ', 'Toàn Văn phòng Tỉnh ủy — việc ngoài phạm vi xử lý của đồng chí chỉ xem'];
+  if (toanVP()) return ['Tổng quan thực hiện nhiệm vụ', laChiXem() ? 'Toàn Văn phòng Tỉnh ủy — tài khoản chỉ xem' : 'Toàn Văn phòng Tỉnh ủy — việc ngoài phạm vi xử lý của đồng chí chỉ xem'];
   if (u.role_group === 'A0') return ['Tổng quan thực hiện nhiệm vụ', 'Toàn bộ nhiệm vụ Thường trực theo dõi trên hệ thống'];
   if (u.role_group === 'A2') return [`Tổng quan ${DEPT_NAMES[u.department] || 'phòng'}`, 'Nhiệm vụ của phòng'];
   if (u.role_group === 'A3' && !chuyenVienXemPhong()) return ['Tổng quan việc của tôi', 'Việc đồng chí chủ trì theo dõi hoặc đã giao'];   // 0103: Phạm vi của tôi
   if (u.role_group === 'A3') return [`Tổng quan ${DEPT_NAMES[u.department] || 'phòng'}`, 'Nhiệm vụ của phòng — chỉ xem'];
   return ['Tổng quan thực hiện nhiệm vụ', u.is_chief ? 'Văn phòng Tỉnh ủy' : 'Các phòng, lĩnh vực đồng chí phụ trách'];
 }
-const coGiaoViec = () => Boolean(state.user?.role_group);   // 0085: mọi vai giao việc được (chuyên viên giao thẳng)
+const coGiaoViec = () => Boolean(state.user?.role_group) && !laChiXem();   // 0085: mọi vai giao việc được (chuyên viên giao thẳng); 0144: trừ tài khoản chỉ xem
 const phongCua = () => Object.fromEntries(state.accounts.map((a) => [a.id, a.department]));   // KPI theo cán bộ: phòng của cán bộ theo danh bạ
 // Hàm gom của bảng bấm vào (kh): cán bộ / phòng (KPI), lãnh đạo VP phụ trách (một việc có thể thuộc nhiều lãnh đạo → so với ma đang bấm).
 const khoaCua = (c) => (c.kh === 'cb' ? khoaCanBo(phongCua()) : c.kh === 'phong' ? khoaPhongCanBo(phongCua(), DEPT_NAMES)
@@ -125,10 +126,10 @@ function ve({ doi = false } = {}) {
   const v = vai(); const vn = vaiNhom(); const homNay = homNayVN(); const k = kyHienTai(homNay); const rows = dongDaLoc(); const dm = danhMucKl();
   const [td, pv] = tieuDe(); const thang = theoThang(rows, homNay); const kyTuy = Boolean(tq.loc.tu || tq.loc.den);
   const ten = Object.fromEntries(KY.map((x) => [x, khoangKy(x, homNay).ten]));
-  const tc = { ...tuyChonLoc(coSo(), { tenPhong: DEPT_NAMES, tenCanBo: (id) => state.accounts.find((a) => a.id === id)?.full_name, lanhDaoVP: lanhDaoVP(), tenLoai }),
+  const tc = { ...tuyChonLoc(coSo(), { tenPhong: DEPT_NAMES, tenCanBo: (id) => findAccount(id)?.full_name, lanhDaoVP: lanhDaoVP(), tenLoai }),
     ...tuyChonLocMoi(coSo(), { mucTieuDm: coMucTieu() ? dm.mucTieu : [], nhomDm: coMucTieu() ? dm.nhomMucTieu : [], khoiDm: (dm.khoi || []).filter((x) => x.dang_dung !== false), nganhDm: dm.nganh, linhVucDm: dm.linhVuc, nguonDm: dm.nguonNhiemVu }) };
   const hienLoc = { phong: v === 'A0' || v === 'A1' || toanVP(), ldvp: laCapVanPhong(), phamViNhan: v === 'A3' ? 'Việc của tôi (chủ trì theo dõi, đã giao)' : 'Việc tôi chủ trì hoặc giao',   // v3.31 (0128)
-    toanBo: coNutToanBo() ? toanVP() : null };
+    toanBo: coNutToanBo() && !laChiXem() ? toanVP() : null };   // 0144: tài khoản chỉ xem không có "Phạm vi của tôi"
   const chip = [...chipLoc(tq.loc, tc, { mucTieuDm: dm.mucTieu, nhomDm: dm.nhomMucTieu, phamViNhan: hienLoc.phamViNhan, tenLoai, tenDoKhan }), ...(kyTuy ? [{ k: 'ky', ten: `Kỳ: ${k.ten}` }] : [])];
   const nghen = diemNghen(rows); const cl = chatLuongKy(rows, k); const coCl = Boolean(cl.coDanhGia || cl.traLai);
   const nhomMt = dsNhom(dm.nhomMucTieu, dm.mucTieu); const theo = Object.fromEntries(nhomMt.map((n) => [n.ma, theoMucTieu(rows, dm.mucTieu, n.ma)]));

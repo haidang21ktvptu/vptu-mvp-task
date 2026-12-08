@@ -17,5 +17,5 @@ export function oLuoiNguonHtml(r, o) {
     r.thuong_truc_chi_dao ? o('Thường trực chỉ đạo', escapeHtml(r.thuong_truc_chi_dao_ten || ''), 'thuong_truc_chi_dao') : ''].join('');
 }
 
-export const nutGiaoThemHtml = (r) => (r.van_ban_id && state.user?.role_group && !state.user?.bi_khoa
+export const nutGiaoThemHtml = (r) => (r.van_ban_id && state.user?.role_group && !state.user?.bi_khoa && !state.user?.chi_xem   // 0144: tài khoản chỉ xem không giao việc
   ? `<button type="button" class="nut" data-action="giaoThemTuVanBan" data-vb="${escapeHtml(r.van_ban_id)}" title="Mở Giao việc với văn bản ${escapeHtml(r.so_ket_luan || '')} đã chọn sẵn">Giao thêm nhiệm vụ từ văn bản này</button>` : '');

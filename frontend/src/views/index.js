@@ -3,6 +3,7 @@ import { registerA0View } from './a0/index.js';
 import { registerA1View } from './a1/index.js';
 import { registerA2View } from './a2/index.js';
 import { registerA3View } from './a3/index.js';
+import { registerChiXemView } from './chi-xem/index.js';
 import { registerQuanTriView } from './shared/quan-tri/index.js';
 import { registerCaNhanView } from './shared/ca-nhan/index.js';
 import { mountBanhRang } from './shell/banh-rang.js';
@@ -49,6 +50,7 @@ export function registerViews() {
   registerA1View();      // Điều hành hôm nay, Cán bộ thuộc quyền, Báo cáo
   registerA2View();      // Phòng tôi hôm nay, Cán bộ trong phòng
   registerA3View();      // Việc của tôi, Việc tôi đã giao
+  registerChiXemView();  // v3.38 (0144): tài khoản chỉ xem — trang đầu Tổng quan toàn Văn phòng
   registerQuanTriView(); // khu theo quyền: cờ quan_tri_*, Chánh VP (phân công, ngưỡng), Trưởng phòng (ủy quyền)
   registerCaNhanView();  // Hồ sơ cá nhân, Thông báo, Trợ giúp, Bản gọn (bánh răng)
   mountBanhRang();       // menu bánh răng trên dải (Đăng xuất ở cuối)

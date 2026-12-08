@@ -34,7 +34,7 @@ const vai = () => state.user?.role_group;
 const dm = () => danhMucKl().mucTieu || [];
 // Nút / lối vào chỉ ẩn hiện cho đẹp: không phải Thường trực, tài khoản đang hoạt động. DB (gan_muc_tieu, ra_soat_phan_loai) là chốt. v3.27: mục tiêu
 // tạm ẩn (coMucTieu false) — màn chỉ còn ngành, lĩnh vực (lọc "Chưa có ngành, lĩnh vực", "Không thuộc", nhập tệp rà soát), không nhận diện gợi ý.
-export const coRaSoat = (u = state.user) => Boolean(u) && u.role_group !== 'A0' && !u.bi_khoa && !u.is_system;
+export const coRaSoat = (u = state.user) => Boolean(u) && u.role_group !== 'A0' && !u.bi_khoa && !u.is_system && !u.chi_xem;   // 0144: trừ tài khoản chỉ xem
 const duocRaSoat = (r) => !chiXem(r) && (laTangGiao(r) || ['A1', 'A2'].includes(vai()));
 const timDong = (id) => rs.rows.find((r) => r.id === id);
 const phongCua = (r) => r.owner_phong || PHONG_KHAC;

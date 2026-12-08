@@ -77,10 +77,16 @@ export const NVQ_NAV = [
   { id: 'navNqQuanLy', label: 'Quản lý danh mục quý', ngan: 'Quản lý quý', action: 'openNqQuanLy', section: 'viewNvq', nhom: 'Nhiệm vụ quý BTV' },
 ];
 export function menuNvq(user, { quanLy = false, phanQuyen = false } = {}) {
+  if (user?.chi_xem) return NVQ_NAV.filter((it) => !['navNqCapNhat', 'navNqQuanLy'].includes(it.id));   // v3.38 (0144): chỉ các màn xem
   return NVQ_NAV.filter((it) => (it.id === 'navNqCapNhat' ? user?.role_group !== 'A0' : it.id === 'navNqQuanLy' ? quanLy || phanQuyen : true));
 }
 
+// v3.38 (migration 0144 — CAU-HOI X-2): tài khoản chỉ xem — bốn màn xem toàn Văn phòng (ba mục đầu lên thanh dưới điện thoại) và các màn xem của
+// Nhiệm vụ quý. Không có Việc của tôi, Giao việc, Việc tôi đã giao, Quản trị.
+const CHI_XEM = [{ ...MENU.A1[0], duoi: true }, { ...TOAN_BO_A3.nhiemVu, ngan: 'Nhiệm vụ', duoi: true }, { ...MENU.A3[3], duoi: true }, BAO_CAO];
+
 export function menuCuaVai(user, { xemPhong = false, xemToanBo = false, nvq = null } = {}) {
+  if (user?.chi_xem) return [...CHI_XEM, ...(nvq ? menuNvq(user, nvq) : [])];
   const a3 = user?.role_group === 'A3';
   const doiTen = (it) => (xemToanBo && TEN_TOAN_BO[it.id] && !(user?.role_group === 'A0' && it.id === 'navKl') ? { ...it, label: TEN_TOAN_BO[it.id] } : it);
   const vai = (MENU[user?.role_group] || []).map(doiTen);

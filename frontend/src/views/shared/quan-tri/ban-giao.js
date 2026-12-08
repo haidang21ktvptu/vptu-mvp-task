@@ -4,7 +4,7 @@
 // đóng hộp; không vào state, không vào storage. Cùng hai nút xuất cho hộp "Mật khẩu tạm" của một người (tạo tài khoản / đặt lại lẻ).
 import { $, show, setText, escapeHtml, showInlineError, formatDateTime } from '../../../lib/dom.js';
 import { DEPT_NAMES, ROLE_LABELS } from '../../../lib/constants.js';
-import { state } from '../../../lib/state.js';
+import { state, taiKhoanQuanTri } from '../../../lib/state.js';
 import { registerActions } from '../../../lib/actions.js';
 import { notifySuccess, notifyError } from '../../../components/toast.js';
 import { goiQuanTriTaiKhoan } from '../../../lib/quan-tri-api.js';
@@ -94,8 +94,9 @@ function dongKetQuaBanGiao() {
 export function datMotNguoi(username, matKhau) { motNguoi = username ? { username, matKhau, luc: new Date().toISOString() } : null; }
 const dongMotNguoi = () => {
   if (!motNguoi) return null;
-  const a = state.accounts.find((x) => x.username === motNguoi.username) || {};
-  return dongBanGiao([{ id: a.id, username: motNguoi.username, full_name: a.full_name || '', mat_khau_tam: motNguoi.matKhau }], state.accounts);
+  const ds = taiKhoanQuanTri();   // v3.38: cả tài khoản chỉ xem (0144)
+  const a = ds.find((x) => x.username === motNguoi.username) || {};
+  return dongBanGiao([{ id: a.id, username: motNguoi.username, full_name: a.full_name || '', mat_khau_tam: motNguoi.matKhau }], ds);
 };
 async function taiPhieuMotNguoi() { const rows = dongMotNguoi(); if (rows) await taiExcel(rows, motNguoi.luc, motNguoi.username); }
 function inPhieuMotNguoi() { const rows = dongMotNguoi(); if (rows) inPhieu(rows, motNguoi.luc); }

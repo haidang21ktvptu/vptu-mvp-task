@@ -14,7 +14,7 @@ import { quanTriTemplate } from './template.js';
 import { mountLyDoModal } from './ly-do-modal.js';
 import { loadDanhMuc } from './danh-muc.js';
 import { laNguoiNhap } from '../../../lib/kl/nhap/du-lieu.js';
-import { renderTaiKhoan, renderNhatKy, toggleThuKyTT, toggleQuanTriHeThong, khoaTaiKhoan, resetMatKhau } from './tai-khoan.js';
+import { renderTaiKhoan, renderNhatKy, toggleThuKyTT, toggleQuanTriHeThong, khoaTaiKhoan, resetMatKhau, xoaTaiKhoan } from './tai-khoan.js';
 import { mountTaiKhoanForm } from './tai-khoan-form.js';
 import { mountBanGiao } from './ban-giao.js';
 import { mountSuaTaiKhoan } from './sua-tai-khoan.js';
@@ -30,11 +30,13 @@ import { renderThongKe, mountThongKe } from './thong-ke.js';
 import { renderMucTieu, mountMucTieu } from './muc-tieu-dm.js';   // v3.25 (0107–0111): danh mục mục tiêu then chốt, quy tắc nhận diện
 import { renderCauHinhAi, mountCauHinhAi } from './cau-hinh-ai.js';   // v3.25 (0112): trợ lý AI
 import { laQuanTriMt } from './muc-tieu-thuan.js';
+import { renderLienKetXem, mountLienKetXem } from './lien-ket-xem.js';   // v3.38 (0146): liên kết xem không cần đăng nhập
 
 // Khu nào mở cho ai (thứ tự = thứ tự tab). Hàm quyền đọc state.user (cờ mới nhất sau loadQuanTri).
 const KHU = {
   qtKhuPhuTrach: { tab: 'qtTabPhuTrach', cho: (u) => u.quan_tri_he_thong || (u.role_group === 'A1' && isChief()), ve: renderPhuTrach },
   qtKhuTaiKhoan: { tab: 'qtTabTaiKhoan', cho: (u) => u.quan_tri_he_thong, ve: renderTaiKhoan },
+  qtKhuLienKet: { tab: 'qtTabLienKet', cho: (u) => u.quan_tri_he_thong, ve: renderLienKetXem, khiMo: true },   // v3.38 (0146): đọc lại mỗi lần mở (lượt xem mới nhất)
   qtKhuDanhMuc: { tab: 'qtTabDanhMuc', cho: (u) => laNguoiNhap(u), ve: renderDanhMucLinhVuc },   // 0096: quyền chung (kl_kiem_tra_quan_tri_kl)
   qtKhuMucTieu: { tab: 'qtTabMucTieu', cho: (u) => laNguoiNhap(u) || Boolean(u.quan_tri_he_thong), ve: renderMucTieu, khiMo: true },   // v3.25: thêm nhanh — sửa có kiểm soát
   qtKhuCauHinh: { tab: 'qtTabCauHinh', cho: (u) => u.quan_tri_he_thong || u.role_group === 'A1', ve: renderCauHinh },
@@ -91,6 +93,7 @@ export function registerQuanTriView() {
   mountDonDuLieu();
   mountThongKe();   // v3.24 (0104)
   mountMucTieu(); mountCauHinhAi();   // v3.25
+  mountLienKetXem();   // v3.38 (0146)
   $('qtTimTaiKhoan').addEventListener('input', (e) => filterRowsByKeyword('qtTaiKhoanBody', e.target.value));
   dangKyQuyenDuongDan('quanTri', coQuyenQuanTri); dangKyThe('navQuanTri', () => tabDangChon);
   registerActions({
@@ -99,6 +102,7 @@ export function registerQuanTriView() {
     toggleThuKyTT: (ds) => toggleThuKyTT(ds, loadQuanTri),
     khoaTaiKhoan: (ds) => khoaTaiKhoan(ds, loadQuanTri),
     resetMatKhau: (ds) => resetMatKhau(ds, loadQuanTri),
+    xoaTaiKhoan: (ds) => xoaTaiKhoan(ds, loadQuanTri),   // v3.38 (0145)
     togglePhuTrach: (ds) => togglePhuTrach(ds, loadQuanTri),
     ketThucKiemNhiem: (ds) => ketThucKiemNhiem(ds, loadQuanTri),
     luuCauHinh: (ds) => luuCauHinh(ds, loadQuanTri),

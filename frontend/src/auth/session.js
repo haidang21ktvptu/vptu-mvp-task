@@ -19,9 +19,14 @@ export function onSessionLeave(fn) { hooks.onLeave.push(fn); }
 
 // Danh bạ dùng cho mọi danh sách cán bộ (chọn người, cây phân cấp, KPI, nhắn tin). Tài khoản hệ thống
 // (is_system, ví dụ smoke_test sau phát hành) bị lọc ngay tại đây nên không xuất hiện ở đâu cả.
+// v3.38: tài khoản chỉ xem (0144 — không nhận việc, không giao việc) và tài khoản đã xoá (0145) cũng không vào danh bạ; giữ riêng ở
+// state.accountsAn để việc, lịch sử cũ vẫn hiện tên (findAccount).
 export async function loadAccountsCache() {
   const { data } = await supabase.from('accounts_public').select(COT_TAI_KHOAN);
-  if (data) state.accounts = data.filter((a) => !a.is_system);
+  if (!data) return;
+  const an = (a) => a.chi_xem || a.da_xoa;
+  state.accounts = data.filter((a) => !a.is_system && !an(a));
+  state.accountsAn = data.filter((a) => !a.is_system && an(a)).map((a) => (a.da_xoa ? { ...a, full_name: `${a.full_name} (đã xoá)` } : a));
 }
 
 export async function enterApp() {

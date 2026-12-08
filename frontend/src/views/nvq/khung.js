@@ -4,7 +4,7 @@
 // ô số nhận thêm gợi ý (goi); khối của Tổng quan quý dựng bằng khoiNq — ghi chú mốc tính ở nút "i" cạnh tên khối.
 import { escapeHtml } from '../../lib/dom.js';
 import { soLanHtml } from '../../lib/chuyen-dong.js';   // v3.36 (V-12): số của ô số lăn khi vào trang
-import { state } from '../../lib/state.js';
+import { state, findAccount } from '../../lib/state.js';
 import { DEPT_NAMES } from '../../lib/constants.js';
 import { homNayVN } from '../../lib/kl/ngay.js';
 import { nq } from '../../lib/nvq/du-lieu.js';
@@ -15,7 +15,7 @@ import { nutGoi, thuocGoi } from '../../components/goi.js';
 export const e = escapeHtml;
 export const vn = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
 export const vnNgan = (iso) => (iso ? iso.split('-').slice(1).reverse().join('/') : '');
-export const tenNguoi = (id) => state.accounts.find((a) => a.id === id)?.full_name || (id === state.user?.id ? state.user.full_name : 'Cán bộ');
+export const tenNguoi = (id) => findAccount(id)?.full_name || (id === state.user?.id ? state.user.full_name : 'Cán bộ');
 export const tenPhong = (ma) => DEPT_NAMES[ma] || ma || '';
 export const tenChuTri = (r) => (r.chu_tri_theo_doi ? tenNguoi(r.chu_tri_theo_doi) : r.phong_theo_doi ? tenPhong(r.phong_theo_doi) : 'Chưa phân công');
 export const tenDonVi = (r, vaiTro = 'CHU_TRI') => (r.don_vi || []).filter((d) => !vaiTro || (d.vai_tro || 'CHU_TRI') === vaiTro)

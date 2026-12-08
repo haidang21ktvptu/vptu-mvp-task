@@ -1,7 +1,11 @@
 // Edge Function quan-tri-tai-khoan (GĐ23): việc cần service_role (tạo auth user, đặt mật khẩu tạm, khoá/mở) — key chỉ nằm trong secrets
 // của function (SUPABASE_SERVICE_ROLE_KEY do Supabase cấp sẵn). Người gọi phải đăng nhập và có accounts.quan_tri_he_thong (kiểm bằng RPC
 // me_quan_tri_he_thong với JWT của chính họ). Mọi hành động ghi nhat_ky_he_thong (0041). Mật khẩu tạm chỉ trả về MỘT lần trong response.
-//   POST { hanh_dong: 'tao' | 'reset_mat_khau' | 'khoa' | 'mo' | 'cap_co', ... }  →  { ok, mat_khau_tam?, id? }
+//   POST { hanh_dong: 'tao' | 'reset_mat_khau' | 'khoa' | 'mo' | 'cap_co' | 'xoa', ... }  →  { ok, mat_khau_tam?, id? }
+//   v3.38 (0144): 'tao' nhận chi_xem: true → tài khoản CHỈ XEM (vai A3, không phòng, cờ chi_xem — cơ sở dữ liệu chặn mọi lệnh ghi).
+//   v3.38 (0145): 'xoa' { id, ly_do } → { ok, kieu: 'xoa_han' | 'go_khoi_danh_sach' } — hàm SQL qt_xoa_tai_khoan quyết định kiểu và ghi nhật ký;
+//     function làm phần đăng nhập: xoá hẳn người dùng Auth, hoặc chặn đăng nhập + đổi email theo tên đăng nhập mới. Tài khoản đã xoá không nhận
+//     hành động nào khác.
 //   POST { hanh_dong: 'reset_hang_loat', ids: string[] (≤ 100), ly_do, ke_ca_dang_dung? }  →  { ok, dat_lai: [{ id, username, full_name, mat_khau_tam }], bo_qua: [{ username, ly_do }] }
 //     (v3.15 bàn giao tài khoản: bỏ qua chính người gọi, tài khoản hệ thống, đang bị khoá, và tài khoản đã đổi mật khẩu lần đầu trừ khi ke_ca_dang_dung;
 //      mỗi tài khoản một dòng nhật ký reset_mat_khau + một dòng tổng reset_hang_loat; mật khẩu chỉ nằm trong response).
@@ -94,24 +98,27 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return loi('Nội dung yêu cầu không phải JSON.'); }
   const hanhDong = String(body.hanh_dong || '');
-  if (!['tao', 'reset_mat_khau', 'khoa', 'mo', 'cap_co', 'reset_hang_loat'].includes(hanhDong)) return loi(`Hành động không hợp lệ: "${hanhDong}".`);
+  if (!['tao', 'reset_mat_khau', 'khoa', 'mo', 'cap_co', 'reset_hang_loat', 'xoa'].includes(hanhDong)) return loi(`Hành động không hợp lệ: "${hanhDong}".`);
   if (hanhDong === 'reset_hang_loat') return resetHangLoat(body, me.user.id, admin, ghiNhatKy);
   const id = typeof body.id === 'string' ? body.id : '';
-  const taiKhoan = id ? (await admin.from('accounts').select('id, username, full_name, is_system, quan_tri_he_thong').eq('id', id).maybeSingle()).data : null;
+  const taiKhoan = id ? (await admin.from('accounts').select('id, username, full_name, is_system, quan_tri_he_thong, chi_xem, da_xoa_luc').eq('id', id).maybeSingle()).data : null;
   if (hanhDong !== 'tao' && !taiKhoan) return loi('Không tìm thấy tài khoản.', 404);
+  // 0145: tài khoản đã xoá không khoá / mở / đặt mật khẩu / cấp cờ; 'xoa' gọi lại chỉ để chặn đăng nhập lần nữa (khi lần trước phần đăng nhập lỗi).
+  if (hanhDong !== 'tao' && hanhDong !== 'xoa' && taiKhoan!.da_xoa_luc) return loi('Tài khoản này đã xoá.', 409);
 
   try {
     if (hanhDong === 'tao') {
       const username = String(body.username || '').trim().toLowerCase();
       const full_name = String(body.full_name || '').trim();
-      const role_group = String(body.role_group || '');
+      const chiXem = body.chi_xem === true;   // 0144: tài khoản chỉ xem — vai A3, không phòng, không người quản lý
+      const role_group = chiXem ? 'A3' : String(body.role_group || '');
       const position_title = String(body.position_title || '').trim();
-      const department = body.department ? String(body.department) : null;
-      const manager_id = body.manager_id ? String(body.manager_id) : null;
+      const department = chiXem ? null : body.department ? String(body.department) : null;
+      const manager_id = chiXem ? null : body.manager_id ? String(body.manager_id) : null;
       if (!USERNAME.test(username)) return loi('Tên đăng nhập: 3–40 ký tự chữ thường, số, gạch dưới hoặc dấu chấm.');
       if (!full_name || !position_title) return loi('Thiếu họ tên hoặc chức danh.');
       if (!VAI.includes(role_group)) return loi('Vai trò không hợp lệ.');
-      if (role_group !== 'A0' && !department) return loi('Phải chọn phòng cho vai A1/A2/A3.');
+      if (role_group !== 'A0' && !department && !chiXem) return loi('Phải chọn phòng cho vai A1/A2/A3.');
       const { data: trung } = await admin.from('accounts').select('id').eq('username', username).maybeSingle();
       if (trung) return loi(`Tên đăng nhập "${username}" đã có.`, 409);
       const mk = matKhauTam();
@@ -119,10 +126,10 @@ Deno.serve(async (req) => {
       if (eU || !u.user) return loi(`Không tạo được tài khoản đăng nhập: ${eU?.message || ''}`, 500);
       const { error: eA } = await admin.from('accounts').insert({
         id: u.user.id, username, full_name, role_group, position_title, department: role_group === 'A0' ? null : department,
-        manager_id, is_chief: body.is_chief === true && role_group === 'A1', must_change_password: true,
+        manager_id, is_chief: body.is_chief === true && role_group === 'A1' && !chiXem, must_change_password: true, chi_xem: chiXem,
       });
       if (eA) { await admin.auth.admin.deleteUser(u.user.id); return loi(`Không ghi được hồ sơ cán bộ: ${eA.message}`, 500); }
-      await ghiNhatKy('tao_tai_khoan', username, { full_name, role_group, department });
+      await ghiNhatKy('tao_tai_khoan', username, { full_name, role_group, department, ...(chiXem ? { chi_xem: true } : {}) });
       return json({ ok: true, id: u.user.id, mat_khau_tam: mk });
     }
     if (hanhDong === 'reset_mat_khau') {
@@ -148,6 +155,7 @@ Deno.serve(async (req) => {
       // v3.21 (0096): quyền quản trị nhiệm vụ đã bỏ — chỉ còn thu cờ cũ, không cấp lại (như admin_dat_co).
       if (co === 'quan_tri_kl' && bat) return loi('Quyền quản trị nhiệm vụ đã bỏ từ v3.21: mọi chuyên viên nhập Excel, nhập việc thay mặt lãnh đạo và sửa danh mục lĩnh vực được.');
       if (!ly_do) return loi('Phải ghi lý do cấp/thu cờ.');
+      if (bat && taiKhoan!.chi_xem) return loi('Tài khoản chỉ xem không giữ được quyền quản trị hệ thống.');
       if (co === 'quan_tri_he_thong' && id === me.user.id && !bat) return loi('Không tự thu quyền quản trị hệ thống của mình.');
       const doi: Record<string, unknown> = { [co]: bat };
       if (co === 'quan_tri_kl') doi.quan_tri_kl_het_han = null; // cấp thường trực: xoá hạn ủy quyền cũ (nếu có)
@@ -156,6 +164,37 @@ Deno.serve(async (req) => {
       await admin.from('quyen_lich_su').insert({ cap_boi: me.user.id, cap_boi_ghi_chu: 'Edge Function quan-tri-tai-khoan', tai_khoan: id, co, bat, ly_do });
       await ghiNhatKy(bat ? 'cap_co' : 'thu_co', taiKhoan!.username, { co, ly_do });
       return json({ ok: true });
+    }
+    if (hanhDong === 'xoa') {
+      const ly_do = String(body.ly_do || '').trim();
+      if (!ly_do) return loi('Phải ghi lý do xoá tài khoản.');
+      // Chặn đăng nhập và đổi email đăng nhập theo tên mới (tên cũ dùng lại được). Đổi email lỗi thì ít nhất vẫn phải chặn được đăng nhập.
+      // Trả về null khi xong cả hai, ngược lại là câu báo cho người thao tác.
+      const chan = async (ten: string): Promise<string | null> => {
+        const ca = await admin.auth.admin.updateUserById(id, { ban_duration: '876000h', email: `${ten}@${EMAIL_DOMAIN}`, email_confirm: true });
+        if (!ca.error) return null;
+        const rieng = await admin.auth.admin.updateUserById(id, { ban_duration: '876000h' });
+        return rieng.error ? `chưa chặn được đăng nhập: ${rieng.error.message}`
+          : `đã chặn đăng nhập nhưng chưa đổi được email đăng nhập (${ca.error.message}), tên đăng nhập cũ chưa dùng lại được`;
+      };
+      if (taiKhoan!.da_xoa_luc) {   // đã gỡ khỏi danh sách từ trước: chỉ làm lại phần chặn đăng nhập (tên đăng nhập đã đổi)
+        const con = await chan(taiKhoan!.username);
+        if (con) return loi(`Tài khoản đã gỡ khỏi danh sách; ${con}.`, 500);
+        return json({ ok: true, kieu: 'go_khoi_danh_sach' });
+      }
+      // Hàm SQL kiểm mọi điều kiện (không tự xoá, không xoá quản trị / hệ thống, còn việc đang chủ trì, còn phân công phụ trách), chọn kiểu và ghi nhật ký.
+      const { data: kq, error: eX } = await admin.rpc('qt_xoa_tai_khoan', { p_id: id, p_nguoi: me.user.id, p_ly_do: ly_do });
+      if (eX || !kq) return loi(eX?.message || 'Không xoá được tài khoản.', eX?.code === '42501' ? 403 : 400);
+      if (kq.kieu === 'xoa_han') {
+        // Ảnh hồ sơ của tài khoản xoá hẳn (kho anh-ho-so, thư mục <id>/): dọn theo, lỗi không chặn.
+        try { const kho = admin.storage.from('anh-ho-so'); const { data: tep } = await kho.list(id); if (tep?.length) await kho.remove(tep.map((t) => `${id}/${t.name}`)); } catch { /* bỏ qua */ }
+        const { error } = await admin.auth.admin.deleteUser(id);
+        if (error) return json({ ok: true, kieu: 'xoa_han', canh_bao: `Đã xoá hồ sơ cán bộ nhưng chưa xoá được tài khoản đăng nhập: ${error.message}. Đồng chí báo người phụ trách kỹ thuật.` });
+        return json({ ok: true, kieu: 'xoa_han' });
+      }
+      const con = await chan(kq.username_moi);
+      if (con) return json({ ok: true, kieu: 'go_khoi_danh_sach', canh_bao: `Đã gỡ khỏi danh sách; ${con}. Đồng chí báo người phụ trách kỹ thuật.` });
+      return json({ ok: true, kieu: 'go_khoi_danh_sach' });
     }
     return loi(`Hành động không hợp lệ: "${hanhDong}".`);
   } catch (e) {

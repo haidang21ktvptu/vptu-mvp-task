@@ -3,8 +3,9 @@
 // Lỗi giữa chừng: lần bấm sau gửi tiếp vào cùng lô (không mở lô mới — tránh tạo việc trùng).
 import { supabase } from '../../supabase.js';
 
-// Người nhập liệu (cùng quy tắc kl_nguoi_nhap — chỉ để ẩn / hiện; Đợt F v3.21: quyền chung): mọi tài khoản trừ Thường trực, tài khoản hệ thống, đã khoá.
-export const laNguoiNhap = (u) => Boolean(u) && u.role_group !== 'A0' && !u.bi_khoa && !u.is_system;
+// Người nhập liệu (cùng quy tắc kl_nguoi_nhap — chỉ để ẩn / hiện; Đợt F v3.21: quyền chung): mọi tài khoản trừ Thường trực, tài khoản hệ thống, đã khoá;
+// v3.38 (0144): trừ tài khoản chỉ xem (cơ sở dữ liệu chặn mọi lệnh ghi của tài khoản này).
+export const laNguoiNhap = (u) => Boolean(u) && u.role_group !== 'A0' && !u.bi_khoa && !u.is_system && !u.chi_xem;
 
 const goi = async (fn, args) => { const r = await supabase.rpc(fn, args); if (r.error) throw new Error(r.error.message); return r.data; };
 const doc = async (q) => { const r = await q; if (r.error) throw new Error(r.error.message); return r.data || []; };

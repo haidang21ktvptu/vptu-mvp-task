@@ -1119,3 +1119,10 @@ Yêu cầu gốc: tách rõ thông báo Nhắn tin khỏi thông báo Chỉ đ�
 - Kiểm thử: RLS `kl-0143` (7 loại văn bản × 3 cấp lãnh đạo, quyền sau giao, nhiều thẻ, nhập Excel), sửa `kl-0085` ca 3; unit `giao-thang`, `quyen-them`; e2e `cv-giao-viec` ca 1, 4, 5.
 - Staging 3/12: Claude kiểm tay bằng `demo_cv1` và `demo_cvp` (5 việc thử `KIEM-V337/…`): giao cho Chánh VP, Phó Chánh VP, Trưởng phòng khác phòng, nhiều thẻ; quyền của người nhập và của lãnh đạo chủ trì đúng như quyết định; không lỗi.
 - Phát hành 3/12/2026 21:00: thẻ `v3.37.0`, sao lưu `prod-20261203-1353-v3.37.0`, production nhận đúng một migration 0143; PR phát hành #226.
+
+## 116. v3.38.0 — Liên kết xem không cần đăng nhập, tài khoản chỉ xem, xoá tài khoản (8/12/2026; migration 0144–0146)
+- Chủ dự án yêu cầu 8/12 (CAU-HOI nhóm X; SPEC XEM, TK-CX, TK-XOA), duyệt phương án "xem rút gọn": người có liên kết xem được số liệu tổng hợp, danh sách và nội dung nhiệm vụ, chủ trì, hạn, tình trạng mà không cần đăng nhập; không thấy minh chứng, tệp, chỉ đạo, ghi chú, vướng mắc. Đăng nhập thì cập nhật như cũ.
+- Liên kết xem (0146): quản trị hệ thống tạo ở Quản trị › Liên kết xem, mỗi liên kết một mã riêng (chỉ hiện một lần, cơ sở dữ liệu chỉ lưu băm), có hạn dùng, thu hồi từng liên kết, ghi lượt xem và nhật ký. Trang `/Xem` xếp nhiệm vụ theo loại văn bản rồi từng văn bản; khách chỉ gọi được một hàm `xem_cong_khai`, không có quyền trên bảng nào.
+- Tài khoản chỉ xem (0144, ngoại lệ thứ năm của quy tắc 7): chọn "Chỉ xem" khi tạo tài khoản; xem toàn bộ nhiệm vụ, Tổng quan, Báo cáo, Nhiệm vụ quý; mọi lệnh ghi bị chặn ở cơ sở dữ liệu (chốt ghi trên mọi bảng, không tải tệp lên), không nhận nhiệm vụ.
+- Xoá tài khoản (0145): chưa phát sinh dữ liệu thì xoá hẳn; đã có nhiệm vụ, lịch sử thì gỡ khỏi danh sách, không đăng nhập được, họ tên giữ ở nhiệm vụ và lịch sử cũ. Không xoá chính mình, tài khoản quản trị hệ thống, tài khoản còn việc chưa hoàn thành đang chủ trì hoặc còn theo dõi nhiệm vụ quý đang thực hiện.
+- Kiểm thử: RLS `tk-0144`, `tk-0145`, `xem-0146`; unit `xem`, `chi-xem`, `tuyen`; e2e `xem-chi-xem`; tài khoản mẫu `demo_e2e_xem`. Phần tạo, xoá tài khoản qua Edge Function kiểm tay trên staging.

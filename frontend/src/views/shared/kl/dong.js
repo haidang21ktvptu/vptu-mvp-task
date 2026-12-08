@@ -8,7 +8,7 @@
 // title của ô và ngăn chi tiết; ô Thời gian nhập (màn rộng trên 1600px) còn giờ và ngày. Việc bị từ chối / đang đề nghị từ chối đã có nhãn
 // (nhanPhuHtml) nên không ghi lại điều cần để ý trùng nghĩa.
 import { escapeHtml } from '../../../lib/dom.js';
-import { state } from '../../../lib/state.js';
+import { state, findAccount } from '../../../lib/state.js';
 import { lopMep, boSoThuTu, nhanChatLuongHtml } from '../../../lib/kl/nhan.js';
 import { nhanPhuHtml } from '../../../lib/kl/do-khan.js';
 import { hanO, trangThaiO, gioVN, vanBanNgan, cachNhap } from '../../../lib/kl/bang-o.js';
@@ -56,7 +56,7 @@ const phu = (s) => (s ? `<span class="bnv-phu">${escapeHtml(s)}</span>` : '');
 // tuyChon: { now, stt (số thứ tự tuyệt đối), cot: 'nv' | 'td' }.
 export function dongHtml(r, homNay, dangChon, { now = Date.now(), stt = '', cot = 'nv' } = {}) {
   const me = state.user?.id; const lop = lopMep(r, me);
-  const nguoiNhap = r.tao_boi ? state.accounts.find((a) => a.id === r.tao_boi)?.full_name || '' : '';
+  const nguoiNhap = r.tao_boi ? findAccount(r.tao_boi)?.full_name || '' : '';
   const g = gioVN(r.created_at); const vb = vanBanNgan(r); const han = hanO(r, homNay); const tt = trangThaiO(r, me); const cach = cachNhap(r);
   const nhap = nhanNhap(r.created_at, homNay);
   const cy = cot === 'td' ? '' : chuY(r);   // Việc tôi đã giao: cột Tình hình đã nói điều cần để ý

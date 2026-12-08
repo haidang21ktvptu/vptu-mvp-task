@@ -36,8 +36,10 @@ test('Bảng đường dẫn: tên không trùng; tìm không phân biệt hoa /
   assert.equal(duongCua({ nav: 'navNhapExcel', the: 'cho' }), 'Cho-hoan-thien');
   assert.equal(duongCua({ nav: '' }), '');
   assert.ok(DS_TEP.includes('Tong-quan') && DS_TEP.includes('Quan-tri/Thong-ke-su-dung'));
-  assert.equal(DS_TEP.length, 1 + new Set(TUYEN.map((t) => t.duong)).size + Object.keys(THE_QUAN_TRI).length, 'gồm cả "Dang-nhap"');
+  assert.equal(DS_TEP.length, 2 + new Set(TUYEN.map((t) => t.duong)).size + Object.keys(THE_QUAN_TRI).length, 'gồm cả "Dang-nhap" và "Xem" (v3.38)');
   assert.equal(DS_TEP[0], 'Dang-nhap');
+  assert.ok(DS_TEP.includes('Xem') && DS_TEP.includes('Quan-tri/Lien-ket-xem'), 'v3.38: trang Xem không cần đăng nhập, thẻ Liên kết xem của Quản trị');
+  assert.equal(timTuyen('Xem'), null, '"Xem" không phải chức năng của menu (main.js mở trước khi khôi phục phiên)');
   DS_TEP.forEach((d) => assert.match(d, /^[A-Za-z]+(-[A-Za-z]+)*(\/[A-Za-z]+(-[A-Za-z]+)*)?$/, `${d}: chỉ chữ không dấu và gạch nối`));
 });
 

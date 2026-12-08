@@ -8,7 +8,7 @@ import { tenTrangThaiSp, soVN } from '../../lib/nvq/nhan.js';
 import { e, vn, tenNguoi, thoiGian } from './khung.js';
 
 const timPhong = (id) => findAccount(id)?.department || null;
-const vai = (id) => { const a = state.accounts.find((x) => x.id === id); return a?.role_group === 'A0' ? 'Thường trực' : a?.role_group === 'A1' ? 'Lãnh đạo Văn phòng' : ''; };
+const vai = (id) => { const a = findAccount(id); return a?.role_group === 'A0' ? 'Thường trực' : a?.role_group === 'A1' ? 'Lãnh đạo Văn phòng' : ''; };
 
 export function phanYKien({ r, yKien }) {
   const ky = nq.kys.find((k) => k.id === r.ky_id);

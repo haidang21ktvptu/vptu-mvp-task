@@ -15,6 +15,7 @@
 import { $, escapeHtml, show } from '../../lib/dom.js';
 import { registerActions } from '../../lib/actions.js';
 import { state } from '../../lib/state.js';
+import { laChiXem } from '../../lib/chi-xem.js';   // v3.38 (0144)
 import { notifyError, notifySuccess } from '../../components/toast.js';
 import { nutGoi } from '../../components/goi.js';
 import { apDanhSach, dangKyDanhSach } from '../../components/ds-gon.js';
@@ -65,7 +66,7 @@ function dongBoKy() {
   const tuy = Boolean(kyBc.tu || kyBc.den); const h = homNayVN();
   $('bcKy').querySelectorAll('[data-action="bcKy"]').forEach((b) => { b.textContent = khoangKy(b.dataset.ky, h).ten; b.setAttribute('aria-pressed', String(!tuy && kyBc.ky === b.dataset.ky)); });
   $('bcKy').querySelectorAll('[data-bc-ngay]').forEach((o) => { const v = kyBc[o.dataset.bcNgay]; if (o !== document.activeElement && o.value !== v) o.value = v; });
-  show('bcToanBo', coNutToanBo());
+  show('bcToanBo', coNutToanBo() && !laChiXem());   // 0144: tài khoản chỉ xem không có "Phạm vi của tôi"
   $('bcToanBo').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tb === '1') === toanVP())));
 }
 function ve() {

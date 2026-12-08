@@ -67,6 +67,12 @@ export async function startSession(session) {
     showInlineError('loginError', 'Không tải được hồ sơ cán bộ. Đồng chí vui lòng tải lại trang hoặc thử lại sau.');
     return;
   }
+  if (profile.da_xoa) {   // v3.38 (0145): tài khoản đã xoá — đăng nhập đã bị chặn ở máy chủ; phiên cũ còn sót thì thoát tại đây
+    await supabase.auth.signOut();
+    boManCho(); ghiDangNhap();
+    showInlineError('loginError', 'Tài khoản này đã được xoá khỏi hệ thống. Đồng chí liên hệ Văn phòng để được hỗ trợ.');
+    return;
+  }
   state.user = hoSoHieuDung(profile);   // v3.22 (0100): tài khoản toàn quyền dùng giao diện Chánh Văn phòng
   ghiNhanDangNhap();   // v3.24 (0104): nhật ký đăng nhập — không chờ, lỗi bỏ qua
   await loadAccountsCache();
