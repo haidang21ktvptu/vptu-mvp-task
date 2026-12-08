@@ -55,6 +55,7 @@ const TAI_KHOAN = [
   [18, 'demo_e2e_tk', 'Demo E2E Thư ký TT', 'A3', 'Chuyên viên', null, 'TONG_HOP', false, false, false], // thư ký Thường trực (0047): spec cấp cờ lúc chạy, thu lại khi xong
   [19, 'demo_e2e_anh', 'Demo E2E Chuyên viên Ảnh', 'A3', 'Chuyên viên', null, 'TONG_HOP', false, false, false], // ảnh hồ sơ (PR-2a C2): chỉ spec ca-nhan-anh đăng nhập
   [20, 'demo_e2e_tq', 'Demo E2E Toàn quyền', 'A3', 'Chuyên viên', null, 'CDS_CY', false, false, false], // tài khoản toàn quyền (0100): spec toan-quyen bật cờ lúc chạy, thu lại khi xong
+  [21, 'demo_e2e_xem', 'Demo E2E Chỉ xem', 'A3', 'Tài khoản xem thử', null, null, false, false, false, true], // tài khoản chỉ xem (0144, v3.38): phần tử thứ 11 = chi_xem; spec xem-chi-xem đăng nhập
 ];
 const PHU_TRACH = [[2, 'TONG_HOP'], [6, 'QUAN_TRI']];
 
@@ -85,7 +86,7 @@ async function main() {
   const db = createClient(k.url, k.key, { auth: { persistSession: false, autoRefreshToken: false } });
   const hash = bcrypt.hashSync(MAT_KHAU, 10);
   const kq = { tao: [], daCo: [], boQua: [], dungLai: [] };
-  for (const [n, username, full_name, role_group, position_title, ql, department, is_chief, is_system, quan_tri_he_thong] of TAI_KHOAN) {
+  for (const [n, username, full_name, role_group, position_title, ql, department, is_chief, is_system, quan_tri_he_thong, chi_xem = false] of TAI_KHOAN) {
     const id = ID(n);
     const { data: u } = await db.auth.admin.getUserById(id);
     const { data: acc, error } = await db.from('accounts').select('id, username').or(`id.eq.${id},username.eq.${username}`);
@@ -112,7 +113,9 @@ async function main() {
     }
     if (!acc.some((a) => a.id === uid)) {
       const r = await db.from('accounts').insert({ id: uid, username, full_name, role_group, position_title, manager_id: ql ? ID(ql) : null, department, is_chief,
-        must_change_password: false, is_system, quan_tri_he_thong });
+        must_change_password: false, is_system, quan_tri_he_thong, ...(chi_xem ? { chi_xem: true } : {}) });
+      // Project chưa có migration 0144 (cột chi_xem): bỏ qua riêng tài khoản chỉ xem, không dừng cả lượt nạp.
+      if (r.error && chi_xem && /chi_xem/.test(r.error.message)) { kq.boQua.push(`${username} (chưa có migration 0144 — cột chi_xem)`); continue; }
       if (r.error) throw new Error(`Tạo accounts ${username}: ${r.error.message}`);
     }
     kq.tao.push(username);

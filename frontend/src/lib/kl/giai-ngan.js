@@ -25,7 +25,7 @@ export const ptVN = (p) => (coSo(p) ? `${soVN(p, 1)}%` : '—');
 export const tyLe = (da, kh) => (coSo(da) && Number(kh) > 0 ? tron1((Number(da) / Number(kh)) * 100) : null);
 
 // Người được ghi (như kl_nguoi_nhap: không Thường trực, không tài khoản khoá / hệ thống) — chỉ để ẩn / hiện nút; hàm DB là chốt.
-export const nguoiNhap = (u) => Boolean(u) && u.role_group !== 'A0' && !u.bi_khoa && !u.is_system;
+export const nguoiNhap = (u) => Boolean(u) && u.role_group !== 'A0' && !u.bi_khoa && !u.is_system && !u.chi_xem;   // 0144: trừ tài khoản chỉ xem
 // Nhập / xoá kỳ số liệu (gn_duoc_nhap_ky): lãnh đạo Văn phòng (cả toàn quyền), hoặc chủ trì theo dõi việc "Số liệu toàn tỉnh" của năm (cán bộ chủ
 // trì, hoặc người đại diện của phòng / Văn phòng chủ trì — nguoi_theo_doi nội bộ, 0128).
 export const duocNhapKy = (u, rowTt) => nguoiNhap(u) && (u.role_group === 'A1' || (Boolean(rowTt) && [rowTt.owner_tai_khoan, rowTt.nguoi_theo_doi].includes(u.id)));

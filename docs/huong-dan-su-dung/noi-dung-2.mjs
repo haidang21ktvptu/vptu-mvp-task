@@ -129,10 +129,12 @@ export function phan5den9({ P1, P2, hinh, p, steps, bullets, luuY, bang, khoangT
     p('Mục **Quản trị** (nhóm Hệ thống) gồm các thẻ: Phân công phụ trách, Tài khoản và cờ, Danh mục lĩnh vực, Ngưỡng cảnh báo, Ngày nghỉ, Nhật ký, Dọn dữ liệu, Nhật ký hệ thống. Từ v3.21 không còn quyền "quản trị nhiệm vụ" và "Ủy quyền giao việc": nhập Excel, nhập việc thay mặt lãnh đạo, sửa danh mục lĩnh vực là việc chung của mọi cán bộ (menu bánh răng → Danh mục lĩnh vực; mỗi lần sửa ghi lý do vào nhật ký danh mục). **Mọi thay đổi đều phải ghi lý do và được lưu vào nhật ký.**'),
     P2('8.1 Tài khoản: tạo, sửa, khoá, đặt lại mật khẩu, cấp cờ'),
     ...steps([
-      '**Tạo tài khoản**: bấm *Tạo tài khoản*, nhập họ tên, tên đăng nhập, chức danh, vai trò (Thường trực / Lãnh đạo Văn phòng / Trưởng phòng / Chuyên viên), phòng. Hệ thống sinh **mật khẩu tạm** — chuyển cho cán bộ bằng kênh riêng; lần đầu đăng nhập họ phải đổi.',
+      '**Tạo tài khoản**: bấm *Tạo tài khoản*, nhập họ tên, tên đăng nhập, chức danh, vai trò (Thường trực / Lãnh đạo Văn phòng / Trưởng phòng / Chuyên viên / **Chỉ xem**), phòng. Hệ thống sinh **mật khẩu tạm** — chuyển cho cán bộ bằng kênh riêng; lần đầu đăng nhập họ phải đổi.',
       '**Sửa**: đổi vai trò, phòng, chức danh (có lý do). Mỗi phòng chỉ có **một Trưởng phòng đang hoạt động** — muốn đổi Trưởng phòng, khoá hoặc đổi vai tài khoản cũ trước.',
       '**Đặt lại mật khẩu** khi cán bộ quên: hệ thống sinh mật khẩu tạm mới.',
-      '**Khoá** tài khoản cán bộ chuyển công tác (không xoá — lịch sử việc giữ nguyên).',
+      '**Khoá** tài khoản cán bộ tạm thời không dùng hệ thống (mở khoá lại được; lịch sử việc giữ nguyên).',
+      '**Tài khoản chỉ xem** (v3.38): ở ô Vai trò chọn *Chỉ xem*. Tài khoản này xem toàn bộ nhiệm vụ, Tổng quan, Theo văn bản, Báo cáo, Nhiệm vụ quý; **không** giao việc, cập nhật, nộp minh chứng, chỉ đạo, không nhận nhiệm vụ, không thuộc phòng nào. Dùng cho người cần theo dõi thường xuyên nhưng không tham gia xử lý. Danh sách ghi nhãn **Chỉ xem**.',
+      '**Xoá** (v3.38): bấm *Xoá* ở dòng tài khoản, ghi lý do. Tài khoản **chưa phát sinh dữ liệu** được xoá hẳn. Tài khoản **đã có nhiệm vụ, lịch sử** được gỡ khỏi danh sách: không đăng nhập được, không còn trong danh sách cán bộ và ô chọn người, họ tên vẫn giữ ở nhiệm vụ và lịch sử cũ (kèm "đã xoá"), tên đăng nhập cũ dùng lại được. Không xoá được chính mình, tài khoản quản trị hệ thống, tài khoản còn việc chưa hoàn thành đang chủ trì theo dõi (dùng *Chuyển việc chủ trì* trước) hoặc còn theo dõi nhiệm vụ quý đang thực hiện. Xoá rồi không khôi phục được.',
       '**Cấp QTHT** (quản trị hệ thống), **Cấp thư ký TT** (thư ký Thường trực — v3.29: xem mọi nhiệm vụ; với việc chưa hoàn thành: cập nhật, nộp minh chứng, ghi vướng mắc, sửa thông tin giao, **Điều chỉnh hạn**, **Đổi chủ trì theo dõi**; đóng chỉ đạo Thường trực thay mặt) — có lý do, ghi nhật ký.',
       '**Chuyển việc chủ trì** (v3.20; v3.31: "Chuyển việc đang chủ trì theo dõi", Quản trị hệ thống hoặc Chánh Văn phòng): cán bộ nghỉ, chuyển công tác hoặc đổi nhiệm vụ — bấm nút này ở dòng tài khoản, chọn **Người nhận chủ trì theo dõi**: hệ thống báo ngay số việc đang mở sẽ chuyển (kèm mã); ghi **lý do** (vào lịch sử từng việc) rồi bấm **Chuyển**. Chủ trì, phòng chủ trì và cấp nhận sản phẩm đổi theo người nhận. Việc giao cho phòng / Văn phòng mà người cũ là Trưởng phòng / Chánh Văn phòng chỉ chuyển khi người nhận **đang giữ chức đó** — đổi chức danh ở thẻ Tài khoản trước. Người nhận có một thông báo kê mã việc; việc nào không chuyển được được báo riêng và giữ nguyên; việc đã hoàn thành giữ nguyên. Nên chuyển **trước khi khoá** tài khoản.',
     ]),
@@ -166,7 +168,15 @@ export function phan5den9({ P1, P2, hinh, p, steps, bullets, luuY, bang, khoangT
     P2('8.6 Nhật ký và Dọn dữ liệu'),
     p('**Nhật ký hệ thống** ghi 100 thao tác gần nhất (tài khoản, cấp quyền, cấu hình, nhập Excel, hoàn tác lô, sao lưu); thẻ **Nhật ký** ghi riêng từng lần cấp/thu cờ, sửa tài khoản (Quản trị hệ thống) và từng lần sửa danh mục lĩnh vực (mọi cán bộ xem được). **Dọn dữ liệu** chỉ dùng để xoá dữ liệu thử nghiệm theo hai bước (xem trước số dòng → gõ XOÁ) và đòi hỏi đã sao lưu trong 24 giờ — không dùng cho dữ liệu thật.'),
     ...hinh('qt-06-nhat-ky.jpg', 'Thẻ Nhật ký hệ thống'),
-
+    P2('8.7 Liên kết xem không cần đăng nhập (v3.38)'),
+    p('Thẻ **Liên kết xem** tạo đường liên kết để người **không có tài khoản** theo dõi nhiệm vụ. Ai có liên kết đều mở được trang *Theo dõi thực hiện nhiệm vụ*: số liệu tổng hợp, bảng chia theo loại văn bản, danh sách nhiệm vụ theo từng văn bản (nội dung, chủ trì theo dõi, hạn xử lý, tình trạng), có ô tìm và ô lọc. Trang **không hiện** minh chứng, tệp, ý kiến chỉ đạo, ghi chú, vướng mắc và không sửa được gì; muốn cập nhật thì bấm **Đăng nhập**.'),
+    ...steps([
+      '**Tạo liên kết**: ghi *Tên gợi nhớ* (gửi cho ai, để làm gì), chọn *Phạm vi* (mọi nhiệm vụ, hoặc chỉ nhiệm vụ theo kết luận, thông báo, nghị quyết), *Hạn dùng* nếu cần, bấm **Tạo liên kết**.',
+      'Đường liên kết **chỉ hiện một lần**: bấm **Sao chép** rồi gửi cho người cần xem. Hệ thống không lưu lại đường liên kết, kể cả Quản trị hệ thống cũng không xem lại được; lỡ mất thì tạo liên kết mới.',
+      'Bảng bên dưới ghi từng liên kết: người tạo, hạn dùng, **số lượt xem**, lần xem gần nhất, tình trạng (Đang dùng / Hết hạn / Đã thu hồi).',
+      '**Thu hồi** khi không còn cần hoặc nghi liên kết bị chuyển cho người ngoài ý muốn: bấm *Thu hồi*, ghi lý do. Người đang giữ liên kết đó không xem được nữa; các liên kết khác không ảnh hưởng.',
+    ]),
+    p('Lưu ý: liên kết xem giống một chiếc chìa khoá, ai có cũng mở được. Chỉ gửi cho người cần theo dõi; mỗi nơi nhận nên tạo một liên kết riêng để khi cần thu hồi không ảnh hưởng nơi khác.'),
     // ───────────────────────── PHẦN 9 (v3.35)
     P1('Phần 9. Nhiệm vụ quý của Ban Thường vụ'),
     p('Phân hệ **riêng** theo dõi Danh mục các chỉ tiêu, nhiệm vụ chính trị trong quý của Ban Thường vụ Tỉnh ủy (nhóm **Nhiệm vụ quý BTV** trên menu trái). Không lẫn với nhiệm vụ theo kết luận, văn bản giao việc. **Mọi cán bộ xem toàn bộ**; **chủ trì theo dõi** là người cập nhật chính; lãnh đạo xem Tổng quan quý để nắm ngay tình hình.'),

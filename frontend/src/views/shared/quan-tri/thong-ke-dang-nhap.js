@@ -4,7 +4,7 @@
 // cũ về sau lượt mới bị bỏ (tk.lanNap). #tkDnBody[data-nap] = đã nạp xong (e2e chờ).
 import { supabase } from '../../../lib/supabase.js';
 import { $, show, setText, escapeHtml, showInlineError } from '../../../lib/dom.js';
-import { state } from '../../../lib/state.js';
+import { findAccount } from '../../../lib/state.js';
 import { DEPT_NAMES } from '../../../lib/constants.js';
 import { notifyError } from '../../../components/toast.js';
 import { homNayVN } from '../../../lib/kl/ngay.js';
@@ -14,7 +14,7 @@ import { khoangDangNhap, gioVN, thietBi, tomTatDangNhap } from '../../../lib/tho
 const VAI = { A0: 'Thường trực Tỉnh ủy', A1: 'Lãnh đạo Văn phòng', A2: 'Trưởng phòng', A3: 'Chuyên viên' };
 const MOI_LAN = 100;
 const tk = { ky: '30-ngay', khoang: null, dong: [], loc: 'tat', xem: 'can-bo', mo: new Set(), phien: new Map(), thoiGian: [], conNua: false, tomTat: null, lanNap: 0 };
-const tkCua = (id) => state.accounts.find((a) => a.id === id) || {};
+const tkCua = (id) => findAccount(id) || {};   // v3.38: cả tài khoản chỉ xem, tài khoản đã xoá
 const tenCua = (id) => tkCua(id).full_name || 'Tài khoản đã xoá';
 const phongCua = (a) => DEPT_NAMES[a.department] || a.department || (a.role_group === 'A0' ? 'Thường trực Tỉnh ủy' : '');
 

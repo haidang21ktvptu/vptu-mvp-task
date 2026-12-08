@@ -30,10 +30,11 @@ import { batKlRealtime, hienKetNoi } from '../../../features/kl-realtime.js';
 import { moNganViec } from '../ngan-chi-tiet.js';
 import { laNguoiNhap } from '../../../lib/kl/nhap/du-lieu.js';
 import { chiXem } from '../../../lib/kl/pham-vi.js';
+import { laChiXem } from '../../../lib/chi-xem.js';   // v3.38 (0144)
 import { boViec } from '../../shell/duong-dan.js';
 import { moViecTheoMa } from './mo-theo-ma.js';   // v3.29: "…/<chức năng>/NV-…" (chủ dự án 22/10/2026 17:02)
 
-export const duocGiaoViec = () => ['A1', 'A2', 'A3'].includes(state.user?.role_group) || Boolean(state.user?.quan_tri_kl);   // 0085: cả chuyên viên (giao thẳng)
+export const duocGiaoViec = () => !laChiXem() && (['A1', 'A2', 'A3'].includes(state.user?.role_group) || Boolean(state.user?.quan_tri_kl));   // 0085: cả chuyên viên (giao thẳng); 0144: trừ tài khoản chỉ xem
 // Chuyên viên thường: màn này là "Việc của tôi" (mặc định lọc việc mình chủ trì theo dõi). Chuyên viên giữ quyền quản trị nhiệm vụ vào
 // từ mục "Toàn bộ nhiệm vụ" (menu.js) nên không lọc — việc của riêng họ đã có màn hình điều hành; tìm nhanh (tim-nhanh.js) cùng quy tắc.
 export const chiViecCuaToi = () => state.user?.role_group === 'A3' && !state.user?.quan_tri_kl;

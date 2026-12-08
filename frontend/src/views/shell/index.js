@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabase.js';
 import { veAnh } from '../../lib/anh-ho-so.js';
 import { registerActions } from '../../lib/actions.js';
 import { getView } from '../registry.js';
+import { VAI_CHI_XEM } from '../chi-xem/khoa.js';
 import { renderNav, toggleNavKhac, toggleMenuDoc, doiNhomMenu } from './nav.js';
 import { renderBanhRang } from './banh-rang.js';
 import { ngayVanBanVN } from '../../lib/kl/ngay.js';
@@ -49,9 +50,12 @@ export async function renderChucDanh(user = state.user) {
   setText('currentRoleDisplay', nhanChucDanh(user, phong));
 }
 
+// v3.38 (0144): tài khoản chỉ xem có view riêng (trang đầu Tổng quan, không màn điều hành); còn lại theo vai.
+const khoaView = (u) => (u?.chi_xem ? VAI_CHI_XEM : u?.role_group);
+
 export function initUserInterface() {
   const user = state.user;
-  const view = getView(user.role_group);
+  const view = getView(khoaView(user));
   show('loginSection', false);
   show('appShell', true);
   chayMoDau();   // v3.36: bỏ màn chờ, khung ứng dụng mở ra theo hình tròn từ biểu trưng
@@ -68,7 +72,7 @@ export function initUserInterface() {
 
 // Nạp lại view hiện tại sau thao tác làm đổi dữ liệu (phân công lại, duyệt...).
 export function reloadCurrentView() {
-  getView(state.user?.role_group)?.reload();
+  getView(khoaView(state.user))?.reload();
 }
 
 registerActions({ toggleNavKhac, toggleMenuDoc, doiNhomMenu });

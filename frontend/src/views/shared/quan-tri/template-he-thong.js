@@ -60,10 +60,13 @@ export const quanTriTaiKhoanModalTemplate = `
     <label class="nhan" for="qtTkUsername">Tên đăng nhập (chữ thường, số, gạch dưới)</label><input type="text" id="qtTkUsername" class="o-nhap" autocapitalize="none" spellcheck="false">
     <label class="nhan" for="qtTkHoTen">Họ và tên</label><input type="text" id="qtTkHoTen" class="o-nhap">
     <label class="nhan" for="qtTkChucDanh">Chức danh</label><input type="text" id="qtTkChucDanh" class="o-nhap" placeholder="Chuyên viên / Trưởng phòng / Phó Chánh Văn phòng…">
-    <label class="nhan" for="qtTkVai">Vai trò</label><select id="qtTkVai" class="o-nhap"><option value="A3">Chuyên viên (A3)</option><option value="A2">Trưởng phòng (A2)</option><option value="A1">Lãnh đạo Văn phòng (A1)</option><option value="A0">Thường trực Tỉnh ủy (A0)</option></select>
-    <label class="nhan" for="qtTkPhong">Phòng</label><select id="qtTkPhong" class="o-nhap"></select>
-    <label class="nhan" for="qtTkQuanLy">Quản lý trực tiếp</label><select id="qtTkQuanLy" class="o-nhap"><option value="">— không —</option></select>
-    <label class="cn-o" style="margin-top:10px"><input type="checkbox" id="qtTkChief"><span><b>Là Chánh Văn phòng</b><small>chỉ với vai A1</small></span></label>
+    <label class="nhan" for="qtTkVai">Vai trò</label><select id="qtTkVai" class="o-nhap"><option value="A3">Chuyên viên (A3)</option><option value="A2">Trưởng phòng (A2)</option><option value="A1">Lãnh đạo Văn phòng (A1)</option><option value="A0">Thường trực Tỉnh ủy (A0)</option><option value="XEM">Chỉ xem (không giao việc, không cập nhật)</option></select>
+    <p id="qtTkChiXem" class="chu-phu hidden" style="margin-top:6px">Tài khoản chỉ xem: xem toàn bộ nhiệm vụ, Tổng quan, Báo cáo, Nhiệm vụ quý; không giao việc, không cập nhật, không nộp minh chứng, không chỉ đạo. Không thuộc phòng nào, không nhận nhiệm vụ.</p>
+    <div id="qtTkNhomPhong">
+      <label class="nhan" for="qtTkPhong">Phòng</label><select id="qtTkPhong" class="o-nhap"></select>
+      <label class="nhan" for="qtTkQuanLy">Quản lý trực tiếp</label><select id="qtTkQuanLy" class="o-nhap"><option value="">— không —</option></select>
+      <label class="cn-o" style="margin-top:10px"><input type="checkbox" id="qtTkChief"><span><b>Là Chánh Văn phòng</b><small>chỉ với vai A1</small></span></label>
+    </div>
     <div id="qtTkError" class="loi-inline hidden" role="alert"></div>
     <div class="modal-chan"><button type="button" class="nut" data-action="dongTaoTaiKhoan">Huỷ</button><button type="submit" id="qtTkTao" class="nut chinh">Tạo tài khoản</button></div>
   </form>

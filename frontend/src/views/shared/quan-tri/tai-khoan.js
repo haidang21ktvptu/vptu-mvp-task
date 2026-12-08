@@ -1,9 +1,10 @@
 // Khu "Tài khoản và cờ đặc quyền" (thiết kế KL BTVTU 5.2, GĐ23): danh sách, cấp/thu thư ký Thường trực qua hàm SQL admin_dat_co (quyen_lich_su cùng
 // transaction; Đợt F v3.21 / 0096: bỏ quyền quản trị nhiệm vụ — nhập Excel, thay mặt, danh mục là quyền chung); tạo tài khoản, đặt lại mật khẩu tạm, khoá/mở và cờ quan_tri_he_thong qua Edge Function quan-tri-tai-khoan (nhat_ky_he_thong).
+// v3.38: tài khoản chỉ xem (0144 — nhãn "Chỉ xem", không sửa vai, không cấp cờ) và nút Xoá (0145 — xoá hẳn hoặc gỡ khỏi danh sách, do cơ sở dữ liệu quyết định).
 import { supabase } from '../../../lib/supabase.js';
 import { $, escapeHtml, formatDateTime, filterRowsByKeyword } from '../../../lib/dom.js';
 import { DEPT_NAMES, ROLE_LABELS } from '../../../lib/constants.js';
-import { state, findAccount } from '../../../lib/state.js';
+import { state, findAccount, taiKhoanQuanTri } from '../../../lib/state.js';
 import { notifySuccess, notifyError } from '../../../components/toast.js';
 import { goiQuanTriTaiKhoan } from '../../../lib/quan-tri-api.js';
 import { askLyDo } from './ly-do-modal.js';
@@ -20,23 +21,26 @@ function taiKhoanRowHtml(a) {
   const tk = a.thu_ky_thuong_truc ? '<span class="trang-thai tt-xong nhan-thu-ky-tt">Thư ký Thường trực</span>' : ''; // 0047: đóng chỉ đạo TT thay mặt
   const khoa = a.bi_khoa ? '<span class="trang-thai tt-qua">Đã khoá</span>' : '';
   const tq = a.toan_quyen && a.role_group !== 'A0' ? '<span class="trang-thai tt-cho" title="Như Chánh Văn phòng ở mọi kiểm tra quyền; chỉ đặt qua bản cập nhật cơ sở dữ liệu">Toàn quyền</span>' : '';
-  const btnHt = me ? '' : nut(a.quan_tri_he_thong ? 'Thu QTHT' : 'Cấp QTHT', 'toggleQuanTriHeThong', a, `data-bat="${a.quan_tri_he_thong ? '0' : '1'}"`);
-  const btnTk = a.role_group === 'A0' ? '' : nut(a.thu_ky_thuong_truc ? 'Thu thư ký TT' : 'Cấp thư ký TT', 'toggleThuKyTT', a, `data-bat="${a.thu_ky_thuong_truc ? '0' : '1'}"`);
+  const cx = a.chi_xem ? '<span class="trang-thai tt-lam nhan-chi-xem">Chỉ xem</span>' : '';   // 0144: xem toàn bộ, không ghi
+  const btnHt = me || a.chi_xem ? '' : nut(a.quan_tri_he_thong ? 'Thu QTHT' : 'Cấp QTHT', 'toggleQuanTriHeThong', a, `data-bat="${a.quan_tri_he_thong ? '0' : '1'}"`);
+  const btnTk = a.role_group === 'A0' || a.chi_xem ? '' : nut(a.thu_ky_thuong_truc ? 'Thu thư ký TT' : 'Cấp thư ký TT', 'toggleThuKyTT', a, `data-bat="${a.thu_ky_thuong_truc ? '0' : '1'}"`);
   const btnKhoa = me || a.quan_tri_he_thong ? '' : nut(a.bi_khoa ? 'Mở khoá' : 'Khoá', 'khoaTaiKhoan', a, `data-bat="${a.bi_khoa ? '0' : '1'}"`);
-  const btnSua = state.user.quan_tri_he_thong && !a.is_system ? nut('Sửa', 'moSuaTaiKhoan', a, `aria-label="Sửa vai trò, phòng, chức danh của ${escapeHtml(a.full_name)}"`) : ''; // PR-4, 0068
-  const btnCtd = duocChuyenTheoDoi() && !a.is_system && a.role_group !== 'A0' ? nut('Chuyển việc chủ trì', 'moChuyenTheoDoi', a, `aria-label="Chuyển việc đang chủ trì theo dõi của ${escapeHtml(a.full_name)}"`) : '';   // J-6, 0092, 0128
+  const btnSua = state.user.quan_tri_he_thong && !a.is_system && !a.chi_xem ? nut('Sửa', 'moSuaTaiKhoan', a, `aria-label="Sửa vai trò, phòng, chức danh của ${escapeHtml(a.full_name)}"`) : ''; // PR-4, 0068
+  const btnCtd = duocChuyenTheoDoi() && !a.is_system && a.role_group !== 'A0' && !a.chi_xem ? nut('Chuyển việc chủ trì', 'moChuyenTheoDoi', a, `aria-label="Chuyển việc đang chủ trì theo dõi của ${escapeHtml(a.full_name)}"`) : '';   // J-6, 0092, 0128
+  // 0145: không xoá chính mình, tài khoản hệ thống, quản trị hệ thống, toàn quyền (cơ sở dữ liệu là chốt — qt_xoa_tai_khoan).
+  const btnXoa = me || a.is_system || a.quan_tri_he_thong || a.toan_quyen ? '' : nut('Xoá', 'xoaTaiKhoan', a, `aria-label="Xoá tài khoản ${escapeHtml(a.full_name)}"`);
   return `
     <tr data-search="${escapeHtml(search)}">
       <td class="tieude">${escapeHtml(a.full_name)}${me ? ' (tôi)' : ''}<small>${escapeHtml(a.username)}${a.position_title ? ` · ${escapeHtml(a.position_title)}` : ''}${a.dien_thoai ? ` · ${escapeHtml(a.dien_thoai)}` : ''}</small></td>
       <td data-nhan="Phòng">${escapeHtml(DEPT_NAMES[a.department] || a.department || '')}</td>
-      <td data-nhan="Vai trò">${escapeHtml(ROLE_LABELS[a.role_group] || a.role_group)}</td>
-      <td data-nhan="Quyền">${tq}${ht}${tk}${khoa}</td>
-      <td><div class="thao-tac">${btnSua}${btnCtd}${btnHt}${btnTk}${nut('Đặt lại mật khẩu', 'resetMatKhau', a)}${btnKhoa}</div></td>
+      <td data-nhan="Vai trò">${a.chi_xem ? 'Chỉ xem' : escapeHtml(ROLE_LABELS[a.role_group] || a.role_group)}</td>
+      <td data-nhan="Quyền">${tq}${ht}${tk}${cx}${khoa}</td>
+      <td><div class="thao-tac">${btnSua}${btnCtd}${btnHt}${btnTk}${nut('Đặt lại mật khẩu', 'resetMatKhau', a)}${btnKhoa}${btnXoa}</div></td>
     </tr>`;
 }
 
 export function renderTaiKhoan() {
-  const accounts = [...state.accounts].sort((a, b) => a.full_name.localeCompare(b.full_name, 'vi'));
+  const accounts = taiKhoanQuanTri().sort((a, b) => a.full_name.localeCompare(b.full_name, 'vi'));   // v3.38: cả tài khoản chỉ xem
   $('qtTaiKhoanBody').innerHTML = accounts.length === 0 ? '<tr><td colspan="5" class="trong">Không có tài khoản.</td></tr>' : accounts.map(taiKhoanRowHtml).join('');
   filterRowsByKeyword('qtTaiKhoanBody', $('qtTimTaiKhoan').value);
 }
@@ -99,6 +103,19 @@ export async function khoaTaiKhoan({ id, username, bat }, onDone) {
   const answer = await askLyDo({ title: khoa ? 'Khoá tài khoản' : 'Mở khoá tài khoản', moTa: `Tài khoản ${username}. ${khoa ? 'Người này sẽ không đăng nhập được cho tới khi mở khoá.' : 'Người này đăng nhập lại được với mật khẩu hiện có.'}`, nhanXacNhan: khoa ? 'Khoá' : 'Mở khoá' });
   if (!answer) return;
   try { await goiQuanTriTaiKhoan({ hanh_dong: khoa ? 'khoa' : 'mo', id, ly_do: answer.lyDo }); notifySuccess(khoa ? 'Đã khoá tài khoản.' : 'Đã mở khoá.'); await onDone(); } catch (e) { notifyError(e.message); }
+}
+
+// v3.38 (0145): xoá tài khoản — cơ sở dữ liệu quyết định kiểu: chưa phát sinh dữ liệu thì xoá hẳn; đã có nhiệm vụ, lịch sử thì gỡ khỏi danh sách (không
+// đăng nhập được, họ tên giữ ở nhiệm vụ và lịch sử cũ). Từ chối khi còn việc chưa hoàn thành đang chủ trì, còn phân công phụ trách.
+export async function xoaTaiKhoan({ id, username }, onDone) {
+  const answer = await askLyDo({ title: 'Xoá tài khoản', moTa: `Tài khoản ${username}. Tài khoản chưa phát sinh dữ liệu sẽ bị xoá hẳn. Tài khoản đã có nhiệm vụ hoặc lịch sử thì được gỡ khỏi danh sách, không đăng nhập được, họ tên vẫn giữ ở nhiệm vụ và lịch sử cũ. Không khôi phục được.`, nhanXacNhan: 'Xoá tài khoản' });
+  if (!answer) return;
+  try {
+    const kq = await goiQuanTriTaiKhoan({ hanh_dong: 'xoa', id, ly_do: answer.lyDo });
+    if (kq.canh_bao) notifyError(kq.canh_bao);
+    else notifySuccess(kq.kieu === 'xoa_han' ? `Đã xoá hẳn tài khoản ${username}.` : `Đã gỡ tài khoản ${username} khỏi danh sách. Họ tên vẫn giữ ở nhiệm vụ và lịch sử cũ.`);
+    await onDone();
+  } catch (e) { notifyError(e.message); }
 }
 
 export async function resetMatKhau({ id, username }, onDone) {

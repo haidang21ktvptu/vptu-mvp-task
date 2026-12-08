@@ -35,6 +35,7 @@ export const TEN_PHONG_NGAN = { LANH_DAO_VAN_PHONG: 'Lãnh đạo VP', TONG_HOP:
 export function nhanChucDanh(user, phongPhuTrach = []) {
   if (!user) return '';
   if (laToanQuyen(user)) return 'Quản trị toàn quyền';   // v3.22 (0100): giao diện như Chánh VP, không xưng Chánh VP
+  if (user.chi_xem) return user.position_title ? `${user.position_title} (chỉ xem)` : 'Tài khoản chỉ xem';   // v3.38 (0144)
   if (user.role_group === 'A0') return 'Thường trực Tỉnh ủy';
   if (user.role_group === 'A1') {
     if (user.is_chief) return 'Chánh Văn phòng';

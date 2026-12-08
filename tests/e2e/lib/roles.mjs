@@ -49,5 +49,6 @@ export const OPTIONAL_USERS = {
   E2E_ANH: tk('demo_e2e_anh', 'Demo E2E Chuyên viên Ảnh', 'A3', 'TONG_HOP'), // ảnh hồ sơ (PR-2a C2); chỉ spec ca-nhan-anh đăng nhập
   E2E_TQ: tk('demo_e2e_tq', 'Demo E2E Toàn quyền', 'A3', 'CDS_CY'),      // tài khoản toàn quyền (0100); spec toan-quyen bật cờ lúc chạy rồi thu lại
   E2E_OWNER: tk('demo_e2e_owner', 'Demo E2E Chuyên viên Owner', 'A3', 'TONG_HOP'), // PR-2b b4-b6: A3 giữ quan_tri_kl (cờ tạm) là người theo dõi
+  E2E_XEM: tk('demo_e2e_xem', 'Demo E2E Chỉ xem', 'A3', null, { position_title: 'Tài khoản xem thử' }), // tài khoản chỉ xem (0144, v3.38); spec xem-chi-xem — dòng 2 thực tế có thêm "(chỉ xem)"
   PCVP: tk('demo_pcvp', 'Demo Phó Chánh Văn phòng', 'A1', 'LANH_DAO_VAN_PHONG', { position_title: 'Phó Chánh Văn phòng (Phụ trách Tổng hợp)' }), // PR-2a C3: PCVP phụ trách cả Tổng hợp
 };

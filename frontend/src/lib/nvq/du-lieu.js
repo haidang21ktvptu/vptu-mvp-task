@@ -2,6 +2,7 @@
 // hiện nút theo nvq_quyen_cua_toi). Kho dữ liệu dùng chung của các màn trong phân hệ: nq (quý đang xem, dòng nhiệm vụ, kết quả / sản phẩm, tuần, văn bản,
 // danh mục, quyền). Không lưu gì vào sessionStorage (dữ liệu nhỏ, đọc lại khi mở màn).
 import { supabase } from '../supabase.js';
+import { laChiXem } from '../chi-xem.js';
 import { tenAnToan, kieuTep } from '../kl/tep-ten.js';
 import { homNayVN } from '../kl/ngay.js';
 
@@ -116,7 +117,7 @@ export const danhGia = (id, muc, lyDo, chot, chuyen) => rpc('nvq_danh_gia', { p_
 export const chotKy = (id, nhanXet) => rpc('nvq_ky_chot', { p_ky: id, p_nhan_xet: nhanXet || null });
 export const moLaiKy = (id, lyDo) => rpc('nvq_ky_mo_lai', { p_ky: id, p_ly_do: lyDo });
 export const chuyenKy = (ids, kyMoi) => rpc('nvq_chuyen_ky', { p_ids: ids, p_ky_moi: kyMoi });
-export const tinDaDoc = (nvId) => rpc('nvq_tin_da_doc', { p_nv: nvId });
+export const tinDaDoc = (nvId) => (laChiXem() ? Promise.resolve(null) : rpc('nvq_tin_da_doc', { p_nv: nvId }));   // v3.38 (0144): tài khoản chỉ xem không ghi "đã đọc"
 
 // ---- Tệp: tải lên kho nvq-tep rồi gắn (CSDL kiểm tệp có thật, đúng việc); gắn lỗi → xoá tệp vừa tải ----
 export async function taiVaGanTep(nvId, file, sanPhamId = null) {

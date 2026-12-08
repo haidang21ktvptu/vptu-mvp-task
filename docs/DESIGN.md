@@ -342,6 +342,7 @@ Excel, Thường trực); gõ chữ thường, thừa gạch chéo cuối hay đ
 | Chức năng | Đường dẫn |
 |---|---|
 | Đăng nhập (chưa có phiên) | `/Dang-nhap` |
+| Trang Xem không cần đăng nhập (v3.38, mục 18) | `/Xem#k=<mã>` — mã nằm sau dấu `#`, không gửi tới máy chủ trang |
 | Tổng quan | `/Tong-quan` |
 | Cần xử lý / Việc của tôi (chuyên viên) | `/Can-xu-ly`, `/Viec-cua-toi` |
 | Giao việc và hai thẻ nhập liệu: Nhập từ Excel, Chờ hoàn thiện | `/Giao-viec`, `/Nhap-Excel`, `/Cho-hoan-thien` |
@@ -350,7 +351,7 @@ Excel, Thường trực); gõ chữ thường, thừa gạch chéo cuối hay đ
 | Chỉ đạo đã gửi / Chỉ đạo Thường trực | `/Chi-dao-da-gui`, `/Chi-dao-Thuong-truc` |
 | Rà soát phân loại | `/Ra-soat-phan-loai` |
 | Nhiệm vụ quý BTV | `/Tong-quan-quy`, `/Danh-muc-quy`, `/Cap-nhat-tuan`, `/Bao-cao-quy`, `/Quan-ly-danh-muc-quy` |
-| Quản trị và từng thẻ | `/Quan-tri`, `/Quan-tri/Tai-khoan`, `/Quan-tri/Phan-cong-phu-trach`, `/Quan-tri/Nguong-canh-bao`… |
+| Quản trị và từng thẻ | `/Quan-tri`, `/Quan-tri/Tai-khoan`, `/Quan-tri/Lien-ket-xem` (v3.38), `/Quan-tri/Phan-cong-phu-trach`, `/Quan-tri/Nguong-canh-bao`… |
 | Cá nhân / Trợ giúp | `/Ca-nhan`, `/Tro-giup` |
 | Chi tiết một nhiệm vụ (mở ở màn nào thì theo màn đó) | `/<chức năng>/<mã việc>`, ví dụ `/Nhiem-vu/NV-9601`, `/Tong-quan/NV-9601` |
 
@@ -426,3 +427,22 @@ Kiểm ở cỡ chữ lớn (27/11, CHANGELOG mục 110). Lãnh đạo (Thườn
 - Ô số của bảng (`.bnv-so`): số đứng trước nhãn, cùng một dòng, hai ô một hàng.
 - Báo cáo: ở bảng xếp khối (≤ 900px) ô số bằng 0 không hiện, bản in vẫn ghi; thẻ "Việc cần lãnh đạo quyết định" có mã và nút Xem cùng dòng, chủ trì và hạn cùng dòng với nhãn ngắn "Chủ trì", "Hạn".
 - Kiểm ở 360×740 và 375×812, cả cỡ chữ vừa và cỡ chữ lớn; không cuộn ngang.
+
+---
+
+## 18. Trang Xem không cần đăng nhập và tài khoản chỉ xem (v3.38 — chủ dự án duyệt 8/12/2026, CAU-HOI nhóm X)
+
+**Trang Xem** (`/Xem#k=<mã>`, `views/xem`, `styles/xem.css`) dành cho người không có tài khoản, mở bằng liên kết do quản trị hệ thống tạo. Một cột, rộng tối đa 1180px, chỉ token sẵn có:
+
+1. Dải đầu cùng màu menu (`--ben-nen`), vạch đỏ trên, biểu trưng, tên cơ quan, tên trang "Theo dõi thực hiện nhiệm vụ", nút **Đăng nhập** (nút thường, không phải nút chính).
+2. Dòng ghi thời điểm số liệu và nút Tải lại số liệu.
+3. Bốn ô số: Tổng số nhiệm vụ, Đã hoàn thành, Đang thực hiện trong hạn, Quá hạn chưa hoàn thành; ba ô sau cộng lại bằng ô đầu. Bấm một ô để lọc danh sách (ô đang chọn có viền tiêu điểm).
+4. Bảng **Chia theo loại văn bản** (số văn bản, tổng số, đã hoàn thành, đang thực hiện trong hạn, quá hạn, tỷ lệ hoàn thành, dòng Tổng cộng); bấm tên loại để lọc. Giữ dạng bảng ở mọi bề rộng; ≤ 600px ẩn ba cột phụ.
+5. Ô tìm (không dấu) và ba ô lọc: loại văn bản, văn bản, tình trạng; nút Bỏ lọc. Đang lọc thì ghi "Đang hiện N trên M nhiệm vụ".
+6. Danh sách: **loại văn bản** (đánh số La Mã) → **từng văn bản** (số ký hiệu, ngày, hội nghị; mới ban hành trước; văn bản còn nhiệm vụ chưa hoàn thành mở sẵn, còn lại gập) → bảng nhiệm vụ năm cột dóng thẳng giữa các văn bản: Mã, Nội dung, Chủ trì theo dõi, Hạn xử lý, Tình trạng. Nội dung dài hiện ba dòng; nhiệm vụ có phần xem thêm thì mã là nút mở tại chỗ. ≤ 900px mỗi nhiệm vụ thành một khối có nhãn ô.
+7. Nhãn tình trạng dùng lớp sẵn có: lục (đã hoàn thành), lam (đang thực hiện), vàng (sắp đến hạn), đỏ (quá hạn N ngày); màu luôn kèm chữ.
+8. Không có nút ghi, biểu mẫu, chuông, menu. Liên kết sai, hết hạn, đã thu hồi: một thẻ báo chung "Liên kết không còn dùng được" kèm lối Đăng nhập.
+
+**Tài khoản chỉ xem** dùng khung ứng dụng như mọi tài khoản: trang đầu Tổng quan toàn Văn phòng (phụ đề "tài khoản chỉ xem"), menu chỉ có Tổng quan, Toàn bộ nhiệm vụ, Theo văn bản, Báo cáo và các màn xem của Nhiệm vụ quý; không nút Giao việc, không nút đổi phạm vi; dòng chức danh ghi "(chỉ xem)".
+
+**Quản trị**: thẻ **Liên kết xem** (biểu mẫu một hàng `.form-hang`, đường liên kết vừa tạo hiện một lần trong khối `.luong-canh-bao` kèm nút Sao chép, bảng liên kết có nút Thu hồi); thẻ Tài khoản thêm nhãn "Chỉ xem", lựa chọn "Chỉ xem" ở ô Vai trò của hộp tạo tài khoản, nút **Xoá** ở cuối hàng thao tác (hộp lý do như mục 15).

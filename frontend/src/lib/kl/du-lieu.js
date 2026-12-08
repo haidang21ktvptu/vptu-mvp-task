@@ -73,8 +73,9 @@ export async function loadCauHinhKl(lai = false) {
 export const cauHinhKl = (khoa, macDinh) => cauHinh?.[khoa] ?? macDinh;
 export const tuNhanViec = () => cauHinhKl('xac_nhan_nhan_viec', 1) === 2;   // 0085: cấu hình 2 = việc coi như đã nhận ngay khi giao (không cần xác nhận)
 export const chuyenVienXemPhong = () => cauHinhKl('pham_vi_chuyen_vien', 1) === 2;   // 0086: cấu hình 2 = chuyên viên xem cả phòng (chỉ xem; RLS là chốt)
-// 0103: cấu hình 2 = mọi cán bộ xem toàn bộ nhiệm vụ (chỉ xem ngoài phạm vi); v3.29 (0124): thư ký Thường trực luôn xem toàn bộ (như kl_xem_toan_bo).
-export const xemToanBo = () => cauHinhKl('xem_toan_bo', 1) === 2 || laThuKyTT(state.user);
+// 0103: cấu hình 2 = mọi cán bộ xem toàn bộ nhiệm vụ (chỉ xem ngoài phạm vi); v3.29 (0124): thư ký Thường trực luôn xem toàn bộ (như kl_xem_toan_bo);
+// v3.38 (0144): tài khoản chỉ xem luôn xem toàn bộ.
+export const xemToanBo = () => cauHinhKl('xem_toan_bo', 1) === 2 || laThuKyTT(state.user) || Boolean(state.user?.chi_xem);
 
 // Toàn bộ dòng trong phạm vi người dùng (RLS) + tập id đã có xác nhận nhận việc, kèm mốc thời gian đọc ("Số liệu tính đến").
 // v3.23 (0103): rows = việc TRONG phạm vi xử lý (mọi màn hình làm việc giữ nguyên); tatCa = mọi dòng đọc được (cấu hình xem toàn bộ: cả việc

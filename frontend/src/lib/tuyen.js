@@ -31,14 +31,17 @@ export const TUYEN = [
 ];
 // Thẻ của màn Quản trị (khu → đuôi đường dẫn, theo nhãn thẻ).
 export const THE_QUAN_TRI = {
-  qtKhuPhuTrach: 'Phan-cong-phu-trach', qtKhuTaiKhoan: 'Tai-khoan', qtKhuDanhMuc: 'Danh-muc-linh-vuc', qtKhuMucTieu: 'Danh-muc-muc-tieu',
+  qtKhuPhuTrach: 'Phan-cong-phu-trach', qtKhuTaiKhoan: 'Tai-khoan', qtKhuLienKet: 'Lien-ket-xem', qtKhuDanhMuc: 'Danh-muc-linh-vuc', qtKhuMucTieu: 'Danh-muc-muc-tieu',
   qtKhuCauHinh: 'Nguong-canh-bao', qtKhuAi: 'Cau-hinh-AI', qtKhuNgayNghi: 'Ngay-nghi', qtKhuNhatKy: 'Nhat-ky', qtKhuDonDuLieu: 'Don-du-lieu',
   qtKhuNhatKyHeThong: 'Nhat-ky-he-thong', qtKhuThongKe: 'Thong-ke-su-dung',
 };
 // Màn đăng nhập (chủ dự án 22/10/2026): chưa có phiên thì thanh địa chỉ ghi "/Dang-nhap" — không phải chức năng của menu (chonMo không nhận).
 export const DUONG_DANG_NHAP = 'Dang-nhap';
 // Mọi tệp cần dựng sẵn trên GitHub Pages (bản sao index.html): "Dang-nhap", "Tong-quan", …, "Quan-tri/Tai-khoan".
-export const DS_TEP = [DUONG_DANG_NHAP, ...new Set(TUYEN.map((t) => t.duong)), ...Object.values(THE_QUAN_TRI).map((d) => `Quan-tri/${d}`)];
+// v3.38 (CAU-HOI X-1): "Xem" là trang theo dõi nhiệm vụ KHÔNG cần đăng nhập, mở bằng liên kết có mã "…/Xem#k=<mã>" (lib/xem.js, views/xem) — không
+// phải chức năng của menu (chonMo không nhận): main.js mở trang này trước khi khôi phục phiên.
+export const DUONG_XEM = 'Xem';
+export const DS_TEP = [DUONG_DANG_NHAP, DUONG_XEM, ...new Set(TUYEN.map((t) => t.duong)), ...Object.values(THE_QUAN_TRI).map((d) => `Quan-tri/${d}`)];
 
 const thuong = (s) => String(s || '').toLowerCase();
 export const laDangNhap = (duong) => thuong(duong) === thuong(DUONG_DANG_NHAP);

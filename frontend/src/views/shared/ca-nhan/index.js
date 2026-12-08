@@ -28,6 +28,7 @@ function renderHoSo() {
   setText('cnUsername', u.username);
   $('cnDienThoai').value = u.dien_thoai || '';
   veAnh($('cnAvatar'), u);
+  show($('cnAnhFile').closest('label'), !u.chi_xem);   // v3.38 (0144): tài khoản chỉ xem không tải tệp lên — không đổi ảnh hồ sơ
   $('cnAmChuong').checked = u.tuy_chon?.am_chuong === true;
   $('cnGomTin').checked = u.tuy_chon?.gom_tin === true;
 }
