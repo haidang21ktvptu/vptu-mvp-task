@@ -26,12 +26,15 @@ async function doiCong(mo, onDone) {
     ? { title: 'Mở cổng thông tin', moTa: 'Sau khi mở, ai biết địa chỉ trang đều xem được nhiệm vụ mà không cần đăng nhập: nội dung, lịch sử, ý kiến chỉ đạo, minh chứng và tệp đính kèm, họ tên, chức danh cán bộ. Khách không thấy tên đăng nhập, số điện thoại, ảnh hồ sơ; không giao việc, không cập nhật, không sửa được gì và không vào được Quản trị. Đóng lại được bất cứ lúc nào.', nhanXacNhan: 'Mở cổng' }
     : { title: 'Đóng cổng thông tin', moTa: 'Sau khi đóng, người chưa đăng nhập chỉ thấy màn đăng nhập. Trang khách đang mở không đọc được nhiệm vụ, tệp, danh sách cán bộ nữa và tự về màn đăng nhập trong vài phút.', nhanXacNhan: 'Đóng cổng' });
   if (!answer) return;
+  // Mở lần đầu phải tạo tài khoản khách, đóng phải khoá ở hai nơi — có khi mất 5–10 giây: báo đang xử lý và khoá nút để không bấm lặp.
+  const nut = $(mo ? 'congMo' : 'congDong'); const el = $('congTrangThai');
+  nut.disabled = true; el.textContent = 'Đang xử lý…'; el.className = 'trang-thai tt-cho';
   try {
     await goiQuanTriTaiKhoan({ hanh_dong: mo ? 'mo_cong' : 'dong_cong', ly_do: answer.lyDo });
     notifySuccess(mo ? 'Đã mở cổng thông tin.' : 'Đã đóng cổng thông tin.');
     await onDone();
-    renderCongThongTin();
   } catch (e) { notifyError(e.message); }
+  nut.disabled = false; renderCongThongTin();
 }
 
 async function saoChepDiaChiCong() {
