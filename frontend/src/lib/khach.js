@@ -2,7 +2,7 @@
 // Khách = người không đăng nhập; trang đọc dữ liệu bằng mã truy cập ngắn hạn của tài khoản chỉ xem dành riêng (Edge Function cong-thong-tin).
 // Mã nhớ trong sessionStorage của thẻ trình duyệt (tải lại trang không phải xin lại) tới khi gần hết hạn.
 export const TEN_KHACH = 'khach-cong-thong-tin';   // tên đăng nhập của tài khoản khách (0147; có gạch nối nên không tạo được ở Quản trị › Tài khoản)
-export const KHOA_LUU = 'vptu.khach';
+export const KHOA_LUU = 'vptu.khach';   // tiền tố khoá sessionStorage; auth/khach.js nối thêm mã dự án Supabase
 export const KHOA_CONG = 'vptu.cong';   // localStorage: '1' = máy này lần trước thấy cổng đang mở → index.html hiện màn chờ thay cho màn đăng nhập
 export const DU_TRU_GIAY = 5 * 60;   // còn dưới 5 phút thì coi như hết hạn — xin mã mới
 

@@ -45,8 +45,9 @@ async function goiCongKhai(duong, choMs) {
 export const goiHamCongKhai = (ten, choMs = 8000) => goiCongKhai(`/functions/v1/${ten}`, choMs);
 export const goiRpcCongKhai = (ten, choMs = 8000) => goiCongKhai(`/rest/v1/rpc/${ten}`, choMs);
 
+// Mã dự án Supabase của bản đang chạy (staging và production nằm chung một tên miền trang nên chung kho lưu của trình duyệt — khoá lưu phải kèm mã này).
+export const MA_DU_AN = new URL(SUPABASE_URL).hostname.split('.')[0];
 // Khoá phiên mà supabase-js dùng trong localStorage (sb-<ref>-auth-token).
 export function sessionStorageKey() {
-  const ref = new URL(SUPABASE_URL).hostname.split('.')[0];
-  return `sb-${ref}-auth-token`;
+  return `sb-${MA_DU_AN}-auth-token`;
 }

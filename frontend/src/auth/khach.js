@@ -5,7 +5,7 @@
 // không đọc được tên đăng nhập, số điện thoại, ảnh hồ sơ của cán bộ (0147).
 // Đường dẫn "/Dang-nhap" luôn là màn đăng nhập (kể cả khi cổng mở) — có lối "Xem không cần đăng nhập" quay lại.
 import { COT_TAI_KHOAN } from '../lib/kl/cot.js';
-import { supabase, datMaKhach, goiHamCongKhai, goiRpcCongKhai } from '../lib/supabase.js';
+import { supabase, datMaKhach, goiHamCongKhai, goiRpcCongKhai, MA_DU_AN } from '../lib/supabase.js';
 import { $, show } from '../lib/dom.js';
 import { state } from '../lib/state.js';
 import { registerActions } from '../lib/actions.js';
@@ -21,8 +21,9 @@ const KIEM_CONG_MS = 5 * 60_000;   // trang khách đang mở: mỗi 5 phút h�
 let ma = null;    // mã đang dùng: { access_token, het_han, id }
 let hen = null;
 
-const luu = (k) => { try { if (k) sessionStorage.setItem(KHOA_LUU, JSON.stringify(k)); else sessionStorage.removeItem(KHOA_LUU); } catch { /* không có sessionStorage: chỉ giữ trong bộ nhớ */ } };
-const docDaLuu = () => { try { return docLuu(sessionStorage.getItem(KHOA_LUU)); } catch { return null; } };
+const KHOA = `${KHOA_LUU}.${MA_DU_AN}`;   // mã của khách nhớ riêng từng dự án: mã của staging không đem dùng ở production (chung tên miền trang)
+const luu = (k) => { try { if (k) sessionStorage.setItem(KHOA, JSON.stringify(k)); else sessionStorage.removeItem(KHOA); } catch { /* không có sessionStorage: chỉ giữ trong bộ nhớ */ } };
+const docDaLuu = () => { try { return docLuu(sessionStorage.getItem(KHOA)); } catch { return null; } };
 // Nhớ theo máy lần gần nhất thấy cổng mở hay đóng: lần sau mở trang, index.html hiện màn chờ thay cho màn đăng nhập trong lúc xin mã của khách.
 const nhoCong = (mo) => { try { if (mo) localStorage.setItem(KHOA_CONG, '1'); else localStorage.removeItem(KHOA_CONG); } catch { /* trình duyệt chặn lưu trữ */ } };
 const oManDangNhap = () => { const t = tachDuong(location.pathname, BASE); return Boolean(t && laDangNhap(t.duong)); };
