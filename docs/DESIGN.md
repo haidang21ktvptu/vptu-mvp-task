@@ -434,7 +434,7 @@ Kiểm ở cỡ chữ lớn (27/11, CHANGELOG mục 110). Lãnh đạo (Thườn
 
 **Chế độ khách** (v3.39, cổng thông tin đang mở, chưa đăng nhập) dùng đúng khung ứng dụng và các màn của tài khoản chỉ xem, không có trang riêng:
 
-1. Dải đầu: tên "Khách", dòng chức danh "Xem không cần đăng nhập"; cuối cụm phải, sau bánh răng, có nút **Đăng nhập** (nút chính `.nut.chinh.nut-khach`, cao 36px như nút biểu tượng trên dải ở điện thoại). Không có chuông thông báo; thứ tự Tìm, tên, bánh răng giữ nguyên.
+1. Dải đầu: tên "Khách", dòng chức danh "Xem không cần đăng nhập"; cuối cụm phải, sau bánh răng, có nút **Đăng nhập** (nút chính `.nut.chinh.nut-khach`, cao bằng nút biểu tượng trên dải: 40px, điện thoại 36px). Không có chuông thông báo; thứ tự Tìm, tên, bánh răng giữ nguyên.
 2. Menu bánh răng: Trợ giúp, nhóm Kiểu giao diện (nhớ theo máy), Đăng nhập. Không có Hồ sơ cá nhân, Đổi mật khẩu, Thông báo, Đăng xuất.
 3. Phụ đề các màn ghi "xem không cần đăng nhập" ở chỗ tài khoản chỉ xem ghi "tài khoản chỉ xem".
 4. Màn đăng nhập: khi cổng mở, dưới dòng ghi chú cuối thẻ có liên kết **"Xem nhiệm vụ không cần đăng nhập"** (chữ thường, gạch chân, căn giữa).
