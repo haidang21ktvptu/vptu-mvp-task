@@ -4,9 +4,9 @@ import { initActionDelegation } from './lib/actions.js';
 import { initLogin, startSession } from './auth/login.js';
 import { initChangePassword } from './auth/change-password.js';
 import { restoreSession } from './auth/session.js';
+import { initKhach, vaoKhach, hienLoiXemKhach } from './auth/khach.js';   // v3.39 (0147): cổng thông tin — chế độ khách
 import { registerViews } from './views/index.js';
 import { khoiPhucTu404 } from './views/shell/duong-dan.js';
-import { laTrangXem, moTrangXem } from './views/xem/index.js';
 import { mountGoi } from './components/goi.js';
 import { mountDsGon } from './components/ds-gon.js';
 import { mountMenuTha } from './components/menu-tha.js';
@@ -18,17 +18,15 @@ if (window.top !== window.self) {
   document.body.innerHTML = `<p class="trong">Hệ thống quản trị nhiệm vụ không mở trong khung của trang khác. <a href="${import.meta.env.BASE_URL}" target="_top" rel="noopener">Mở trực tiếp</a>.</p>`;
 } else {
   khoiPhucTu404();   // đường dẫn chuyển từ 404.html (?p=…) → đặt lại thanh địa chỉ trước khi chạy
-  if (laTrangXem()) {
-    moTrangXem();   // v3.38 (CAU-HOI X-1): "…/Xem#k=<mã>" — theo dõi nhiệm vụ không cần đăng nhập: không khôi phục phiên, không dựng khung ứng dụng
-  } else {
-    initActionDelegation();
-    mountGoi();     // v3.36 (V-13): hộp gợi ý data-goi dùng chung mọi màn hình
-    mountDsGon();   // v3.36 (V-13): danh sách dài hiện các dòng đầu, "Xem tất cả"
-    mountMenuTha(); // v3.36 (V-13): nhóm nút gom sau một nút (Xuất, in)
-    mountLocGap();  // v3.36 (V-13): điện thoại — ô lọc, sắp xếp gập sau nút "Lọc, sắp xếp"
-    registerViews();
-    initLogin();
-    initChangePassword();
-    restoreSession(startSession);
-  }
+  initActionDelegation();
+  mountGoi();     // v3.36 (V-13): hộp gợi ý data-goi dùng chung mọi màn hình
+  mountDsGon();   // v3.36 (V-13): danh sách dài hiện các dòng đầu, "Xem tất cả"
+  mountMenuTha(); // v3.36 (V-13): nhóm nút gom sau một nút (Xuất, in)
+  mountLocGap();  // v3.36 (V-13): điện thoại — ô lọc, sắp xếp gập sau nút "Lọc, sắp xếp"
+  registerViews();
+  initLogin();
+  initChangePassword();
+  initKhach();
+  // v3.39 (CAU-HOI X-5): chưa đăng nhập mà cổng thông tin đang mở → vào ứng dụng ở chế độ khách (chỉ xem); không thì màn đăng nhập.
+  restoreSession(startSession, vaoKhach, hienLoiXemKhach);
 }

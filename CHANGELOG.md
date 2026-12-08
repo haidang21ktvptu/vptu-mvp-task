@@ -1126,3 +1126,10 @@ Yêu cầu gốc: tách rõ thông báo Nhắn tin khỏi thông báo Chỉ đ�
 - Tài khoản chỉ xem (0144, ngoại lệ thứ năm của quy tắc 7): chọn "Chỉ xem" khi tạo tài khoản; xem toàn bộ nhiệm vụ, Tổng quan, Báo cáo, Nhiệm vụ quý; mọi lệnh ghi bị chặn ở cơ sở dữ liệu (chốt ghi trên mọi bảng, không tải tệp lên), không nhận nhiệm vụ.
 - Xoá tài khoản (0145): chưa phát sinh dữ liệu thì xoá hẳn; đã có nhiệm vụ, lịch sử thì gỡ khỏi danh sách, không đăng nhập được, họ tên giữ ở nhiệm vụ và lịch sử cũ. Không xoá chính mình, tài khoản quản trị hệ thống, tài khoản còn việc chưa hoàn thành đang chủ trì hoặc còn theo dõi nhiệm vụ quý đang thực hiện.
 - Kiểm thử: RLS `tk-0144`, `tk-0145`, `xem-0146`; unit `xem`, `chi-xem`, `tuyen`; e2e `xem-chi-xem`; tài khoản mẫu `demo_e2e_xem`. Phần tạo, xoá tài khoản qua Edge Function kiểm tay trên staging.
+- Phát hành 8/12/2026 19:19: thẻ `v3.38.0`, sao lưu `prod-20261208-1211-v3.38.0`, production nhận ba migration 0144–0146; PR phát hành #229.
+
+## 117. v3.39.0 — Cổng thông tin: xem không cần đăng nhập (8/12/2026; migration 0147)
+- Chủ dự án yêu cầu 8/12 18:51, chọn "Xem hết, mở được cả tệp" (CAU-HOI X-5, X-6; SPEC CTT-1…7): khi cổng mở, người không đăng nhập mở địa chỉ trang là vào thẳng ứng dụng ở chế độ chỉ xem, giao diện như tài khoản chỉ xem, có nút Đăng nhập; không giao việc, cập nhật, sửa, không Quản trị. Thay liên kết xem có mã: gỡ 0146, trang `/Xem`, thẻ Liên kết xem.
+- Cách làm: một tài khoản chỉ xem dành riêng `khach-cong-thong-tin`; Edge Function công khai `cong-thong-tin` cấp mã ngắn hạn (không có mật khẩu nào trong mã nguồn); người chưa đăng nhập không được cấp quyền trên bảng nào. Quản trị › Cổng thông tin: Mở cổng, Đóng cổng (lý do bắt buộc, ghi nhật ký). Mặc định đóng.
+- Siết riêng cho khách (0147): không đọc được tên đăng nhập, số điện thoại, ảnh hồ sơ của cán bộ (ba cột chỉ còn đọc qua `accounts_public`); không ghi cả hồ sơ, tuỳ chọn, nhật ký đăng nhập; tài khoản chỉ xem không dùng được trợ lý AI; đóng cổng thì mã đã cấp không đọc được nhiệm vụ, tệp, danh bạ.
+- Kiểm thử: RLS `cong-0147`; unit `khach`, `tuyen`; e2e `cong-thong-tin` (chạy sau cùng); smoke sau phát hành chạy đúng cả khi cổng mở.

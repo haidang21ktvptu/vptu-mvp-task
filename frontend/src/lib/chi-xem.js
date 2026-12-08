@@ -5,3 +5,10 @@
 import { state } from './state.js';
 
 export const laChiXem = (u = state.user) => Boolean(u?.chi_xem);
+// Cụm từ ghi chú chế độ chỉ xem trên các màn (v3.39, 0147): khách của cổng thông tin không phải "tài khoản chỉ xem".
+export const nhanChiXem = (u = state.user, hoa = false) => {
+  const n = u?.khach ? 'xem không cần đăng nhập' : 'tài khoản chỉ xem';
+  return hoa ? n.charAt(0).toUpperCase() + n.slice(1) : n;
+};
+// Tên người xuất ghi trong tệp xuất (Excel, báo cáo). v3.39 (0147): khách của cổng thông tin không có tên đăng nhập.
+export const tenNguoiXuat = (u = state.user) => (u?.khach ? 'Khách (xem không cần đăng nhập)' : `${u?.full_name || ''} (${u?.username || ''})`);

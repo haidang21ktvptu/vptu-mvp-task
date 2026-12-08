@@ -11,7 +11,7 @@ import { nutGoi } from '../../../components/goi.js';
 import { datSo, veSauNap } from '../../../lib/chuyen-dong.js';
 import { loadDanhMucKl, loadCauHinhKl, loadKlRows, danhMucKl, loadPhanCongHieuLuc, xemToanBo, coMucTieu } from '../../../lib/kl/du-lieu.js';
 import { trongPhamVi, locCanBo, tuyChonCanBo, chiXem } from '../../../lib/kl/pham-vi.js';
-import { laChiXem } from '../../../lib/chi-xem.js';   // v3.38 (0144)
+import { laChiXem, nhanChiXem } from '../../../lib/chi-xem.js';   // v3.38 (0144); v3.39: khách của cổng thông tin
 import { tongHop, sapXep, locRows, kiemBatBien, CHUA_CO_NGANH, CHUA_CO_NGUON } from '../../../lib/kl/tong-hop.js';
 import { THU_TU_NHOM, tenNhom, boSoThuTu, tenMuc, nguongCanhBao } from '../../../lib/kl/nhan.js';
 import { homNayVN } from '../../../lib/kl/ngay.js';
@@ -180,7 +180,7 @@ export function render(veLaiNgan = false) {
   setText('klPhuDe', theoDoi ? 'do cán bộ, phòng khác chủ trì theo dõi' : toanVP ? 'toàn Văn phòng' : 'trong phạm vi của đồng chí');
   const ghiChu = theoDoi ? 'Việc đồng chí đã giao hoặc nhập. Cột Tình hình cho biết việc cần đôn đốc.'
     : toanVP ? (laThuKyTT(state.user) ? 'Thư ký Thường trực xử lý được mọi việc chưa hoàn thành; việc đã hoàn thành ngoài phạm vi ghi "Chỉ xem".'
-      : laChiXem() ? 'Tài khoản chỉ xem: xem được mọi nhiệm vụ, không cập nhật.' : 'Việc ngoài phạm vi xử lý của đồng chí ghi "Chỉ xem".') : '';
+      : laChiXem() ? `${nhanChiXem(state.user, true)}: xem được mọi nhiệm vụ, không cập nhật.` : 'Việc ngoài phạm vi xử lý của đồng chí ghi "Chỉ xem".') : '';
   if ($('klGhiChu') && $('klGhiChu').dataset.chu !== ghiChu) { $('klGhiChu').innerHTML = nutGoi(ghiChu); $('klGhiChu').dataset.chu = ghiChu; }
   dongBoNgan();
   if (kl.inDayDu) document.querySelector('#viewKl .md')?.classList.remove('co-ct');   // in: bảng đủ khổ giấy (ngăn chi tiết không in)

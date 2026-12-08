@@ -18,7 +18,8 @@ const muc = (label, action, data = {}, chon = null) => `<button type="button" ro
 const qt = (label, tab) => muc(label, 'openQuanTri', { tab });
 
 export function menuBanhRang(user) {
-  const nhom = [[
+  // v3.39 (0147): khách của cổng thông tin — chỉ Trợ giúp, kiểu giao diện (nhớ theo máy) và Đăng nhập; không hồ sơ, mật khẩu, thông báo.
+  const nhom = [user.khach ? [muc('Trợ giúp', 'openTroGiup')] : [
     muc('Hồ sơ cá nhân', 'openCaNhan', { tab: 'hoSo' }),
     muc('Đổi mật khẩu', 'moDoiMatKhau'),
     muc('Thông báo', 'openCaNhan', { tab: 'thongBao' }),
@@ -39,7 +40,8 @@ export function menuBanhRang(user) {
     nhom.push([`<span class="br-nhom">Quản trị hệ thống</span>`, qt('Tài khoản', 'qtKhuTaiKhoan'), qt('Danh mục', 'qtKhuDanhMuc'), qt('Danh mục mục tiêu', 'qtKhuMucTieu'), qt('Cấu hình AI', 'qtKhuAi'), qt('Dọn dữ liệu', 'qtKhuDonDuLieu'),
       qt('Nhật ký hệ thống', 'qtKhuNhatKyHeThong'), qt('Thống kê sử dụng', 'qtKhuThongKe'), `<a role="menuitem" href="${LINK_SAO_LUU}" target="_blank" rel="noopener">Sao lưu (workflow GitHub)</a>`]);
   }
-  nhom.push([`<button type="button" role="menuitem" id="logoutBtn" class="br-thoat" data-action="dangXuat">Đăng xuất</button>`]);
+  nhom.push([user.khach ? muc('Đăng nhập', 'dangNhapTuKhach')
+    : `<button type="button" role="menuitem" id="logoutBtn" class="br-thoat" data-action="dangXuat">Đăng xuất</button>`]);
   return nhom.map((n) => n.join('')).join('<hr>');
 }
 

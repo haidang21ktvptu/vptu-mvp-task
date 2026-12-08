@@ -9,8 +9,10 @@
   <title>Hệ thống quản trị nhiệm vụ — Tỉnh ủy Cao Bằng</title>
   <!-- Kiểu giao diện nhớ theo máy (shell/kieu-giao-dien.js): đặt trước khi vẽ để không chớp kiểu mặc định. v3.36 (CAU-HOI V-12): thêm lựa chọn giảm
        chuyển động; máy còn phiên đăng nhập (khoá sb-…-auth-token của Supabase Auth) thì hiện màn chờ thay cho màn đăng nhập trong lúc khôi phục phiên
-       (lớp cho-phien — shell/mo-dau.js bỏ khi vào ứng dụng hoặc về màn đăng nhập; quá 10 giây chưa xong thì tự bỏ để không kẹt màn chờ). -->
-  <script>(function () { try { var h = document.documentElement; if (localStorage.getItem('vptu.kieu') === 'trang-nghiem') h.setAttribute('data-kieu', 'trang-nghiem'); if (localStorage.getItem('vptu.nen-toi') === '1') h.setAttribute('data-theme', 'dark'); if (localStorage.getItem('vptu.co-chu') === 'lon') h.setAttribute('data-co-chu', 'lon'); if (localStorage.getItem('vptu.chuyen-dong') === 'giam') h.setAttribute('data-chuyen-dong', 'giam'); for (var i = 0; i < localStorage.length; i++) { if (/^sb-.+-auth-token$/.test(localStorage.key(i) || '')) { h.classList.add('cho-phien'); h.henChoPhien = setTimeout(function () { h.classList.remove('cho-phien'); }, 10000); break; } } } catch (e) { /* trình duyệt chặn lưu trữ: dùng mặc định */ } })();</script>
+       (lớp cho-phien — shell/mo-dau.js bỏ khi vào ứng dụng hoặc về màn đăng nhập; quá 10 giây chưa xong thì tự bỏ để không kẹt màn chờ).
+       v3.39 (0147): máy không có phiên nhưng lần trước thấy cổng thông tin đang mở (vptu.cong — auth/khach.js) cũng hiện màn chờ trong lúc xin mã
+       của khách, trừ khi đang mở "/Dang-nhap". -->
+  <script>(function () { try { var h = document.documentElement; if (localStorage.getItem('vptu.kieu') === 'trang-nghiem') h.setAttribute('data-kieu', 'trang-nghiem'); if (localStorage.getItem('vptu.nen-toi') === '1') h.setAttribute('data-theme', 'dark'); if (localStorage.getItem('vptu.co-chu') === 'lon') h.setAttribute('data-co-chu', 'lon'); if (localStorage.getItem('vptu.chuyen-dong') === 'giam') h.setAttribute('data-chuyen-dong', 'giam'); var c = localStorage.getItem('vptu.cong') === '1' && !/\/dang-nhap\/?$/i.test(location.pathname); for (var i = 0; !c && i < localStorage.length; i++) { c = /^sb-.+-auth-token$/.test(localStorage.key(i) || ''); } if (c) { h.classList.add('cho-phien'); h.henChoPhien = setTimeout(function () { h.classList.remove('cho-phien'); }, 10000); } } catch (e) { /* trình duyệt chặn lưu trữ: dùng mặc định */ } })();</script>
   <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon-180.png">
   <script type="module" src="/src/main.js"></script>
@@ -49,6 +51,8 @@
       <div id="loginError" class="loi-inline hidden" role="alert" aria-live="polite"></div>
       <button type="submit" id="loginSubmitBtn" class="nut chinh">Đăng nhập</button>
       <p class="cuoi">Tài khoản do Văn phòng Tỉnh ủy cấp. Đăng nhập lần đầu cần đổi mật khẩu. Không dùng chung tài khoản.</p>
+      <!-- v3.39 (0147): cổng thông tin đang mở → lối xem không cần đăng nhập (auth/khach.js đặt href và hiện) -->
+      <p id="dnVeXem" class="dn-xem hidden"><a id="dnXemKhach" href="./">Xem nhiệm vụ không cần đăng nhập</a></p>
     </form>
     <footer class="dn-chan"><span>Hỗ trợ kỹ thuật: Phòng Chuyển đổi số – Cơ yếu, Văn phòng Tỉnh ủy</span></footer>
   </section>
@@ -93,6 +97,8 @@
             <span id="avatarNguoi" class="avatar" aria-hidden="true">?</span>
             <div class="nguoi-chu"><b id="currentUserDisplay">--</b><span id="currentRoleDisplay">--</span></div>
           </div>
+          <!-- v3.39 (0147): khách của cổng thông tin (chưa đăng nhập, chỉ xem) — nút vào màn đăng nhập -->
+          <button type="button" id="khachDangNhap" class="nut chinh nut-khach hidden" data-action="dangNhapTuKhach">Đăng nhập</button>
           <div class="banh-rang">
             <button type="button" id="banhRangBtn" class="nut-dai" data-action="toggleBanhRang" aria-haspopup="menu" aria-expanded="false" aria-controls="banhRangMenu" aria-label="Cài đặt và tài khoản">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>

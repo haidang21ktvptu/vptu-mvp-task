@@ -14,8 +14,7 @@
 // ghi chú "chỉ xem" ở nút "i"); "Việc cần lãnh đạo quyết định" hiện 5 dòng đầu, "Theo kết luận, văn bản giao việc" hiện 10 dòng đầu, "Xem tất cả" nhớ theo máy.
 import { $, escapeHtml, show } from '../../lib/dom.js';
 import { registerActions } from '../../lib/actions.js';
-import { state } from '../../lib/state.js';
-import { laChiXem } from '../../lib/chi-xem.js';   // v3.38 (0144)
+import { laChiXem, tenNguoiXuat } from '../../lib/chi-xem.js';   // v3.38 (0144); v3.39: tên người xuất của khách
 import { notifyError, notifySuccess } from '../../components/toast.js';
 import { nutGoi } from '../../components/goi.js';
 import { apDanhSach, dangKyDanhSach } from '../../components/ds-gon.js';
@@ -124,7 +123,7 @@ async function bcXuatExcel() {
     const bangX = (ten, ds) => ({ cot: [ten, ...tenCot], dong: ds.map((x) => [x.ten, ...so(x.rows)]) });
     const cv = theoChuyenVien(rowsKy, ctx()).flatMap((p) => [[p.ten, 'Cả phòng', ...so(p.rows)], ...p.canBo.map((c) => [p.ten, c.ten, ...so(c.rows)])]);
     const rowsQua = sapXep(locBaoCao(rowsKy, { cot: 'qua' })); const k = kyHienTai(); const tuTrong = Boolean(kyBc.den) && !kyBc.tu;   // chỉ điền "Đến ngày"
-    const ten = xuatBaoCao({ ky: { ten: moTaKy(k), tu: tuTrong ? '' : k.tu, den: k.den }, phamVi: toanVP() ? 'Toàn Văn phòng Tỉnh ủy' : 'Phạm vi phụ trách của người xuất', nguoi: `${state.user?.full_name || ''} (${state.user?.username || ''})`,
+    const ten = xuatBaoCao({ ky: { ten: moTaKy(k), tu: tuTrong ? '' : k.tu, den: k.den }, phamVi: toanVP() ? 'Toàn Văn phòng Tỉnh ủy' : 'Phạm vi phụ trách của người xuất', nguoi: tenNguoiXuat(),
       theoPhong: bangX('Phòng chuyên môn', theoPhongChuyenMon(rowsKy, ctx())), theoChuyenVien: { cot: ['Phòng chuyên môn', 'Chuyên viên thực hiện', ...tenCot], dong: cv },
       theoNguon: bangX('Nguồn nhiệm vụ', theoNguon(rowsKy, danhMucKl().nguonNhiemVu || [])), rowsQuaHan: rowsQua });
     notifySuccess(`Đã xuất báo cáo ra tệp ${ten}.`);

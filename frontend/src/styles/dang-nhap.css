@@ -26,6 +26,8 @@
   .dn-the .nut { width: 100%; min-height: 52px; margin: 0; font-size: var(--chu-o); font-weight: 700; border-radius: 10px; }
   .dn-the .loi-inline { margin: 0; }
   .dn-the .cuoi { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--vien); font-size: var(--chu-nho); line-height: 1.55; color: var(--chu-phu); }
+  .dn-the .dn-xem { font-size: var(--chu-bang); text-align: center; }   /* v3.39 (0147): lối xem không cần đăng nhập khi cổng thông tin mở */
+  .dn-the .dn-xem a { color: var(--lam); text-decoration: underline; text-underline-offset: 3px; }
   .dn-chan { position: absolute; left: 96px; bottom: 44px; display: flex; gap: 12px; flex-wrap: wrap; font-size: var(--chu-nho); color: rgba(255, 255, 255, .85); }
   /* v3.36 (CAU-HOI V-12, DESIGN mục 7): màn đăng nhập hiện dần mỗi lần được hiện — biểu trưng, thẻ đăng nhập, ba lớp núi, dòng chân. Thẻ căn giữa bằng
      transform (dòng trên) nên hiệu ứng của thẻ dùng thuộc tính translate riêng, không đụng transform. */

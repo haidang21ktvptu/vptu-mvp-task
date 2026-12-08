@@ -17,6 +17,7 @@ function onMessageInsert(dm) {
 
 export function setupRealtimeSubscriptions() {
   teardownRealtime();
+  if (state.user?.khach) return;   // v3.39 (0147): khách của cổng thông tin không mở kênh trực tiếp (không có thông báo riêng)
   channel = supabase.channel('realtime_feed')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages' }, (payload) => onMessageInsert(payload.new))
     .subscribe();

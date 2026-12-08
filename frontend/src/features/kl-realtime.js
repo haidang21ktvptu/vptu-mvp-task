@@ -7,6 +7,7 @@
 // mỗi 60 giây và báo trên màn hình; kênh nối lại → tắt polling. Thêm: làm mới khi tab quay lại foreground; sự kiện window
 // 'offline' → dự phòng NGAY (không chờ heartbeat socket ~30 giây), 'online' → mở kênh mới và làm mới (GĐ15).
 import { supabase } from '../lib/supabase.js';
+import { state } from '../lib/state.js';
 import { onSessionLeave } from '../auth/session.js';
 import { baoHuyHieu } from './huy-hieu.js';
 
@@ -90,6 +91,11 @@ function onOnline() {
 export function batKlRealtime(docLaiCuaManHinh, hienTrangThai) {
   onChange = docLaiCuaManHinh;
   onTrangThai = hienTrangThai || null;
+  if (state.user?.khach) {   // v3.39 (0147): khách của cổng thông tin không mở kênh trực tiếp — chỉ làm mới khi quay lại thẻ trình duyệt
+    if (onTrangThai) onTrangThai('tat');
+    if (cheDo === 'tat') { cheDo = 'khach'; document.addEventListener('visibilitychange', onVisible); }
+    return;
+  }
   if (onTrangThai) onTrangThai(cheDo === 'tat' ? 'ket-noi' : cheDo);
   if (channel) return;
   moKenh();

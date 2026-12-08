@@ -121,6 +121,7 @@ function moTheoDuong(macDinh) {
   const u = state.user;
   const t = duongCanMo();
   const q = Object.fromEntries(['quanTri', 'raSoat', 'nhapExcel'].map((k) => [k, Boolean(quyen[k]?.(u))]));
+  q.khach = Boolean(u?.khach);   // v3.39 (0147): khách của cổng thông tin
   const kq = t?.duong ? chonMo(t, { vai: u?.role_group, menu, quyen: q }) : null;
   let p;
   const l = (luot += 1);
@@ -128,7 +129,7 @@ function moTheoDuong(macDinh) {
   try {
     if (kq?.action) p = goiHanhDong(kq.action, kq.ds);
     else {
-      if (kq?.tuChoi) notify('Đường dẫn không thuộc chức năng của tài khoản đồng chí — đã mở trang đầu.');
+      if (kq?.tuChoi) notify(q.khach ? 'Chức năng này cần đăng nhập — đã mở trang đầu.' : 'Đường dẫn không thuộc chức năng của tài khoản đồng chí — đã mở trang đầu.');
       p = macDinh?.();
     }
   } finally { dangMoTheoDuong = false; }
