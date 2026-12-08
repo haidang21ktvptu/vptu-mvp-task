@@ -41,7 +41,7 @@ function openCaNhan({ tab }) {
 
 function openTroGiup() {
   showSection('viewTroGiup'); setActiveNav('');
-  $('tgNoiDung').innerHTML = troGiupHtml(state.user?.role_group);
+  $('tgNoiDung').innerHTML = troGiupHtml(state.user?.role_group, state.user);
 }
 
 // Ảnh mới: tải lên tên mới → lưu đường dẫn kèm điện thoại → xoá ảnh cũ của mình. Lưu hồ sơ lỗi thì xoá ảnh vừa tải (không để tệp mồ côi).

@@ -5,6 +5,7 @@
 import { supabase } from '../../../lib/supabase.js';
 import { $, show, setText, escapeHtml, showInlineError } from '../../../lib/dom.js';
 import { findAccount } from '../../../lib/state.js';
+import { TEN_KHACH } from '../../../lib/khach.js';
 import { DEPT_NAMES } from '../../../lib/constants.js';
 import { notifyError } from '../../../components/toast.js';
 import { homNayVN } from '../../../lib/kl/ngay.js';
@@ -37,7 +38,7 @@ export async function renderThongKeDangNhap() {
   ]);
   if (lan !== tk.lanNap) return;   // đã đổi kỳ trong lúc đọc
   if (r.error) { notifyError('Không đọc được thống kê đăng nhập: ' + r.error.message); return; }
-  tk.dong = r.data || []; tk.phien.clear(); tk.mo.clear();
+  tk.dong = (r.data || []).filter((d) => tkCua(d.tai_khoan).username !== TEN_KHACH); tk.phien.clear(); tk.mo.clear();   // v3.39 (0147): không tính tài khoản khách của cổng thông tin
   if (tg) datThoiGian(tg, false);
   ve();
 }

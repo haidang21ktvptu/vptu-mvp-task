@@ -6,6 +6,7 @@ import { KHOA_LUU, KHOA_CONG, TEN_KHACH, DU_TRU_GIAY, conHan, docLuu, tuKetQua, 
 import { state, taiKhoanQuanTri } from '../src/lib/state.js';
 import { tenNguoiXuat, nhanChiXem } from '../src/lib/chi-xem.js';
 import { readFileSync } from 'node:fs';
+import { troGiupHtml } from '../src/views/shared/ca-nhan/tro-giup.js';
 import { nhanChucDanh } from '../src/lib/constants.js';
 import { menuCuaVai } from '../src/views/shell/menu.js';
 
@@ -73,4 +74,14 @@ test('index.html: khoá nhớ "cổng đang mở" trong đoạn mã đầu trang
   assert.ok(html.includes(`localStorage.getItem('${KHOA_CONG}') === '1'`), 'đoạn mã đầu trang đọc đúng khoá');
   assert.match(html, /id="khachDangNhap"[^>]*data-action="dangNhapTuKhach"/);
   assert.match(html, /id="dnVeXem" class="dn-xem hidden"><a id="dnXemKhach"/);
+});
+
+test('Trợ giúp: khách và tài khoản chỉ xem có phần riêng, không hiện hướng dẫn của chuyên viên; các vai khác như cũ', () => {
+  const khach = troGiupHtml('A3', { role_group: 'A3', chi_xem: true, khach: true });
+  assert.match(khach, /Xem không cần đăng nhập/); assert.match(khach, /bấm <b>Đăng nhập<\/b>/);
+  for (const cu of ['Việc của tôi', 'Chuông', 'Mật khẩu', 'Đăng xuất']) assert.ok(!khach.includes(cu), `khách không thấy "${cu}"`);
+  const xem = troGiupHtml('A3', { role_group: 'A3', chi_xem: true });
+  assert.match(xem, /Tài khoản chỉ xem/); assert.ok(!xem.includes('Việc của tôi')); assert.match(xem, /Mật khẩu/, 'tài khoản chỉ xem vẫn có phần chung');
+  assert.match(troGiupHtml('A3', { role_group: 'A3' }), /Việc của tôi/);
+  assert.match(troGiupHtml('A1'), /Lãnh đạo Văn phòng/);
 });

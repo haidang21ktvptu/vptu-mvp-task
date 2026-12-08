@@ -64,6 +64,7 @@ test.describe('Cổng thông tin: xem không cần đăng nhập (v3.39)', () =>
 
     // 2. Mở cổng.
     const ham = existsSync(storageStatePath('QTHT')) && await coHam();
+    console.log(`[cong-thong-tin] ${ham ? 'mở, đóng cổng bằng giao diện Quản trị và Edge Function thật' : 'không có Edge Function ở đích: tạo tài khoản khách bằng service_role, function giả bằng route'}`);
     let qt = null;
     if (ham) {   // bằng giao diện Quản trị › Cổng thông tin (function quan-tri-tai-khoan thật)
       qt = await (await contextAs(browser, 'QTHT', testInfo)).newPage();
@@ -130,7 +131,7 @@ test.describe('Cổng thông tin: xem không cần đăng nhập (v3.39)', () =>
       await expect(p.locator('#toastContainer')).toContainText('Chức năng này cần đăng nhập');
     }
     // Trình duyệt của khách không có phiên đăng nhập; mã của khách nằm trong sessionStorage.
-    const kho = await p.evaluate(() => ({ phien: Object.keys(globalThis.localStorage).filter((x) => /^sb-.+-auth-token$/.test(x)).length, ma: globalThis.sessionStorage.getItem('vptu.khach') }));
+    const kho = await p.evaluate(() => ({ phien: Object.keys(globalThis.localStorage).filter((x) => /^sb-.+-auth-token$/.test(x)).length, ma: globalThis.sessionStorage.getItem(Object.keys(globalThis.sessionStorage).find((x) => x.startsWith('vptu.khach.')) || '') }));
     expect(kho.phien).toBe(0);
     const ma = JSON.parse(kho.ma);
     expect(ma.id).toBe(khachId);
