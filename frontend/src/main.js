@@ -21,6 +21,8 @@ if (window.top !== window.self) {
 } else if (MAY_CHU_GIAY_PHEP) {
   // v3.40 (docs/BO-CAI.md, SPEC GP-6): bản đã cài ở đơn vị khác — hỏi máy chủ giấy phép của hệ thống gốc trước khi chạy; bị khoá, hết hạn thì dừng ở trang
   // thông báo. Bản của hệ thống gốc không có địa chỉ máy chủ giấy phép nên chạy thẳng như trước.
+  // Trong lúc chờ máy chủ giấy phép trả lời, biểu mẫu đăng nhập đã hiện nhưng chưa được nối với ứng dụng: chặn kiểu gửi mặc định của trình duyệt (tải lại trang).
+  document.getElementById('loginForm')?.addEventListener('submit', (e) => e.preventDefault());
   kiemGiayPhep({ mayChu: MAY_CHU_GIAY_PHEP, maCaiDat: MA_CAI_DAT })
     .then((gp) => { if (gp.duoc) khoiDong(); else document.body.innerHTML = trangDungHtml(gp, TEN_DON_VI_DAY_DU); });
 } else {

@@ -88,8 +88,10 @@
     if (window.boCai) window.boCai.nghe(nhanSuKien);
     try {
       const dl = await BC.taiTrangThai();
-      BC.$('dauBan').textContent = `Bản thử ${dl.phienBan}`;
-      BC.moMan('thong-tin');
+      BC.$('dauBan').textContent = `Bộ cài ${dl.phienBan}${dl.phienBanSanPham ? ` · hệ thống ${dl.phienBanSanPham}` : ''}`;
+      // Đã cài xong từ lần trước: mở thẳng màn kết quả (địa chỉ, mật khẩu tạm, thư mục bàn giao); muốn sửa thì bấm "Sửa thông tin đơn vị" ở màn đó.
+      const daXong = dl.dsBuoc.length > 0 && dl.dsBuoc.every((b) => dl.buoc[b.ma] === 'xong');
+      BC.moMan(daXong ? 'ket-qua' : 'thong-tin');
     } catch (e) {
       window.__loiKhoiDong = e.message;
       BC.thongBao(e.message, 'loi');

@@ -1,8 +1,8 @@
 {
   "name": "bo-cai-htqtnv",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Bo cai He thong quan tri nhiem vu (ban thu dot 0)",
+  "description": "Bo cai He thong quan tri nhiem vu",
   "author": "Van phong Tinh uy Cao Bang",
   "main": "src/chinh/khoi-dong.cjs",
   "scripts": {
@@ -26,7 +26,7 @@
     "files": ["src/**/*", "package.json"],
     "extraResources": [
       { "from": "ket-xuat-tam/cong-cu.zip", "to": "cong-cu.zip" },
-      { "from": "tai-nguyen/trang-thu", "to": "tai-nguyen/trang-thu" }
+      { "from": "ket-xuat-tam/san-pham", "to": "san-pham" }
     ],
     "asar": true,
     "electronLanguages": ["vi", "en-US"],

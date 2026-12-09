@@ -1,9 +1,6 @@
-// Hằng số dùng chung của bộ cài (đợt 0 — bản thử). Không có khoá bí mật nào ở đây: mã khách (client id) và khoá bí mật của ứng dụng uỷ quyền
-// nằm trong secrets của Edge Function bo-cai-uy-quyen; bộ cài chỉ biết địa chỉ hàm.
+// Hằng số dùng chung của bộ cài. Không có khoá bí mật nào ở đây: mã khách (client id) và khoá bí mật của ứng dụng uỷ quyền nằm trong secrets của
+// Edge Function bo-cai-uy-quyen; bộ cài chỉ biết địa chỉ hàm (danh sách máy chủ giấy phép ở cho-giu.cjs).
 'use strict';
-
-// Hàm cấp phép / đổi mã uỷ quyền. Đợt 0 dùng dự án STAGING của hệ thống gốc (docs/BO-CAI.md); đợt 1 chuyển sang hàm giấy phép chính thức.
-const HAM_CAP_PHEP = 'https://vojmrjezspdftovzinek.supabase.co/functions/v1/bo-cai-uy-quyen';
 
 // Địa chỉ Supabase chuyển về sau khi người dùng bấm đồng ý. Bộ cài KHÔNG mở cổng này: yêu cầu tới địa chỉ này bị chặn ngay trong khung nhúng để
 // lấy mã (src/chinh/uy-quyen-supabase.cjs). Phải trùng từng ký tự với "Authorization callback URL" khai khi tạo ứng dụng uỷ quyền.
@@ -39,9 +36,13 @@ const THOI_GIAN = Object.freeze({
   choTrangMs: 3 * 60 * 1000,       // trang Cloudflare mới lên mất vài chục giây
   mangMs: 15000,
   wranglerMs: 5 * 60 * 1000,
+  sqlMs: 2 * 60 * 1000,            // một lời gọi chạy lệnh trên cơ sở dữ liệu (mỗi tệp migration một lời gọi)
+  hamMs: 3 * 60 * 1000,            // triển khai một Edge Function (Supabase đóng gói ở máy chủ)
+  gianCachMs: 550,                 // khoảng cách giữa hai lời gọi chạy lệnh (Supabase giới hạn 120 lời gọi mỗi phút)
+  cho429Ms: 15000,                 // bị báo quá nhiều lời gọi: chờ 15 giây × số lần đã thử
 });
 
 // Địa chỉ bộ cài được phép mở bằng trình duyệt của máy: chỉ https, chỉ trang của hai nền tảng và địa chỉ pages.dev của đơn vị.
 const NGOAI_DUOC_MO = /^https:\/\/([a-z0-9-]+\.)*(pages\.dev|supabase\.com|cloudflare\.com)(\/|$)/i;
 
-module.exports = { HAM_CAP_PHEP, DIA_CHI_CHUYEN_VE, SUPABASE, CLOUDFLARE, MAY_CHU_CAN_TOI, THOI_GIAN, NGOAI_DUOC_MO };
+module.exports = { DIA_CHI_CHUYEN_VE, SUPABASE, CLOUDFLARE, MAY_CHU_CAN_TOI, THOI_GIAN, NGOAI_DUOC_MO };

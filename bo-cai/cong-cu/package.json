@@ -4,6 +4,6 @@
   "private": true,
   "description": "Cong cu di kem bo cai: wrangler (cong cu chinh hang cua Cloudflare). CI cai vao thu muc nay, chep them node.exe roi nen thanh cong-cu.zip.",
   "dependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "4.172.1"
   }
 }

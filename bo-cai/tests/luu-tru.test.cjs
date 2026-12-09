@@ -8,10 +8,10 @@ const { thuMucTam, maHoaGia } = require('./tro-giup.cjs');
 test('trạng thái: ghi rồi đọc lại bằng một đối tượng mới (như lần chạy sau)', (t) => {
   const thuMuc = thuMucTam(t);
   const a = taoLuuTru({ thuMuc, maHoa: maHoaGia() });
-  assert.deepEqual(a.docTrangThai(), { phienBan: 1, thongTin: null, buoc: {}, ketQua: {} });
+  assert.deepEqual(a.docTrangThai(), { phienBan: 2, thongTin: null, buoc: {}, ketQua: {} });
   a.capNhat((d) => { d.thongTin = { tenDonVi: 'Đơn vị thử' }; d.buoc['to-chuc'] = 'xong'; d.ketQua.supabaseToChuc = 'tc1'; });
   const b = taoLuuTru({ thuMuc, maHoa: maHoaGia() });
-  assert.deepEqual(b.docTrangThai(), { phienBan: 1, thongTin: { tenDonVi: 'Đơn vị thử' }, buoc: { 'to-chuc': 'xong' }, ketQua: { supabaseToChuc: 'tc1' } });
+  assert.deepEqual(b.docTrangThai(), { phienBan: 2, thongTin: { tenDonVi: 'Đơn vị thử' }, buoc: { 'to-chuc': 'xong' }, ketQua: { supabaseToChuc: 'tc1' } });
   assert.ok(!fs.existsSync(`${a.tepTrangThai}.tam`));
 });
 
@@ -21,6 +21,8 @@ test('trạng thái hỏng hoặc khác phiên bản: coi như chưa có', (t) =
   fs.writeFileSync(l.tepTrangThai, '{ hỏng');
   assert.deepEqual(l.docTrangThai().buoc, {});
   fs.writeFileSync(l.tepTrangThai, JSON.stringify({ phienBan: 99, buoc: { x: 'xong' } }));
+  assert.deepEqual(l.docTrangThai().buoc, {});
+  fs.writeFileSync(l.tepTrangThai, JSON.stringify({ phienBan: 1, buoc: { 'to-chuc': 'xong' } }));   // trạng thái của bản thử (đợt 0) không dùng lại
   assert.deepEqual(l.docTrangThai().buoc, {});
 });
 

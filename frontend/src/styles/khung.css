@@ -53,6 +53,12 @@
   .dai .ten span { font-size: var(--chu-nho); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
   .dai .ten b { font-weight: 700; font-size: var(--chu-bang); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
   .dai .ten i { font-style: normal; font-size: var(--chu-nho); line-height: 1; margin-top: 2px; color: var(--ben-chon-icon); }
+  /* Bản cho đơn vị khác (html.ban-san-pham — vite.config.js đặt khi BAN_SAN_PHAM=1; docs/BO-CAI.md mục 12): tên cơ quan dài tự xuống dòng, mỗi phần tối đa
+     hai dòng, vẫn nằm gọn trong dải 72px; không có dấu sao (dấu của thể thức văn bản Đảng). Bản của Văn phòng Tỉnh ủy không mang lớp này. */
+  .ban-san-pham .dai .ten { line-height: 1.14; }
+  .ban-san-pham .dai .ten span, .ban-san-pham .dai .ten b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; overflow: hidden;
+    white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+  .ban-san-pham .dai .ten i { display: none; }
   .ngay-vb { margin-left: 12px; font-family: var(--font-van-ban); font-style: italic; font-size: var(--chu-than); color: var(--chu-phu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .dai .phai { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: var(--chu-nho); }
   /* Nút trên thanh: ô vuông 40px bo 10px, nền mặt thẻ, viền nhạt */

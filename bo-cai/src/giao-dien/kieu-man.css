@@ -48,6 +48,10 @@
 .ket-qua { margin: 20px 0 0; display: grid; grid-template-columns: 200px 1fr; gap: 10px 16px; font-size: var(--chu-than); }
 .ket-qua dt { color: var(--chu-phu); }
 .ket-qua dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ket-qua dd.ma { font-family: Consolas, 'Courier New', monospace; font-size: var(--chu-khoi); letter-spacing: .04em; user-select: all; }
+.ket-qua dd small { display: block; font-weight: 400; font-size: var(--chu-nho); color: var(--chu-phu); }
+.ket-qua dd.ma small { font-family: var(--font-sans); letter-spacing: 0; }
+.sua-lai { margin: 14px 0 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .ds-kiem li[data-tt="dang-chay"] .dau-tt { animation: quay .9s linear infinite; }

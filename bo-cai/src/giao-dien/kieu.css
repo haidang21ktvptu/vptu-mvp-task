@@ -58,8 +58,13 @@ form { margin-top: 16px; display: grid; gap: 14px; }
 .o { display: grid; gap: 6px; }
 .o > span { font-weight: 600; font-size: var(--chu-than); }
 .o input { width: 100%; height: 44px; padding: 0 12px; font: inherit; color: var(--chu); background: var(--nen); border: 1px solid var(--vien-o); border-radius: 8px; }
-.o input:focus-visible { outline: 2px solid var(--vien-focus); outline-offset: 1px; border-color: var(--vien-focus); }
-.o input[aria-invalid="true"] { border-color: var(--do); }
+.o textarea { width: 100%; min-height: 118px; padding: 10px 12px; font: inherit; line-height: 1.5; color: var(--chu); background: var(--nen); border: 1px solid var(--vien-o); border-radius: 8px; resize: vertical; }
+.o input:focus-visible, .o textarea:focus-visible { outline: 2px solid var(--vien-focus); outline-offset: 1px; border-color: var(--vien-focus); }
+.o input[aria-invalid="true"], .o textarea[aria-invalid="true"] { border-color: var(--do); }
+.o > span i { font-style: normal; font-weight: 400; color: var(--chu-mo); }
+.luoi-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; align-items: start; }
+.hang-chon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.the.the-rong { max-width: 920px; }
 .o-ghep { display: flex; align-items: stretch; }
 .o-ghep input { border-radius: 8px 0 0 8px; }
 .o-ghep em { display: grid; place-items: center; padding: 0 12px; font-style: normal; color: var(--chu-phu); background: var(--nen-mo); border: 1px solid var(--vien-o); border-left: 0; border-radius: 0 8px 8px 0; }
@@ -76,7 +81,7 @@ form { margin-top: 16px; display: grid; gap: 14px; }
 .nut:disabled { opacity: .5; cursor: not-allowed; }
 .nut:focus-visible, .lien-ket:focus-visible { outline: 2px solid var(--vien-focus); outline-offset: 2px; }
 .lien-ket { padding: 4px 0; font: inherit; font-size: var(--chu-bang); color: var(--ben-mau); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.hang-nut { display: flex; gap: 12px; margin-top: 22px; }
+.hang-nut { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 
 /* Chân */
 .chan { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 12px 28px; background: var(--nen); border-top: 1px solid var(--vien); }
