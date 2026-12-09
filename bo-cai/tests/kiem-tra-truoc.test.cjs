@@ -48,19 +48,43 @@ test('trước khi cài: Cloudflare chưa cấp quyền thì dừng; nhiều tà
   assert.ok(!theoMa(cuaMinh)['cloudflare-ten'].canhBao);
 });
 
-test('kiểm tra máy: công cụ, mạng, mã kích hoạt; mã sai thì không đạt và báo câu của hệ thống cấp phép', async (t) => {
+test('kiểm tra máy: gói hệ thống, công cụ, mạng, mã kích hoạt; mã sai thì không đạt và báo câu của hệ thống cấp phép', async (t) => {
   const thuMucDuLieu = thuMucTam(t);
   const luuTru = taoLuuTru({ thuMuc: thuMucDuLieu, maHoa: maHoaGia(false) });
-  luuTru.ghiBiMat((d) => { d.maKichHoat = 'THU-2026-ABCD'; });
+  luuTru.ghiBiMat((d) => { d.maKichHoat = 'HTQT-AAAAA-BBBBB-CCCCC-DDDDD'; });
   const congCu = { daSan: () => true, chuanBi: async () => {}, phienBanNode: async () => 'v22.0.0', phienBanWrangler: async () => '4.42.0' };
-  const chung = { congCu, luuTru, nhatKy: nhatKyGia(), thuMucDuLieu, fetch: async () => new Response('', { status: 401 }) };
-  const dat = await kiemTraMay({ ...chung, capPhep: { cauHinh: async (ma) => { assert.equal(ma, 'THU-2026-ABCD'); return {}; } } });
+  const sanPham = { kiem: () => ({ phienBan: 'v3.40.0', soCsdl: 148, soHam: 3, soTepGiaoDien: 160 }) };
+  const chung = { congCu, sanPham, luuTru, nhatKy: nhatKyGia(), thuMucDuLieu, fetch: async () => new Response('', { status: 401 }) };
+  const kiemMa = async (ma) => { assert.equal(ma, 'HTQT-AAAAA-BBBBB-CCCCC-DDDDD'); return { tenDonVi: 'Sở Công Thương', hetHan: '2027-12-31', daKichHoat: false }; };
+  const dat = await kiemTraMay({ ...chung, capPhep: { kiemMa } });
   assert.equal(dat.dat, true);
+  assert.equal(dat.ds[0].ma, 'goi-san-pham');
+  assert.match(theoMa(dat)['goi-san-pham'].chiTiet, /Phiên bản v3\.40\.0: 148 phần cơ sở dữ liệu, 3 chức năng máy chủ/);
   assert.equal(theoMa(dat)['kho-khoa'].canhBao, true);                      // máy không mã hoá được: chỉ cảnh báo
   assert.match(theoMa(dat)['cong-cu'].chiTiet, /v22\.0\.0.*4\.42\.0/);
   assert.equal(dat.ds.filter((m) => m.ma.startsWith('mang:')).length, 4);   // mã 401 vẫn là "tới được"
-  const sai = await kiemTraMay({ ...chung, capPhep: { cauHinh: async () => { throw new Error('Mã kích hoạt không đúng hoặc đã bị khoá.'); } }, fetch: async () => { throw new Error('ERR_PROXY'); } });
+  assert.equal(theoMa(dat)['ma-kich-hoat'].chiTiet, 'Mã cấp cho: Sở Công Thương; dùng đến hết ngày 31/12/2027.');
+  const sai = await kiemTraMay({ ...chung, capPhep: { kiemMa: async () => { throw new Error('Mã kích hoạt không đúng. Hãy kiểm tra lại mã được cấp.'); } }, fetch: async () => { throw new Error('ERR_PROXY'); } });
   assert.equal(sai.dat, false);
   assert.match(theoMa(sai)['ma-kich-hoat'].chiTiet, /không đúng/);
   assert.match(theoMa(sai)['mang:api.supabase.com'].chiTiet, /Không kết nối được/);
+});
+
+test('kiểm tra máy: mã đã dùng cho lần cài khác thì dừng; chính bộ cài này đã kích hoạt thì cài tiếp; gói hệ thống hỏng thì dừng', async (t) => {
+  const thuMucDuLieu = thuMucTam(t);
+  const luuTru = taoLuuTru({ thuMuc: thuMucDuLieu, maHoa: maHoaGia() });
+  luuTru.ghiBiMat((d) => { d.maKichHoat = 'HTQT-AAAAA-BBBBB-CCCCC-DDDDD'; });
+  const congCu = { daSan: () => true, chuanBi: async () => {}, phienBanNode: async () => 'v22.0.0', phienBanWrangler: async () => '4.42.0' };
+  const chung = { congCu, sanPham: { kiem: () => ({ phienBan: 'v3.40.0', soCsdl: 1, soHam: 3, soTepGiaoDien: 2 }) }, luuTru, nhatKy: nhatKyGia(), thuMucDuLieu, fetch: async () => new Response('', { status: 200 }),
+    capPhep: { kiemMa: async () => ({ tenDonVi: 'Sở Công Thương', hetHan: null, daKichHoat: true }) } };
+  const khac = await kiemTraMay(chung);
+  assert.equal(khac.dat, false);
+  assert.match(theoMa(khac)['ma-kich-hoat'].chiTiet, /đã dùng cho một lần cài khác/);
+  luuTru.capNhat((d) => { d.ketQua.maCaiDat = '123e4567-e89b-42d3-a456-426614174000'; });
+  const tiep = await kiemTraMay(chung);
+  assert.equal(tiep.dat, true);
+  assert.equal(theoMa(tiep)['ma-kich-hoat'].chiTiet, 'Mã cấp cho: Sở Công Thương; không thời hạn. Bộ cài sẽ cài tiếp lần cài dở.');
+  const hong = await kiemTraMay({ ...chung, sanPham: { kiem: () => { throw new Error('Tệp cài thiếu gói sản phẩm (san-pham.json). Hãy tải lại tệp cài.'); } } });
+  assert.equal(hong.dat, false);
+  assert.match(theoMa(hong)['goi-san-pham'].chiTiet, /tải lại tệp cài/);
 });

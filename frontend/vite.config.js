@@ -44,6 +44,8 @@ const chinhSach = (supabaseUrl, ketNoiThem = []) => ({
 });
 // Bản sản phẩm: thẻ nạp cau-hinh.js đặt ngay sau thẻ charset (mã cùng nguồn — chính sách nội dung cho phép; chạy trước mã dạng module của ứng dụng).
 // order 'post': chèn sau khi Vite đã xử lý trang, để Vite không tìm gói tệp này (tệp do bộ cài ghi lúc cài, không có lúc dựng).
+// Thẻ <html> mang thêm lớp "ban-san-pham" để kiểu riêng của bản này có hiệu lực ngay lần vẽ đầu (styles/khung.css: tên cơ quan dài tự xuống dòng).
+const THE_HTML = '<html lang="vi">';
 const napCauHinh = (base) => ({
   name: 'vptu-nap-cau-hinh',
   apply: 'build',
@@ -51,7 +53,8 @@ const napCauHinh = (base) => ({
     order: 'post',
     handler(html) {
       if (!html.includes(META)) throw new Error(`index.html thiếu ${META} — không chèn được thẻ nạp cau-hinh.js.`);
-      return html.replace(META, `${META}\n  <script src="${base}cau-hinh.js"></script>`);
+      if (!html.includes(THE_HTML)) throw new Error(`index.html thiếu ${THE_HTML} — không đặt được lớp của bản sản phẩm.`);
+      return html.replace(THE_HTML, '<html lang="vi" class="ban-san-pham">').replace(META, `${META}\n  <script src="${base}cau-hinh.js"></script>`);
     },
   },
 });

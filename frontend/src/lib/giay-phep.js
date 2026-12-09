@@ -1,6 +1,10 @@
 // Giấy phép của bộ cài bàn giao cho đơn vị khác (v3.40, migration 0148 — docs/BO-CAI.md đợt 1): phần thuần cho màn Quản trị › Giấy phép.
 // Thuần — unit test frontend/tests/giay-phep.test.mjs.
 
+// Thẻ Quản trị › Giấy phép chỉ có ở HỆ THỐNG GỐC (nơi cấp mã kích hoạt). Bản sản phẩm cài ở đơn vị khác không cấp mã cho ai: ẩn thẻ, kể cả với người
+// quản trị hệ thống của đơn vị đó (bảng giay_phep ở cơ sở dữ liệu của họ không được bộ cài nào hỏi tới).
+export const duocQuanLyGiayPhep = (u, laBanSanPham) => Boolean(u?.quan_tri_he_thong) && !laBanSanPham;
+
 const NGAY_MS = 24 * 3600 * 1000;
 const SAP_HET = 30;   // còn từ 30 ngày trở xuống thì báo "sắp hết hạn"
 

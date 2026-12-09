@@ -1,11 +1,12 @@
 // Kiểm tra trước, để không có lỗi sau khi bấm Bắt đầu. Hai lượt:
-//   kiemTraMay      — ngay sau màn "Thông tin đơn vị": đĩa, công cụ đi kèm, mạng tới hai nền tảng, mã kích hoạt;
+//   kiemTraMay      — ngay sau màn "Thông tin đơn vị": gói hệ thống trong tệp cài, đĩa, công cụ đi kèm, mạng tới hai nền tảng, mã kích hoạt;
 //   kiemTraTruocCai — sau khi đã được cấp quyền ở cả hai nền tảng: quyền còn hiệu lực, hạn mức dự án miễn phí, tên trang.
 // Mỗi mục trả { ma, ten, dat, chiTiet, canhBao? }. Mục không đạt thì màn hình không cho đi tiếp; canhBao chỉ để người cài biết.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const { MAY_CHU_CAN_TOI, THOI_GIAN } = require('../chung/cau-hinh.cjs');
+const { ngayVN } = require('../chung/phieu-ban-giao.cjs');
 
 const DIA_TRONG_TOI_THIEU = 700 * 1024 * 1024;   // công cụ đi kèm giải nén khoảng 300–400 MB
 
@@ -18,8 +19,12 @@ async function chayMuc(ds, bao, ma, ten, viec) {
   return muc;
 }
 
-async function kiemTraMay({ congCu, capPhep, luuTru, nhatKy, thuMucDuLieu, bao = () => {}, fetch: goi = globalThis.fetch }) {
+async function kiemTraMay({ congCu, capPhep, sanPham, luuTru, nhatKy, thuMucDuLieu, bao = () => {}, fetch: goi = globalThis.fetch }) {
   const ds = [];
+  await chayMuc(ds, bao, 'goi-san-pham', 'Gói hệ thống trong tệp cài đầy đủ', async () => {
+    const k = sanPham.kiem();
+    return { chiTiet: `Phiên bản ${k.phienBan}: ${k.soCsdl} phần cơ sở dữ liệu, ${k.soHam} chức năng máy chủ, ${k.soTepGiaoDien} tệp giao diện.` };
+  });
   await chayMuc(ds, bao, 'o-dia', 'Ghi được vào ổ đĩa và còn đủ chỗ trống', async () => {
     const thu = path.join(thuMucDuLieu, `thu-ghi-${process.pid}.tmp`);
     fs.writeFileSync(thu, 'x');
@@ -52,8 +57,11 @@ async function kiemTraMay({ congCu, capPhep, luuTru, nhatKy, thuMucDuLieu, bao =
   }
 
   await chayMuc(ds, bao, 'ma-kich-hoat', 'Mã kích hoạt hợp lệ', async () => {
-    await capPhep.cauHinh(luuTru.docBiMat().maKichHoat);
-    return { chiTiet: 'Hệ thống cấp phép chấp nhận mã.' };
+    const k = await capPhep.kiemMa(luuTru.docBiMat().maKichHoat);
+    // Mã đã gắn với một lần cài: chỉ đi tiếp khi chính bộ cài trên máy này đã kích hoạt (đang giữ mã cài đặt) — tức là cài tiếp lần cài dở.
+    if (k.daKichHoat && !luuTru.docTrangThai().ketQua.maCaiDat) throw new Error('Mã kích hoạt này đã dùng cho một lần cài khác. Muốn cài lại, hãy đề nghị đơn vị cung cấp bộ cài cho phép cài lại.');
+    const han = k.hetHan ? `dùng đến hết ngày ${ngayVN(k.hetHan)}` : 'không thời hạn';
+    return { chiTiet: `Mã cấp cho: ${k.tenDonVi || '(không ghi tên)'}; ${han}.${k.daKichHoat ? ' Bộ cài sẽ cài tiếp lần cài dở.' : ''}` };
   });
 
   if (!luuTru.luuDuocBiMat()) {

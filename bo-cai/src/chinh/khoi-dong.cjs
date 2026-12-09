@@ -13,10 +13,13 @@ const { taoKhung } = require('./khung-nen-tang.cjs');
 const { taoUyQuyenSupabase } = require('./uy-quyen-supabase.cjs');
 const { taoCongChuyenVe } = require('./cong-chuyen-ve.cjs');
 const { taoCloudflare } = require('./cloudflare.cjs');
-const { taoTienTrinh } = require('./tien-trinh.cjs');
+const { taoTienTrinh, ghepBuoc } = require('./tien-trinh.cjs');
+const { buocNenTang } = require('./buoc-nen-tang.cjs');
+const { buocHeThong } = require('./buoc-he-thong.cjs');
 const { dangKyIpc } = require('./ipc.cjs');
 const { taoKhach } = require('../chung/supabase-api.cjs');
 const { taoKhachCapPhep } = require('../chung/cap-phep.cjs');
+const { taoGoiSanPham } = require('../chung/goi-san-pham.cjs');
 const { NGOAI_DUOC_MO } = require('../chung/cau-hinh.cjs');
 
 const { app, BrowserWindow, safeStorage, net } = electron;
@@ -52,7 +55,8 @@ let cuaSo = null;
 function dungUngDung() {
   const thuMucDuLieu = app.getPath('userData');
   const gocMa = path.join(__dirname, '..', '..');                       // thư mục bo-cai/ khi chạy từ mã nguồn
-  const goc = app.isPackaged ? process.resourcesPath : gocMa;           // nơi có cong-cu.zip và tai-nguyen/
+  const goc = app.isPackaged ? process.resourcesPath : gocMa;           // nơi có cong-cu.zip và san-pham/
+  const sanPham = taoGoiSanPham({ thuMuc: app.isPackaged ? path.join(goc, 'san-pham') : path.join(gocMa, 'ket-xuat-tam', 'san-pham') });
   const nhatKy = taoNhatKy(thuMucDuLieu);
   nhatKy.tin('khởi động', app.getVersion(), 'electron', process.versions.electron, app.isPackaged ? 'đóng gói' : 'mã nguồn', thuMucTuKiem ? 'tự kiểm' : '');
 
@@ -64,6 +68,7 @@ function dungUngDung() {
   nhatKy.giuKin(luuTru.docBiMat().csdlMatKhau);
   nhatKy.giuKin(luuTru.docBiMat().supabase?.maTruyCap);
   nhatKy.giuKin(luuTru.docBiMat().supabase?.maLamMoi);
+  nhatKy.giuKin(luuTru.docBiMat().quanTriMatKhauTam);
 
   const congCu = taoCongCu({ thuMucDuLieu, thuMucTaiNguyen: goc, thuMucPhatTrien: app.isPackaged ? null : path.join(gocMa, 'cong-cu'), phienBan: app.getVersion(), nhatKy });
 
@@ -82,15 +87,23 @@ function dungUngDung() {
   // Gọi mạng bằng ngăn mạng của Chromium (net.fetch): đi qua máy chủ uỷ nhiệm và chứng thư của Windows giống trình duyệt.
   const goi = (url, tuyChon) => net.fetch(url, tuyChon);
   const khung = taoKhung({ electron, cuaSo, nhatKy, bao });
-  const capPhep = taoKhachCapPhep({ fetch: goi });
+  // Máy chủ giấy phép đã nhận mã kích hoạt (hệ thống thật hoặc hệ thống thử) được ghi nhớ cùng tiến độ cài.
+  const capPhep = taoKhachCapPhep({ fetch: goi, layDiaChi: () => luuTru.docTrangThai().ketQua.mayChuGiayPhep || null,
+    luuDiaChi: (d) => luuTru.capNhat((t) => { t.ketQua.mayChuGiayPhep = d; }) });
   // Mở bằng trình duyệt của máy (đường dự phòng khi trang của nền tảng không chạy được trong khung nhúng): chỉ các địa chỉ trong danh sách.
   const moNgoai = async (url) => { if (!NGOAI_DUOC_MO.test(String(url))) throw new Error('Địa chỉ không được phép mở.'); await electron.shell.openExternal(String(url)); };
   const congChuyenVe = taoCongChuyenVe({ nhatKy });
   const uyQuyen = taoUyQuyenSupabase({ khung, capPhep, luuTru, nhatKy, bao, moNgoai, congChuyenVe });
   const supabase = taoKhach({ fetch: goi, layMa: uyQuyen.layMa });
   const cloudflare = taoCloudflare({ congCu, khung, luuTru, nhatKy, bao, moNgoai });
-  const tienTrinh = taoTienTrinh({ supabase, cloudflare, luuTru, nhatKy, thuMucTaiNguyen: path.join(goc, 'tai-nguyen'), thuMucLamViec: congCu.thuMucLamViec, fetch: goi });
-  const dv = { electron, cuaSo, luuTru, nhatKy, congCu, capPhep, khung, uyQuyen, supabase, cloudflare, tienTrinh, congChuyenVe, thuMucDuLieu, fetch: goi, bao };
+  const tepBieuTrung = path.join(thuMucDuLieu, 'bieu-trung.png');   // biểu trưng của đơn vị (người cài chọn ở màn Thông tin; không bắt buộc)
+  let thuMucTaiLieu = thuMucDuLieu;
+  try { thuMucTaiLieu = app.getPath('documents'); } catch { /* máy không có thư mục Tài liệu: ghi thư mục bàn giao cạnh dữ liệu của bộ cài */ }
+  const chung = { supabase, cloudflare, luuTru, nhatKy };
+  const buoc = ghepBuoc(buocNenTang(chung), buocHeThong({ ...chung, capPhep, sanPham, thuMucLamViec: congCu.thuMucLamViec, thuMucTaiLieu,
+    tepBieuTrung: () => (fs.existsSync(tepBieuTrung) ? tepBieuTrung : null), fetch: goi, phienBanBoCai: app.getVersion() }));
+  const tienTrinh = taoTienTrinh({ buoc, luuTru, nhatKy });
+  const dv = { electron, cuaSo, luuTru, nhatKy, congCu, capPhep, sanPham, khung, uyQuyen, supabase, cloudflare, tienTrinh, congChuyenVe, thuMucDuLieu, tepBieuTrung, fetch: goi, bao };
   dangKyIpc(dv);
 
   cuaSo.on('closed', () => { cloudflare.dungCapQuyen(); uyQuyen.dung(); cuaSo = null; });

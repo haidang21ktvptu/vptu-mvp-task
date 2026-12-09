@@ -9,6 +9,7 @@ export function docCauHinhChay(goc, laSanPham) {
 
 const env = import.meta.env || {};   // chạy bằng Node (unit test) không có import.meta.env
 const BAN_SAN_PHAM = env.VITE_BAN_SAN_PHAM === '1';
+export const LA_BAN_SAN_PHAM = BAN_SAN_PHAM;   // true: bản cài ở đơn vị khác (docs/BO-CAI.md); false: hệ thống gốc
 export const CAU_HINH_CHAY = docCauHinhChay(BAN_SAN_PHAM ? globalThis : null, BAN_SAN_PHAM);
 
 // Giá trị chữ khác rỗng của một khoá, hoặc undefined (để nơi gọi dùng giá trị lúc dựng).

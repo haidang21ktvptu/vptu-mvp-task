@@ -22,11 +22,14 @@ const maHoaGia = (coThe = true) => ({
   giai: (b) => Buffer.from(b).map((x) => x ^ 0xff).toString('utf8'),
 });
 
+// Thân yêu cầu dạng chữ JSON → đối tượng; thân dạng khác (nhiều phần, Buffer) để nguyên ở tuyChon.body.
+const docThan = (b) => { if (typeof b !== 'string') return undefined; try { return JSON.parse(b); } catch { return b; } };
+
 // fetch giả: mỗi lần gọi lấy một phần tử của ds — { status, body } hoặc hàm (url, tuyChon) trả phần tử đó; Error thì ném.
 function fetchGia(ds) {
   const goi = [];
   const fetch = async (url, tuyChon = {}) => {
-    goi.push({ url: String(url), ...tuyChon, than: tuyChon.body ? JSON.parse(tuyChon.body) : undefined });
+    goi.push({ url: String(url), ...tuyChon, than: docThan(tuyChon.body) });
     if (!ds.length) throw new Error(`fetch giả hết kịch bản ở lần gọi ${goi.length}: ${url}`);
     let r = ds.shift();
     if (typeof r === 'function') r = r(String(url), tuyChon);
