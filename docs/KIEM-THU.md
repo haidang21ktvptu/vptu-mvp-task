@@ -60,7 +60,7 @@ Một script dùng chung `.github/scripts/phan-loai.sh` (mẫu khai báo một c
 
 | Loại thay đổi | PR (`ci.yml`) | Push `main` (`ci.yml` + `deploy-staging.yml`) |
 |---|---|---|
-| Chỉ `docs/**`, `*.md`, workflow backup-dinh-ky / canh-bao | gitleaks chạy; `Áp migration + lint schema`, `Build frontend + giới hạn 300 dòng`, `Kiểm thử RLS + e2e trên staging` = job rỗng cùng tên (xanh) | gitleaks chạy; hai job rỗng (không có e2e khi push main); **deploy-staging bỏ qua cả run** (không db push, không RLS, không dựng Pages) |
+| Chỉ `docs/**`, `*.md`, `bo-cai/**` (bộ cài — kiểm riêng ở `bo-cai.yml`, từ 9/12/2026), workflow backup-dinh-ky / canh-bao / bo-cai | gitleaks chạy; `Áp migration + lint schema`, `Build frontend + giới hạn 300 dòng`, `Kiểm thử RLS + e2e trên staging` = job rỗng cùng tên (xanh) | gitleaks chạy; hai job rỗng (không có e2e khi push main); **deploy-staging bỏ qua cả run** (không db push, không RLS, không dựng Pages) |
 | Bất kỳ file khác (`frontend/**`, `supabase/**`, `tests/**`, `scripts/**`, `package*.json`, `ci.yml`, `deploy-*.yml`, chính script phân loại…) | chạy đủ 4 check | chạy đủ; deploy-staging: db push → RLS ‖ build → Pages |
 | Không chắc (PR rỗng, API lỗi, lấy không đủ danh sách, push đầu tiên, `workflow_dispatch`) | chạy đủ | chạy đủ |
 

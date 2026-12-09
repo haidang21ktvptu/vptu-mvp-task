@@ -44,7 +44,7 @@ defaults:
     shell: bash
 
 jobs:
-  # Push main chỉ đổi docs/**, *.md, workflows backup-dinh-ky / canh-bao (script dùng chung .github/scripts/phan-loai.sh, cùng ci.yml) →
+  # Push main chỉ đổi docs/**, *.md, bo-cai/**, workflows backup-dinh-ky / canh-bao / bo-cai (script dùng chung .github/scripts/phan-loai.sh, cùng ci.yml) →
   # không có gì để áp/dựng: bỏ qua cả run (các job sau `needs: migration` bỏ qua theo). workflow_dispatch luôn chạy đủ. Không đọc được
   # danh sách file / push đầu tiên → chạy đủ. Không đụng artifact Pages (chỉ bỏ qua khi bản staging không đổi; bản production do deploy-prod).
   phan-loai:
@@ -111,6 +111,7 @@ jobs:
           supabase functions deploy quan-tri-tai-khoan --project-ref "$STAGING_REF" --use-api
           supabase functions deploy cong-thong-tin --project-ref "$STAGING_REF" --use-api --no-verify-jwt   # v3.39 (0147): cổng thông tin — hàm công khai (gọi bằng khoá anon, không cần phiên)
           supabase functions deploy tro-ly-ai --project-ref "$STAGING_REF" --use-api
+          supabase functions deploy bo-cai-uy-quyen --project-ref "$STAGING_REF" --use-api --no-verify-jwt   # bộ cài đợt 0 (docs/BO-CAI.md): hàm công khai, CHỈ staging; secrets đặt tay
 
   # RLS bằng token thật trên staging (7 lượt đăng nhập, dưới giới hạn 30 lượt/5 phút/IP), sau khi migration
   # đã áp. Chạy song song với build; không chặn deploy. Cùng nhóm concurrency với job e2e của ci.yml để không

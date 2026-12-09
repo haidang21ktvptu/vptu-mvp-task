@@ -1,0 +1,9 @@
+{
+  "name": "bo-cai-cong-cu",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cong cu di kem bo cai: wrangler (cong cu chinh hang cua Cloudflare). CI cai vao thu muc nay, chep them node.exe roi nen thanh cong-cu.zip.",
+  "dependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

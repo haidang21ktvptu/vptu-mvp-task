@@ -1,0 +1,36 @@
+{
+  "name": "bo-cai-htqtnv",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bo cai He thong quan tri nhiem vu (ban thu dot 0)",
+  "author": "Van phong Tinh uy Cao Bang",
+  "main": "src/chinh/khoi-dong.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"tests/*.test.cjs\"",
+    "lint": "eslint .",
+    "dong-goi": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "electron": "45.2.3",
+    "electron-builder": "26.0.12",
+    "eslint": "10.10.0",
+    "globals": "17.12.0"
+  },
+  "build": {
+    "appId": "vn.caobang.vptu.bocai",
+    "productName": "BoCai-HTQTNV",
+    "copyright": "Van phong Tinh uy Cao Bang",
+    "directories": { "output": "ket-xuat" },
+    "files": ["src/**/*", "package.json"],
+    "extraResources": [
+      { "from": "ket-xuat-tam/cong-cu.zip", "to": "cong-cu.zip" },
+      { "from": "tai-nguyen/trang-thu", "to": "tai-nguyen/trang-thu" }
+    ],
+    "asar": true,
+    "electronLanguages": ["vi", "en-US"],
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }] },
+    "portable": { "artifactName": "Setup-HTQTNV.exe", "requestExecutionLevel": "user", "splashImage": "tai-nguyen/cho.bmp" }
+  }
+}

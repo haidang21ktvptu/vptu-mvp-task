@@ -10,3 +10,8 @@ scripts/out/
 # Cấu hình chạy local của Claude Code (chứa URL/key Supabase local) — không commit
 .claude/
 test-results/
+# Bộ cài (bo-cai/): kết xuất đóng gói, tệp nén công cụ dựng trên CI, thư viện của wrangler
+bo-cai/ket-xuat/
+bo-cai/ket-xuat-tam/
+bo-cai/cong-cu/node.exe
+bo-cai/dong-goi.log
