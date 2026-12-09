@@ -1,7 +1,7 @@
 // v3.40 (migration 0148 — docs/BO-CAI.md đợt 1): phần thuần của Quản trị › Giấy phép và việc kiểm giấy phép ở bản đã cài cho đơn vị khác.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { soNgayConLai, trangThaiGiayPhep, tomTatGiayPhep, sapXepGiayPhep } from '../src/lib/giay-phep.js';
+import { soNgayConLai, trangThaiGiayPhep, tomTatGiayPhep, sapXepGiayPhep, duocQuanLyGiayPhep } from '../src/lib/giay-phep.js';
 import { kiemGiayPhep, trangDungHtml, KHOA_LUU } from '../src/lib/giay-phep-don-vi.js';
 
 const HOM_NAY = '2026-12-10';
@@ -17,6 +17,13 @@ test('trạng thái giấy phép: khoá xét trước hạn; hết hạn tính t
   assert.equal(trangThaiGiayPhep(gp({ het_han: '2026-12-10' }), HOM_NAY).nhan, 'Hết hạn hôm nay');
   assert.deepEqual(trangThaiGiayPhep(gp({ het_han: '2026-12-09' }), HOM_NAY), { ma: 'het-han', nhan: 'Hết hạn', lop: 'tt-qua' });
   assert.equal(trangThaiGiayPhep(gp({ bi_khoa: true, het_han: '2026-12-09' }), HOM_NAY).ma, 'khoa');
+});
+
+test('thẻ Giấy phép: chỉ quản trị hệ thống của hệ thống gốc; bản sản phẩm ở đơn vị khác không có', () => {
+  assert.equal(duocQuanLyGiayPhep({ quan_tri_he_thong: true }, false), true);
+  assert.equal(duocQuanLyGiayPhep({ quan_tri_he_thong: true }, true), false);
+  assert.equal(duocQuanLyGiayPhep({ quan_tri_he_thong: false, role_group: 'A1' }, false), false);
+  assert.equal(duocQuanLyGiayPhep(null, false), false);
 });
 
 test('tóm tắt và sắp xếp: việc cần để ý lên trước, rồi mới nhất trước', () => {

@@ -28,22 +28,45 @@
   <main class="than" id="than">
     <!-- Màn 1: thông tin đơn vị -->
     <section class="man" data-man="thong-tin" hidden>
-      <div class="the">
+      <div class="the the-rong">
         <h1>Thông tin đơn vị</h1>
-        <p class="dan">Đồng chí điền bốn mục dưới đây. Các bước sau bộ cài tự làm, chỉ cần đồng chí đăng ký tài khoản và bấm đồng ý cấp quyền ngay trong cửa sổ này.</p>
+        <p class="dan">Đồng chí điền các mục dưới đây. Các bước sau bộ cài tự làm, chỉ cần đồng chí đăng ký tài khoản và bấm đồng ý cấp quyền ngay trong cửa sổ này.</p>
         <form id="bieuThongTin" novalidate>
           <label class="o"><span>Mã kích hoạt</span>
             <input id="oMa" name="maKichHoat" type="text" autocomplete="off" spellcheck="false" maxlength="64" aria-describedby="loiMa">
-            <small class="goi-y">Do đơn vị cung cấp bộ cài trao.</small><small class="loi" id="loiMa"></small></label>
-          <label class="o"><span>Tên đơn vị</span>
+            <small class="goi-y">Do đơn vị cung cấp bộ cài trao. Khi kích hoạt, bộ cài báo cho nơi cấp mã tên đơn vị, địa chỉ truy cập và phiên bản; không gửi dữ liệu nào khác.</small><small class="loi" id="loiMa"></small></label>
+          <label class="o"><span>Tên đơn vị (đầy đủ)</span>
             <input id="oTen" name="tenDonVi" type="text" autocomplete="off" maxlength="120" aria-describedby="loiTen">
-            <small class="goi-y">Ví dụ: Đảng ủy xã Hòa An.</small><small class="loi" id="loiTen"></small></label>
-          <label class="o"><span>Tên địa chỉ truy cập</span>
-            <div class="o-ghep"><input id="oDiaChi" name="tenDiaChi" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-describedby="loiDiaChi"><em>.pages.dev</em></div>
-            <small class="goi-y">Chữ thường không dấu, số và gạch nối. Đây là địa chỉ cán bộ sẽ mở để dùng hệ thống.</small><small class="loi" id="loiDiaChi"></small></label>
-          <label class="o"><span>Thư điện tử của đơn vị</span>
-            <input id="oThu" name="thu" type="email" autocomplete="off" spellcheck="false" maxlength="120" aria-describedby="loiThu">
-            <small class="goi-y">Dùng để đăng ký hai tài khoản ở bước 3 và 4. Đồng chí cần mở được hộp thư này.</small><small class="loi" id="loiThu"></small></label>
+            <small class="goi-y">Ví dụ: Sở Công Thương tỉnh Cao Bằng. Ghi ở chân trang, bản in và phiếu bàn giao tài khoản.</small><small class="loi" id="loiTen"></small></label>
+          <div class="luoi-2">
+            <label class="o"><span>Tên gọi ngắn <i>(không bắt buộc)</i></span>
+              <input id="oTenNgan" name="tenNgan" type="text" autocomplete="off" maxlength="60" aria-describedby="loiTenNgan">
+              <small class="goi-y">Ví dụ: Sở Công Thương. Hiện ở đầu trang; để trống thì dùng tên đầy đủ.</small><small class="loi" id="loiTenNgan"></small></label>
+            <label class="o"><span>Cơ quan cấp trên <i>(không bắt buộc)</i></span>
+              <input id="oCapTren" name="capTren" type="text" autocomplete="off" maxlength="120" aria-describedby="loiCapTren">
+              <small class="goi-y">Ví dụ: Ủy ban nhân dân tỉnh Cao Bằng. Hiện ở dòng trên tên đơn vị.</small><small class="loi" id="loiCapTren"></small></label>
+            <label class="o"><span>Địa danh</span>
+              <input id="oDiaDanh" name="diaDanh" type="text" autocomplete="off" maxlength="40" aria-describedby="loiDiaDanh">
+              <small class="goi-y">Ví dụ: Cao Bằng. Ghi ở dòng ngày tháng của báo cáo.</small><small class="loi" id="loiDiaDanh"></small></label>
+            <label class="o"><span>Họ tên người quản trị hệ thống</span>
+              <input id="oQuanTri" name="quanTri" type="text" autocomplete="off" maxlength="60" aria-describedby="loiQuanTri">
+              <small class="goi-y">Nhận tài khoản quản trị đầu tiên để tạo tài khoản cho cán bộ.</small><small class="loi" id="loiQuanTri"></small></label>
+          </div>
+          <label class="o"><span>Các phòng, ban của đơn vị</span>
+            <textarea id="oPhong" name="phong" rows="5" spellcheck="false" aria-describedby="loiPhong"></textarea>
+            <small class="goi-y">Mỗi dòng một tên, tối đa 30. Muốn đặt tên ngắn riêng thì viết: Tên đầy đủ | Tên ngắn.</small><small class="loi" id="loiPhong"></small></label>
+          <div class="o"><span>Biểu trưng của đơn vị <i>(không bắt buộc)</i></span>
+            <div class="hang-chon"><button type="button" class="nut phu" id="nutBieuTrung">Chọn tệp ảnh PNG</button><button type="button" class="lien-ket" id="nutBoBieuTrung" hidden>Bỏ biểu trưng đã chọn</button>
+              <span class="goi-y" id="chuBieuTrung">Chưa chọn: hệ thống dùng biểu trưng chung.</span></div>
+            <small class="goi-y">Ảnh PNG nền trong suốt, tối đa 1 MB. Đổi được về sau.</small></div>
+          <div class="luoi-2">
+            <label class="o"><span>Tên địa chỉ truy cập</span>
+              <div class="o-ghep"><input id="oDiaChi" name="tenDiaChi" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-describedby="loiDiaChi"><em>.pages.dev</em></div>
+              <small class="goi-y">Chữ thường không dấu, số và gạch nối. Đây là địa chỉ cán bộ sẽ mở để dùng hệ thống.</small><small class="loi" id="loiDiaChi"></small></label>
+            <label class="o"><span>Thư điện tử của đơn vị</span>
+              <input id="oThu" name="thu" type="email" autocomplete="off" spellcheck="false" maxlength="120" aria-describedby="loiThu">
+              <small class="goi-y">Dùng để đăng ký hai tài khoản ở bước 3 và 4. Đồng chí cần mở được hộp thư này.</small><small class="loi" id="loiThu"></small></label>
+          </div>
         </form>
       </div>
     </section>
@@ -103,14 +126,17 @@
     <!-- Màn kết quả -->
     <section class="man" data-man="ket-qua" hidden>
       <div class="the">
-        <h1>Đã cài xong bản thử</h1>
-        <p class="dan">Bản thử mới tạo một dự án cơ sở dữ liệu trống và một trang thử, để đo số thao tác và kiểm tra từng khâu. Hệ thống đầy đủ sẽ có ở các đợt sau.</p>
+        <h1>Đã cài xong</h1>
+        <p class="dan" id="kqDan">Hệ thống của đơn vị đã chạy. Đồng chí chuyển địa chỉ, tên đăng nhập và mật khẩu tạm dưới đây cho người quản trị hệ thống.</p>
         <dl class="ket-qua" id="dsKetQua"></dl>
         <div class="hang-nut">
           <button type="button" class="nut chinh" id="kqMoTrang">Mở địa chỉ truy cập</button>
+          <button type="button" class="nut phu" id="kqChepMatKhau">Sao chép mật khẩu tạm</button>
+          <button type="button" class="nut phu" id="kqBanGiao">Mở thư mục bàn giao</button>
           <button type="button" class="nut phu" id="kqChep">Sao chép báo cáo</button>
         </div>
         <p class="ket" id="ketKetQua" role="status"></p>
+        <p class="goi-y sua-lai">Cần sửa tên đơn vị, biểu trưng hay địa chỉ? <button type="button" class="lien-ket" id="kqSua">Sửa thông tin đơn vị</button>. Bộ cài chỉ làm lại những bước liên quan.</p>
       </div>
     </section>
   </main>

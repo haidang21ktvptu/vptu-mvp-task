@@ -12,6 +12,10 @@ module.exports = [
     languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: { ...globals.node } },
   },
   {
+    files: ['san-pham/**/*.mjs'],   // dựng gói sản phẩm và cài thử — chạy bằng Node trên máy dựng
+    languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...globals.node } },
+  },
+  {
     files: ['src/giao-dien/**/*.js'],
     languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...globals.browser } },
   },

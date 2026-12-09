@@ -3,19 +3,24 @@
 //   2. công cụ đi kèm (Node.js, wrangler) giải nén và chạy được từ bên trong tệp cài;
 //   3. trang đăng ký của Supabase và của Cloudflare hiện được trong khung nhúng (có bị nền tảng chặn trình duyệt nhúng hay không);
 //   4. wrangler in được địa chỉ trang đồng ý, và trang đó mở được trong khung;
-//   5. cổng nội bộ nhận địa chỉ chuyển về (đường dự phòng mở bằng trình duyệt của máy) mở được; các máy chủ cần thiết tới được.
-// Mục 1–2 quyết định đạt / không đạt; mục 3–5 phụ thuộc mạng và nền tảng nên chỉ ghi nhận vào báo cáo để người làm xem.
+//   5. cổng nội bộ nhận địa chỉ chuyển về (đường dự phòng mở bằng trình duyệt của máy) mở được; các máy chủ cần thiết tới được;
+//   6. gói hệ thống trong tệp cài đầy đủ (bảng kê, migration, hàm, giao diện, mã nguồn) và hoàn thiện được giao diện cho một đơn vị mẫu.
+// Mục 1, 2, 6 quyết định đạt / không đạt; mục 3–5 phụ thuộc mạng và nền tảng nên chỉ ghi nhận vào báo cáo để người làm xem.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { SUPABASE, CLOUDFLARE, MAY_CHU_CAN_TOI, HAM_CAP_PHEP, THOI_GIAN, DIA_CHI_CHUYEN_VE } = require('../chung/cau-hinh.cjs');
+const { SUPABASE, CLOUDFLARE, MAY_CHU_CAN_TOI, THOI_GIAN, DIA_CHI_CHUYEN_VE } = require('../chung/cau-hinh.cjs');
+const { MAY_CHU_GIAY_PHEP } = require('../chung/cho-giu.cjs');
+const { hoanThien } = require('../chung/giao-dien.cjs');
+const { cauHinhDonVi } = require('../chung/don-vi.cjs');
+const { kiemThongTin } = require('../chung/ten.cjs');
 const { timDiaChiDangNhap } = require('../chung/wrangler-doc.cjs');
 
 const cho = (ms) => new Promise((r) => setTimeout(r, ms));
 const MO_TA_TRANG = `(() => ({ oThu: Boolean(document.querySelector('input[type="email"], input[name="email"]')), oMatKhau: Boolean(document.querySelector('input[type="password"]')),
   soNut: document.querySelectorAll('button').length, chu: (document.body?.innerText || '').replace(/\\s+/g, ' ').slice(0, 400) }))()`;
 
-async function chayTuKiem({ electron, thuMuc, cuaSo, khung, congCu, congChuyenVe, nhatKy, fetch: goi }) {
+async function chayTuKiem({ electron, thuMuc, cuaSo, khung, congCu, congChuyenVe, sanPham, nhatKy, fetch: goi }) {
   fs.mkdirSync(thuMuc, { recursive: true });
   const bc = { thoiDiem: new Date().toISOString(), phienBan: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node }, muc: [] };
   const ghi = (ma, dat, chiTiet, batBuoc = false) => { bc.muc.push({ ma, dat, batBuoc, chiTiet }); nhatKy.tin('tự kiểm', ma, dat ? 'đạt' : 'không đạt', chiTiet); };
@@ -43,6 +48,19 @@ async function chayTuKiem({ electron, thuMuc, cuaSo, khung, congCu, congChuyenVe
     await congCu.chuanBi();
     const [node, wrangler] = [await congCu.phienBanNode(), await congCu.phienBanWrangler()];
     ghi('cong-cu', Boolean(node && wrangler), { node, wrangler, giay: Math.round((Date.now() - batDau) / 1000) }, true);
+  });
+
+  // Gói hệ thống đi kèm: đủ tệp, và hoàn thiện được bản giao diện cho một đơn vị mẫu (thay chỗ giữ, ghi cau-hinh.js) ngay trên máy này.
+  await thu('goi-san-pham', true, async () => {
+    const k = sanPham.kiem();
+    const mau = kiemThongTin({ maKichHoat: 'HTQT-TU-KIEM-0000', tenDonVi: 'Đơn vị tự kiểm', diaDanh: 'Cao Bằng', phong: 'Văn phòng\nPhòng Nghiệp vụ', quanTri: 'Người quản trị', tenDiaChi: 'don-vi-tu-kiem', thu: 'tu-kiem@example.vn' });
+    const dich = path.join(thuMuc, 'giao-dien-mau');
+    const h = hoanThien({ nguon: sanPham.thuMucGiaoDien, dich, cauHinh: cauHinhDonVi(mau.sach), supabaseUrl: 'https://abcdefghijklmnopqrst.supabase.co', khoaCongKhai: 'khoa-cong-khai-tu-kiem',
+      mayChuGiayPhep: MAY_CHU_GIAY_PHEP[1], maCaiDat: '00000000-0000-4000-8000-000000000000' });
+    const trang = fs.readFileSync(path.join(dich, 'index.html'), 'utf8');
+    const dat = mau.hopLe && h.soHtml > 0 && trang.includes('Đơn vị tự kiểm') && trang.includes('abcdefghijklmnopqrst.supabase.co') && fs.existsSync(path.join(dich, 'cau-hinh.js'));
+    fs.rmSync(dich, { recursive: true, force: true });
+    ghi('goi-san-pham', dat, { ...k, soTepHoanThien: h.soTep, soHtml: h.soHtml, hamDau: sanPham.tepHam(sanPham.banKe().ham[0].ten).length }, true);
   });
 
   const [rong, cao] = cuaSo.getContentSize();
@@ -81,17 +99,17 @@ async function chayTuKiem({ electron, thuMuc, cuaSo, khung, congCu, congChuyenVe
     ghi('cong-chuyen-ve', tl.status === 200 && Boolean(nhan), { ma: tl.status, daNhan: Boolean(nhan) });
   });
 
-  for (const mc of [...MAY_CHU_CAN_TOI, { ten: 'Hàm cấp phép', url: HAM_CAP_PHEP, gui: true }]) {
+  for (const mc of [...MAY_CHU_CAN_TOI, ...MAY_CHU_GIAY_PHEP.map((url, i) => ({ ten: `Máy chủ giấy phép ${i ? 'thử' : 'thật'}`, url, gui: true }))]) {
     await thu(`mang:${new URL(mc.url).host}${mc.gui ? ':ham' : ''}`, false, async () => {
       const tl = await goi(mc.url, mc.gui
-        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hanh_dong: 'cau-hinh', ma: 'tu-kiem-khong-co-ma' }), signal: AbortSignal.timeout(THOI_GIAN.mangMs) }
+        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hanh_dong: 'kiem-ma', ma: 'HTQT-TU-KIEM-KHONG-CO-MA' }), signal: AbortSignal.timeout(THOI_GIAN.mangMs) }
         : { method: 'GET', signal: AbortSignal.timeout(THOI_GIAN.mangMs) });
       ghi(`mang:${new URL(mc.url).host}${mc.gui ? ':ham' : ''}`, true, { ma: tl.status, than: mc.gui ? (await tl.text()).slice(0, 120) : undefined });
     });
   }
 
   await luuAnh('5-cuoi.png', (await cuaSo.webContents.capturePage()).toPNG());
-  bc.dat = bc.muc.filter((m) => m.batBuoc).every((m) => m.dat) && bc.muc.some((m) => m.ma === 'giao-dien') && bc.muc.some((m) => m.ma === 'cong-cu');
+  bc.dat = bc.muc.filter((m) => m.batBuoc).every((m) => m.dat) && ['giao-dien', 'cong-cu', 'goi-san-pham'].every((ma) => bc.muc.some((m) => m.ma === ma));
   fs.writeFileSync(path.join(thuMuc, 'bao-cao.json'), nhatKy.sach(JSON.stringify(bc, null, 2)));
   try { fs.copyFileSync(nhatKy.tep, path.join(thuMuc, 'nhat-ky.txt')); } catch { /* không có nhật ký */ }
   return bc.dat;

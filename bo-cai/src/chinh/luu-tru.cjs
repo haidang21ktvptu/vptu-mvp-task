@@ -1,13 +1,13 @@
 // Lưu trạng thái của bộ cài để chạy lại là làm tiếp, không tạo trùng:
 //   trang-thai.json — thông tin đơn vị (không có mã kích hoạt), bước nào đã xong, kết quả từng bước (mã dự án, địa chỉ trang);
-//   bi-mat.bin      — mã kích hoạt, mã truy cập Supabase, mật khẩu cơ sở dữ liệu; mã hoá bằng kho khoá của Windows (DPAPI, qua safeStorage
+//   bi-mat.bin      — mã kích hoạt, mã truy cập Supabase, mật khẩu cơ sở dữ liệu, mật khẩu tạm của tài khoản quản trị; mã hoá bằng kho khoá của Windows (DPAPI, qua safeStorage
 //                     của Electron) nên chỉ tài khoản Windows này trên máy này giải được. Không mã hoá được thì KHÔNG ghi ra đĩa (chỉ giữ
 //                     trong bộ nhớ) — chạy lại sẽ phải cấp quyền lại.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PHIEN_BAN = 1;
+const PHIEN_BAN = 2;   // 2: bộ cài hoàn chỉnh (thêm thông tin đơn vị, các bước cài hệ thống) — trạng thái của bản thử (1) không dùng lại
 const rong = () => ({ phienBan: PHIEN_BAN, thongTin: null, buoc: {}, ketQua: {} });
 
 // maHoa: { coThe(): boolean, ma(chuoi): Buffer, giai(Buffer): string } — bộ chuyển của safeStorage (truyền vào để test bằng bản giả).

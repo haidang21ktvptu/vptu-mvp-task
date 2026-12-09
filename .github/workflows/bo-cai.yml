@@ -1,14 +1,19 @@
 name: Bộ cài (Setup-HTQTNV.exe)
 
-# Dựng bộ cài cho đơn vị khác (thư mục bo-cai/ — docs/BO-CAI.md) thành MỘT tệp Setup-HTQTNV.exe trên máy Windows của GitHub, rồi cho chính tệp đó
-# tự kiểm (--tu-kiem): màn hình tải được, công cụ đi kèm chạy được từ bên trong tệp cài, trang của Supabase / Cloudflare hiện được trong khung nhúng.
-# Chạy khi đẩy lên nhánh làm bộ cài (feature/bo-cai-*, fix/bo-cai-*) hoặc main có đổi bo-cai/. Không dùng sự kiện pull_request: kết quả của lượt
-# đẩy đã hiện ở PR của nhánh đó, khỏi dựng hai lần. ci.yml coi bo-cai/ là "không ảnh hưởng app" (.github/scripts/phan-loai.sh) nên lint, unit test
-# và giới hạn 300 dòng của bộ cài kiểm ở đây. Workflow này không dùng secret nào và không triển khai gì.
+# Dựng bộ cài cho đơn vị khác (thư mục bo-cai/ — docs/BO-CAI.md) thành MỘT tệp Setup-HTQTNV.exe. Ba việc:
+#   1. goi-san-pham (máy Linux): dựng GÓI SẢN PHẨM từ chính kho mã này (giao diện có chỗ giữ, toàn bộ migration, ba Edge Function, mã nguồn nén);
+#   2. cai-thu (máy Linux) CÀI THỬ gói đó lên một Supabase cục bộ trống bằng đúng các mô-đun của bộ cài rồi dùng thử bằng trình duyệt
+#      (bo-cai/san-pham/thu-cai.mjs); song song, dung (máy Windows) đóng gói bộ cài kèm gói đó và cho chính tệp Setup-HTQTNV.exe tự kiểm (--tu-kiem).
+# Tệp Setup-HTQTNV.exe chỉ dùng được khi CẢ BA việc của cùng lượt chạy đều xanh.
+# Chạy khi: đẩy nhánh làm bộ cài (feature/bo-cai-*, fix/bo-cai-*) hoặc main có đổi bo-cai/ hay các phần đi vào gói sản phẩm (giao diện, migration, hàm,
+# CHANGELOG — số phiên bản); đẩy thẻ phát hành v* (bản phát cho đơn vị lấy từ lượt chạy của thẻ); hoặc chạy tay. Không dùng sự kiện pull_request: kết
+# quả của lượt đẩy đã hiện ở PR của nhánh đó. ci.yml coi bo-cai/ là "không ảnh hưởng app" (.github/scripts/phan-loai.sh) nên lint, unit test và giới
+# hạn 300 dòng của bộ cài kiểm ở đây. Workflow này không dùng secret nào của kho (chỉ mã tự cấp của GitHub để tải Supabase CLI) và không triển khai gì.
 on:
   push:
     branches: [main, 'feature/bo-cai-**', 'fix/bo-cai-**']
-    paths: ['bo-cai/**', '.github/workflows/bo-cai.yml']
+    tags: ['v*']
+    paths: ['bo-cai/**', '.github/workflows/bo-cai.yml', 'frontend/**', 'supabase/migrations/**', 'supabase/functions/**', 'CHANGELOG.md']
   workflow_dispatch:
 
 permissions:
@@ -19,8 +24,105 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  goi-san-pham:
+    name: Dựng gói sản phẩm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Dựng gói sản phẩm (giao diện có chỗ giữ, migration, hàm, mã nguồn)
+        run: |
+          npm ci --prefix frontend
+          node bo-cai/san-pham/dung.mjs
+          du -sh bo-cai/ket-xuat-tam/san-pham/* | sed 's/^/    /'
+          echo "### Gói sản phẩm $(node -p "const d = require('./bo-cai/ket-xuat-tam/san-pham/san-pham.json'); d.phienBan + ' (' + d.commit.slice(0, 7) + '): ' + d.csdl.length + ' migration, ' + d.ham.length + ' hàm, ' + d.giaoDien.soTep + ' tệp giao diện'")" >> "$GITHUB_STEP_SUMMARY"
+
+      # Nguyên từng byte cho hai việc sau: mã băm của từng migration được bộ cài kiểm lại lúc cài.
+      - name: Lưu gói sản phẩm cho việc cài thử và đóng gói
+        uses: actions/upload-artifact@v4
+        with:
+          name: san-pham
+          path: bo-cai/ket-xuat-tam/san-pham
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  cai-thu:
+    name: Cài thử gói sản phẩm trên Supabase trống
+    needs: goi-san-pham
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lấy gói sản phẩm
+        uses: actions/download-artifact@v4
+        with:
+          name: san-pham
+          path: bo-cai/ket-xuat-tam/san-pham
+
+      # Dự án trống: chỉ có cấu hình và mã ba hàm của gói sản phẩm; KHÔNG có migration — bộ cài áp toàn bộ ở bước sau.
+      - name: Supabase cục bộ trống
+        run: |
+          DU_AN="$RUNNER_TEMP/du-an-thu"
+          mkdir -p "$DU_AN/supabase/functions"
+          cp -r bo-cai/ket-xuat-tam/san-pham/ham/. "$DU_AN/supabase/functions/"
+          cp bo-cai/san-pham/cai-thu.toml "$DU_AN/supabase/config.toml"
+          supabase start --workdir "$DU_AN"
+
+      - name: Cài thử (áp cơ sở dữ liệu, khởi tạo đơn vị, dùng thử bằng trình duyệt)
+        run: |
+          npm ci --prefix tests/e2e
+          node bo-cai/san-pham/thu-cai.mjs --du-an "$RUNNER_TEMP/du-an-thu" --ra "$RUNNER_TEMP/thu-cai" 2>&1 | tee "$RUNNER_TEMP/thu-cai.log"
+          { echo '### Cài thử trên Supabase trống: ĐẠT'; grep -E '^  đạt: ' "$RUNNER_TEMP/thu-cai.log" | sed 's/^  đạt: /- /'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Nhật ký của Supabase cục bộ khi cài thử lỗi
+        if: failure()
+        run: |
+          for c in $(docker ps --format '{{.Names}}' | grep -E 'supabase_(edge_runtime|auth|pg_meta|kong|db)_' || true); do
+            echo "--- $c"; docker logs --tail 60 "$c" 2>&1 | cut -c1-400 || true
+          done
+
+      # Ảnh chụp bản nhỏ in ra nhật ký dưới dạng base64 (đọc kết quả được mà không cần tải tệp đính kèm).
+      - name: Ảnh chụp lượt cài thử (bản nhỏ, base64)
+        if: ${{ !cancelled() }}
+        run: |
+          for a in "$RUNNER_TEMP"/thu-cai/nho-*.jpg; do
+            [ -f "$a" ] || continue
+            echo "ANH-BAT-DAU $(basename "$a") $(stat -c %s "$a")"
+            base64 -w 4000 "$a"
+            echo "ANH-KET-THUC $(basename "$a")"
+          done
+
+      - name: Lưu ảnh chụp lượt cài thử
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: thu-cai
+          path: |
+            ${{ runner.temp }}/thu-cai/*.png
+            ${{ runner.temp }}/thu-cai.log
+          if-no-files-found: warn
+          retention-days: 14
+
   dung:
     name: Dựng và tự kiểm Setup-HTQTNV.exe
+    needs: goi-san-pham
     runs-on: windows-latest
     timeout-minutes: 30
     env:
@@ -60,6 +162,13 @@ jobs:
           $wr = (Get-Content node_modules\wrangler\package.json | ConvertFrom-Json).version
           $mb = [math]::Round((Get-Item ..\ket-xuat-tam\cong-cu.zip).Length / 1MB, 1)
           "### Công cụ đi kèm: Node.js $(node --version), wrangler $wr — cong-cu.zip $mb MB" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      # Gói sản phẩm dựng ở việc goi-san-pham; việc cai-thu cài thử cùng gói đó song song với việc này.
+      - name: Lấy gói sản phẩm
+        uses: actions/download-artifact@v4
+        with:
+          name: san-pham
+          path: bo-cai/ket-xuat-tam/san-pham
 
       # Không đặt tên tệp là "setup.exe": NSIS cảnh báo tên đó kém an toàn (Windows tự nạp lớp tương thích cho tệp mang đúng tên này).
       - name: Đóng gói Setup-HTQTNV.exe

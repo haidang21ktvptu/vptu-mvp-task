@@ -12,7 +12,7 @@ Web app nội bộ cho ~49 cán bộ Văn phòng Tỉnh ủy Cao Bằng: giao vi
 - Hosting: GitHub Pages (frontend). Staging: project Supabase riêng.
 - CI/CD: GitHub Actions trong `.github/workflows/`.
 - Test: Playwright trong `tests/e2e/`; test RLS trong `tests/rls/`.
-- Bộ cài cho đơn vị khác (đang xây từ 9/12/2026, sản phẩm riêng, không nằm trong web app): thư mục `bo-cai/` (Electron) — đọc `docs/BO-CAI.md` trước khi sửa; nhánh đặt tên `feature/bo-cai-*` hoặc `fix/bo-cai-*` để `bo-cai.yml` dựng `Setup-HTQTNV.exe`.
+- Bộ cài cho đơn vị khác (bản 1.0.0 từ 9/12/2026, sản phẩm riêng, không nằm trong web app): thư mục `bo-cai/` (Electron) — đọc `docs/BO-CAI.md` trước khi sửa; nhánh đặt tên `feature/bo-cai-*` hoặc `fix/bo-cai-*` để `bo-cai.yml` dựng `Setup-HTQTNV.exe`. Tệp cài mang theo **gói sản phẩm dựng từ `frontend/`, `supabase/migrations/`, `supabase/functions/`**, nên: migration mới phải chạy được trên cơ sở dữ liệu trống trong một lời gọi (không `BEGIN` / `COMMIT`, không `CONCURRENTLY`); chữ riêng của Văn phòng Tỉnh ủy ở giao diện đi qua cấu hình `frontend/src/lib/don-vi.js`; `bo-cai.yml` cài thử gói đó trên Supabase trống mỗi khi `main` đổi các phần này.
 
 ## Quy tắc bắt buộc
 1. **Không bao giờ** đưa `service_role` key, mật khẩu, hay `.env` vào code hoặc commit. Chỉ `anon` key được có ở frontend, đọc từ biến môi trường `VITE_SUPABASE_*`.
