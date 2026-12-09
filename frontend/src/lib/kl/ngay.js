@@ -1,5 +1,7 @@
 // Ngày cho module KL: mọi phép "hôm nay" lấy theo giờ Việt Nam (Asia/Ho_Chi_Minh) cho khớp kl_hom_nay() ở DB;
 // giá trị ngày là chuỗi 'YYYY-MM-DD' (cột date của Postgres), không đi qua Date cục bộ để tránh lệch múi giờ.
+import { DIA_DANH } from '../don-vi.js';   // v3.40: địa danh theo cấu hình của bản build
+
 const MUI_GIO_VN = 'Asia/Ho_Chi_Minh';
 
 // 'YYYY-MM-DD' của hôm nay theo giờ Việt Nam (máy người dùng ở múi giờ nào cũng ra cùng kết quả).
@@ -54,7 +56,7 @@ export function ngayTrongMinhChung(text) {
 }
 
 // Dòng ngày theo thể thức văn bản: "Cao Bằng, ngày 02 tháng 10 năm 2026" — ngày dưới 10 và tháng 1, 2 ghi thêm số 0 (giờ Việt Nam).
-export function ngayVanBanVN(now = new Date(), diaDanh = 'Cao Bằng') {
+export function ngayVanBanVN(now = new Date(), diaDanh = DIA_DANH) {
   const [y, m, d] = homNayVN(now).split('-').map(Number);
   return `${diaDanh}, ngày ${String(d).padStart(2, '0')} tháng ${m <= 2 ? String(m).padStart(2, '0') : m} năm ${y}`;
 }

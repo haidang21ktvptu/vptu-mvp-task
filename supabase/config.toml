@@ -439,7 +439,7 @@ enabled = true
 [functions.cong-thong-tin]
 verify_jwt = false
 
-# Bộ cài đợt 0 (docs/BO-CAI.md): Edge Function bo-cai-uy-quyen là hàm CÔNG KHAI — bộ cài chạy trên máy của đơn vị khác gọi tới, không có phiên và
-# không có khoá anon; hàm tự kiểm mã kích hoạt. Chỉ triển khai lên staging (deploy-staging.yml).
+# Bộ cài (docs/BO-CAI.md): Edge Function bo-cai-uy-quyen là hàm CÔNG KHAI — bộ cài và hệ thống đã cài ở đơn vị khác gọi tới, không có phiên và
+# không có khoá anon; hàm tự kiểm mã kích hoạt / mã cài đặt theo bảng giay_phep (0148). Triển khai ở deploy-staging.yml và, từ v3.40, deploy-prod.yml.
 [functions.bo-cai-uy-quyen]
 verify_jwt = false

@@ -31,12 +31,14 @@ import { renderMucTieu, mountMucTieu } from './muc-tieu-dm.js';   // v3.25 (0107
 import { renderCauHinhAi, mountCauHinhAi } from './cau-hinh-ai.js';   // v3.25 (0112): trợ lý AI
 import { laQuanTriMt } from './muc-tieu-thuan.js';
 import { renderCongThongTin, mountCongThongTin } from './cong-thong-tin.js';   // v3.39 (0147): cổng thông tin xem không cần đăng nhập
+import { renderGiayPhep, mountGiayPhep } from './giay-phep.js';   // v3.40 (0148): giấy phép của bộ cài bàn giao đơn vị khác
 
 // Khu nào mở cho ai (thứ tự = thứ tự tab). Hàm quyền đọc state.user (cờ mới nhất sau loadQuanTri).
 const KHU = {
   qtKhuPhuTrach: { tab: 'qtTabPhuTrach', cho: (u) => u.quan_tri_he_thong || (u.role_group === 'A1' && isChief()), ve: renderPhuTrach },
   qtKhuTaiKhoan: { tab: 'qtTabTaiKhoan', cho: (u) => u.quan_tri_he_thong, ve: renderTaiKhoan },
   qtKhuCong: { tab: 'qtTabCong', cho: (u) => u.quan_tri_he_thong, ve: renderCongThongTin, khiMo: true },   // v3.39 (0147): cổng thông tin — mở / đóng xem không cần đăng nhập
+  qtKhuGiayPhep: { tab: 'qtTabGiayPhep', cho: (u) => u.quan_tri_he_thong, ve: renderGiayPhep, khiMo: true },   // v3.40 (0148): giấy phép của bộ cài
   qtKhuDanhMuc: { tab: 'qtTabDanhMuc', cho: (u) => laNguoiNhap(u), ve: renderDanhMucLinhVuc },   // 0096: quyền chung (kl_kiem_tra_quan_tri_kl)
   qtKhuMucTieu: { tab: 'qtTabMucTieu', cho: (u) => laNguoiNhap(u) || Boolean(u.quan_tri_he_thong), ve: renderMucTieu, khiMo: true },   // v3.25: thêm nhanh — sửa có kiểm soát
   qtKhuCauHinh: { tab: 'qtTabCauHinh', cho: (u) => u.quan_tri_he_thong || u.role_group === 'A1', ve: renderCauHinh },
@@ -94,6 +96,7 @@ export function registerQuanTriView() {
   mountThongKe();   // v3.24 (0104)
   mountMucTieu(); mountCauHinhAi();   // v3.25
   mountCongThongTin(loadQuanTri);   // v3.39 (0147)
+  mountGiayPhep();   // v3.40 (0148)
   $('qtTimTaiKhoan').addEventListener('input', (e) => filterRowsByKeyword('qtTaiKhoanBody', e.target.value));
   dangKyQuyenDuongDan('quanTri', coQuyenQuanTri); dangKyThe('navQuanTri', () => tabDangChon);
   registerActions({

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#15395F">
   <!-- v3.29: không gửi đường dẫn trang cho trang ngoài; chính sách nội dung (CSP) do vite.config.js chèn lúc build. -->
   <meta name="referrer" content="same-origin">
-  <title>Hệ thống quản trị nhiệm vụ — Tỉnh ủy Cao Bằng</title>
+  <title>Hệ thống quản trị nhiệm vụ — %VITE_DV_TIEU_DE%</title>
   <!-- Kiểu giao diện nhớ theo máy (shell/kieu-giao-dien.js): đặt trước khi vẽ để không chớp kiểu mặc định. v3.36 (CAU-HOI V-12): thêm lựa chọn giảm
        chuyển động; máy còn phiên đăng nhập (khoá sb-…-auth-token của Supabase Auth) thì hiện màn chờ thay cho màn đăng nhập trong lúc khôi phục phiên
        (lớp cho-phien — shell/mo-dau.js bỏ khi vào ứng dụng hoặc về màn đăng nhập; quá 10 giây chưa xong thì tự bỏ để không kẹt màn chờ).
@@ -24,7 +24,7 @@
   <div id="manCho" class="man-cho" aria-hidden="true">
     <div class="dai"><div class="dai-trong"><span class="nut-dai menu-mo-nut"></span>
       <img class="logo" src="/brand/bieu-trung.png" width="52" height="40" alt="">
-      <div class="ten"><span>Tỉnh ủy Cao Bằng</span><b>Văn phòng</b><i>*</i></div>
+      <div class="ten"><span>%VITE_DV_CAP_TREN%</span><b>%VITE_DV_DONG_DUOI%</b><i>*</i></div>
     </div></div>
   </div>
 
@@ -41,26 +41,26 @@
       </svg>
     </div>
     <div class="dn-hieu">
-      <img src="/brand/bieu-trung.png" width="84" height="68" alt="Biểu trưng tỉnh Cao Bằng">
-      <div><span>Tỉnh ủy Cao Bằng · Văn phòng Tỉnh ủy</span><b>Hệ thống quản trị nhiệm vụ theo kết quả</b></div>
+      <img src="/brand/bieu-trung.png" width="84" height="68" alt="%VITE_DV_BIEU_TRUNG%">
+      <div><span>%VITE_DV_NHAN_DIEN%</span><b>Hệ thống quản trị nhiệm vụ theo kết quả</b></div>
     </div>
     <form id="loginForm" class="dn-the" novalidate>
-      <div><h1>Đăng nhập</h1><p class="phu">Dành cho cán bộ Văn phòng Tỉnh ủy</p></div>
+      <div><h1>Đăng nhập</h1><p class="phu">Dành cho cán bộ %VITE_DV_TEN%</p></div>
       <label for="loginUsername">Tên đăng nhập<input type="text" id="loginUsername" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Nhập tên đăng nhập được cấp"></label>
       <label for="loginPassword">Mật khẩu<input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Nhập mật khẩu"></label>
       <div id="loginError" class="loi-inline hidden" role="alert" aria-live="polite"></div>
       <button type="submit" id="loginSubmitBtn" class="nut chinh">Đăng nhập</button>
-      <p class="cuoi">Tài khoản do Văn phòng Tỉnh ủy cấp. Đăng nhập lần đầu cần đổi mật khẩu. Không dùng chung tài khoản.</p>
+      <p class="cuoi">Tài khoản do %VITE_DV_TEN% cấp. Đăng nhập lần đầu cần đổi mật khẩu. Không dùng chung tài khoản.</p>
       <!-- v3.39 (0147): cổng thông tin đang mở → lối xem không cần đăng nhập (auth/khach.js đặt href và hiện) -->
       <p id="dnVeXem" class="dn-xem hidden"><a id="dnXemKhach" href="./">Xem nhiệm vụ không cần đăng nhập</a></p>
     </form>
-    <footer class="dn-chan"><span>Hỗ trợ kỹ thuật: Phòng Chuyển đổi số – Cơ yếu, Văn phòng Tỉnh ủy</span></footer>
+    <footer class="dn-chan"><span>Hỗ trợ kỹ thuật: %VITE_DV_HO_TRO%</span></footer>
   </section>
 
   <!-- ================= ĐẶT MẬT KHẨU MỚI (trang chặn toàn màn hình khi accounts.must_change_password — AUTH-2; mở lại từ bánh răng để đổi tự nguyện). Lối ra duy nhất khi bị chặn: Đăng xuất (không đổi mật khẩu, cờ giữ nguyên) ================= -->
   <section id="changePasswordModal" class="trang-chan hidden" role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle">
     <form id="changePasswordForm" class="dn-the modal-bat-buoc" novalidate>
-      <img class="logo-lon" src="/brand/bieu-trung.png" width="150" height="96" alt="Biểu trưng tỉnh Cao Bằng" style="height:64px">
+      <img class="logo-lon" src="/brand/bieu-trung.png" width="150" height="96" alt="%VITE_DV_BIEU_TRUNG%" style="height:64px">
       <h1 id="changePasswordTitle" style="font-size:20px">Đặt mật khẩu mới</h1>
       <p id="changePasswordMoTa" class="phu">Đồng chí đang dùng mật khẩu tạm do quản trị cấp. Đặt mật khẩu mới để tiếp tục.</p>
       <label for="newPassword">Mật khẩu mới (tối thiểu 8 ký tự, có chữ và số, khác mật khẩu tạm)<input type="password" id="newPassword" required autocomplete="new-password"></label>
@@ -79,11 +79,11 @@
         <button type="button" id="menuMoBtn" class="nut-dai menu-mo-nut" data-action="toggleMenuDoc" aria-label="Mở menu" aria-expanded="false" aria-controls="mainNav">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <img class="logo" src="/brand/bieu-trung.png" width="52" height="40" alt="Biểu trưng tỉnh Cao Bằng">
+        <img class="logo" src="/brand/bieu-trung.png" width="52" height="40" alt="%VITE_DV_BIEU_TRUNG%">
         <!-- Tên cơ quan theo thể thức văn bản Đảng; dòng ngày ghi ở shell/index.js -->
-        <div class="ten"><span>Tỉnh ủy Cao Bằng</span><b>Văn phòng</b><i aria-hidden="true">*</i></div>
+        <div class="ten"><span>%VITE_DV_CAP_TREN%</span><b>%VITE_DV_DONG_DUOI%</b><i aria-hidden="true">*</i></div>
         <!-- v3.39 (CAU-HOI X-7): băng nhận diện của cổng thông tin — chỉ hiện ở chế độ khách (styles/khung-cong.css) -->
-        <div class="kc-ten"><span>Tỉnh ủy Cao Bằng · Văn phòng Tỉnh ủy</span><b>Hệ thống quản trị nhiệm vụ theo kết quả</b></div>
+        <div class="kc-ten"><span>%VITE_DV_NHAN_DIEN%</span><b>Hệ thống quản trị nhiệm vụ theo kết quả</b></div>
         <span class="ngay-vb" id="ngayVanBan"></span>
         <!-- Cụm phải: Tìm → Chuông (features/thong-bao chèn trước .nguoi) → avatar + tên hai dòng → Bánh răng (shell/banh-rang.js) -->
         <div class="phai">
@@ -109,7 +109,7 @@
           <!-- v3.39 (0147; X-7): khách của cổng thông tin (chưa đăng nhập, chỉ xem) — nút vào màn đăng nhập kèm dòng chú thích, đứng cuối cụm phải; chỉ hiện ở chế độ khách -->
           <div class="kc-vao">
             <button type="button" id="khachDangNhap" class="nut chinh nut-khach hidden" data-action="dangNhapTuKhach"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>Đăng nhập</button>
-            <span>Dành cho cán bộ Văn phòng Tỉnh ủy</span>
+            <span>Dành cho cán bộ %VITE_DV_TEN%</span>
           </div>
         </div>
       </div>
@@ -139,16 +139,16 @@
       <section id="viewQuanTri" class="hidden"></section>
       <section id="viewCaNhan" class="hidden"></section>
       <section id="viewTroGiup" class="hidden"></section>
-      <footer class="chan-in">Văn phòng Tỉnh ủy Cao Bằng · Hệ thống quản trị nhiệm vụ · Bản in từ hệ thống</footer>
+      <footer class="chan-in">%VITE_DV_TEN_DAY_DU% · Hệ thống quản trị nhiệm vụ · Bản in từ hệ thống</footer>
     </main>
     </div>
     <!-- v3.39 (X-7): chân trang của cổng thông tin — chỉ hiện ở chế độ khách -->
     <footer id="kcChan" class="kc-chan">
       <div class="kc-chan-hieu">
         <img src="/brand/bieu-trung.png" width="60" height="46" alt="">
-        <div><b>Văn phòng Tỉnh ủy Cao Bằng</b><span>Hệ thống quản trị nhiệm vụ theo kết quả</span></div>
+        <div><b>%VITE_DV_TEN_DAY_DU%</b><span>Hệ thống quản trị nhiệm vụ theo kết quả</span></div>
       </div>
-      <p>Hỗ trợ kỹ thuật: Phòng Chuyển đổi số – Cơ yếu, Văn phòng Tỉnh ủy</p>
+      <p>Hỗ trợ kỹ thuật: %VITE_DV_HO_TRO%</p>
       <p>Chế độ xem không cần đăng nhập: chỉ xem, không sửa được dữ liệu.<span id="kcPhienBan"></span></p>
     </footer>
     <!-- Ngăn chi tiết dùng chung (views/shared/ngan-chi-tiet.js): danh sách → chi tiết việc, mở trên màn hình đang xem, không đổi mục -->

@@ -14,6 +14,7 @@ export const quanTriTemplate = `
     <button type="button" id="qtTabPhuTrach" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuPhuTrach" aria-selected="true">Phân công phụ trách</button>
     <button type="button" id="qtTabTaiKhoan" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuTaiKhoan" aria-selected="false">Tài khoản và cờ</button>
     <button type="button" id="qtTabCong" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuCong" aria-selected="false">Cổng thông tin</button>
+    <button type="button" id="qtTabGiayPhep" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuGiayPhep" aria-selected="false">Giấy phép</button>
     <button type="button" id="qtTabDanhMuc" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuDanhMuc" aria-selected="false">Danh mục lĩnh vực</button>
     <button type="button" id="qtTabMucTieu" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuMucTieu" aria-selected="false">Danh mục mục tiêu</button>
     <button type="button" id="qtTabCauHinh" role="tab" data-action="chonTabQuanTri" data-tab="qtKhuCauHinh" aria-selected="false">Ngưỡng cảnh báo</button>
@@ -46,6 +47,9 @@ export const quanTriTemplate = `
 
   <div id="qtKhuCong" class="qt-khu hidden">${quanTriCongTemplate}</div>
 
+  <!-- v3.40 (0148): giấy phép của bộ cài bàn giao đơn vị khác — giay-phep.js vẽ nội dung khi mở thẻ -->
+  <div id="qtKhuGiayPhep" class="qt-khu hidden"></div>
+
   <div id="qtKhuDanhMuc" class="qt-khu hidden">${quanTriDanhMucTemplate}</div>
 
   <div id="qtKhuNhatKy" class="qt-khu hidden">
@@ -69,7 +73,7 @@ export const quanTriLyDoModalTemplate = `
     <h2 id="qtLyDoTitle" class="modal-tieu-de">Xác nhận</h2>
     <p id="qtLyDoMoTa" class="chu-phu" style="margin-top:6px"></p>
     <div id="qtNgayWrap" class="hidden">
-      <label for="qtNgay" class="nhan">Ngày hiệu lực</label>
+      <label for="qtNgay" id="qtNgayNhan" class="nhan">Ngày hiệu lực</label>
       <input type="date" id="qtNgay" class="o-nhap">
     </div>
     <label for="qtLyDo" class="nhan">Lý do (bắt buộc, ghi vào nhật ký)</label>

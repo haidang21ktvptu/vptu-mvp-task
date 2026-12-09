@@ -125,6 +125,14 @@
   .qt-mt-lv ul { margin: 0; padding: 0 12px 10px; list-style: none; }
   .qt-mt-lv li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px 0; border-top: 1px solid var(--vien-nhat); font-size: var(--chu-bang); }
   .qt-mt-lv li select { max-width: 340px; }
+  /* ---- Giấy phép của bộ cài (v3.40, migration 0148) ---- */
+  .gp-ma { display: inline-block; padding: 3px 8px; border: 1px dashed var(--vien); border-radius: 6px; background: var(--nen-phu); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--chu-nho); white-space: nowrap; user-select: all; }
+  .gp-bang td small { display: block; font-size: var(--chu-nho); font-weight: 400; color: var(--chu-phu); overflow-wrap: anywhere; }
+  .gp-bang td.tieude { min-width: 180px; }
+  @media (max-width: 900px) {
+    .gp-bang td.tieude { min-width: 0; }
+  }
   /* ---- Cấu hình AI ---- */
   .qt-ai-tt { padding: 12px 16px 0; }
   .qt-ai-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }

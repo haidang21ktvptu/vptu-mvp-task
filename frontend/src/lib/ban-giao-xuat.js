@@ -2,6 +2,7 @@
 // ở đó mới là chốt thật), ghép kết quả với danh bạ, dựng sheet .xlsx (lib/xlsx.js) và trang HTML in phiếu từng người. Không giữ mật khẩu ở đâu
 // ngoài tham số truyền vào; không chạm DOM (unit test frontend/tests/ban-giao.test.mjs).
 import { DEPT_NAMES, ROLE_LABELS } from './constants.js';
+import { TEN_DON_VI_DAY_DU } from './don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
 
 export const TOI_DA_HANG_LOAT = 100;
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -60,7 +61,7 @@ export const tenTepBanGiao = (d = new Date(), duoi = 'xlsx', hauTo = '') => {
 
 // Trang in: mỗi người một phiếu (đường cắt), A4, tự in khi mở. Chữ thuần, không tải gì từ mạng.
 export function htmlPhieuBanGiao(rows, { url = '', luc = '', nguoi = '', tuIn = true } = {}) {
-  const phieu = (r) => `<section class="phieu"><h2>PHIẾU BÀN GIAO TÀI KHOẢN</h2><p class="he">Hệ thống quản trị nhiệm vụ — Văn phòng Tỉnh ủy Cao Bằng</p>
+  const phieu = (r) => `<section class="phieu"><h2>PHIẾU BÀN GIAO TÀI KHOẢN</h2><p class="he">Hệ thống quản trị nhiệm vụ — ${esc(TEN_DON_VI_DAY_DU)}</p>
 <table><tr><th>Họ và tên</th><td>${esc(r.ho_ten)}</td></tr><tr><th>Đơn vị · chức danh</th><td>${esc([r.phong, r.chuc_danh].filter(Boolean).join(' · '))}</td></tr>
 <tr><th>Địa chỉ truy cập</th><td class="url">${esc(url)}</td></tr><tr><th>Tên đăng nhập</th><td class="ma">${esc(r.username)}</td></tr><tr><th>Mật khẩu tạm</th><td class="ma mk">${esc(r.mat_khau)}</td></tr></table>
 <ol>${BUOC.map((b) => `<li>${esc(b.replace(/^\d+\. /, ''))}</li>`).join('')}</ol><p class="chan">Phát ngày ${esc(luc)} · Người đặt lại: ${esc(nguoi)} · Phiếu này chỉ dùng một lần, không dán nơi công cộng.</p></section>`;

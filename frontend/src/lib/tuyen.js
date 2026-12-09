@@ -31,7 +31,7 @@ export const TUYEN = [
 ];
 // Thẻ của màn Quản trị (khu → đuôi đường dẫn, theo nhãn thẻ).
 export const THE_QUAN_TRI = {
-  qtKhuPhuTrach: 'Phan-cong-phu-trach', qtKhuTaiKhoan: 'Tai-khoan', qtKhuCong: 'Cong-thong-tin', qtKhuDanhMuc: 'Danh-muc-linh-vuc', qtKhuMucTieu: 'Danh-muc-muc-tieu',
+  qtKhuPhuTrach: 'Phan-cong-phu-trach', qtKhuTaiKhoan: 'Tai-khoan', qtKhuCong: 'Cong-thong-tin', qtKhuGiayPhep: 'Giay-phep', qtKhuDanhMuc: 'Danh-muc-linh-vuc', qtKhuMucTieu: 'Danh-muc-muc-tieu',
   qtKhuCauHinh: 'Nguong-canh-bao', qtKhuAi: 'Cau-hinh-AI', qtKhuNgayNghi: 'Ngay-nghi', qtKhuNhatKy: 'Nhat-ky', qtKhuDonDuLieu: 'Don-du-lieu',
   qtKhuNhatKyHeThong: 'Nhat-ky-he-thong', qtKhuThongKe: 'Thong-ke-su-dung',
 };

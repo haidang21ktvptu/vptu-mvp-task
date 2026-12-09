@@ -375,7 +375,7 @@ Excel, Thường trực); gõ chữ thường, thừa gạch chéo cuối hay đ
 | Chỉ đạo đã gửi / Chỉ đạo Thường trực | `/Chi-dao-da-gui`, `/Chi-dao-Thuong-truc` |
 | Rà soát phân loại | `/Ra-soat-phan-loai` |
 | Nhiệm vụ quý BTV | `/Tong-quan-quy`, `/Danh-muc-quy`, `/Cap-nhat-tuan`, `/Bao-cao-quy`, `/Quan-ly-danh-muc-quy` |
-| Quản trị và từng thẻ | `/Quan-tri`, `/Quan-tri/Tai-khoan`, `/Quan-tri/Cong-thong-tin` (v3.39), `/Quan-tri/Phan-cong-phu-trach`, `/Quan-tri/Nguong-canh-bao`… |
+| Quản trị và từng thẻ | `/Quan-tri`, `/Quan-tri/Tai-khoan`, `/Quan-tri/Cong-thong-tin` (v3.39), `/Quan-tri/Giay-phep` (v3.40), `/Quan-tri/Phan-cong-phu-trach`, `/Quan-tri/Nguong-canh-bao`… |
 | Cá nhân / Trợ giúp | `/Ca-nhan`, `/Tro-giup` |
 | Chi tiết một nhiệm vụ (mở ở màn nào thì theo màn đó) | `/<chức năng>/<mã việc>`, ví dụ `/Nhiem-vu/NV-9601`, `/Tong-quan/NV-9601` |
 
