@@ -52,6 +52,10 @@ test('Khách: nhãn trên dải, menu như tài khoản chỉ xem (không Giao v
   assert.deepEqual(menu.slice(0, 4), ['navTongQuan', 'navKl', 'navTheoVanBan', 'navBaoCao']);
   for (const id of ['navDieuHanh', 'navGiaoViec', 'navDaGiao', 'navQuanTri', 'navNqCapNhat', 'navNqQuanLy']) assert.ok(!menu.includes(id), id);
   assert.ok(menu.includes('navNqTongQuan') && menu.includes('navNqDanhMuc') && menu.includes('navNqBaoCao'), 'các màn xem của Nhiệm vụ quý');
+  // v3.39 (X-7): khung cổng thông tin — Trợ giúp là mục cuối thanh menu của khách, không thuộc nhóm nào; tài khoản chỉ xem (đã đăng nhập) không có mục này.
+  const cuoi = menuCuaVai(khach, { nvq: {} }).at(-1);
+  assert.deepEqual([cuoi.id, cuoi.action, cuoi.nhom, cuoi.duoi], ['navTroGiup', 'openTroGiup', '', undefined]);
+  assert.ok(!menuCuaVai({ role_group: 'A3', chi_xem: true }, { nvq: {} }).some((m) => m.id === 'navTroGiup'));
 });
 
 test('Tài khoản khách: tên dành riêng không tạo được ở Quản trị, không nằm trong danh sách tài khoản; tên người xuất của khách', () => {
@@ -76,10 +80,23 @@ test('index.html: khoá nhớ "cổng đang mở" trong đoạn mã đầu trang
   assert.match(html, /id="dnVeXem" class="dn-xem hidden"><a id="dnXemKhach"/);
 });
 
+test('index.html: khung cổng thông tin (X-7) — băng nhận diện, chỗ đặt thanh menu ngang và ô tìm, dòng tiện ích, chân trang; thứ tự cụm phải của dải giữ nguyên', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<div class="kc-ten"><span>Tỉnh ủy Cao Bằng · Văn phòng Tỉnh ủy<\/span><b>Hệ thống quản trị nhiệm vụ theo kết quả<\/b><\/div>/);
+  assert.match(html, /<div class="kc-vao">\s*<button type="button" id="khachDangNhap"[\s\S]*?Đăng nhập<\/button>\s*<span>Dành cho cán bộ Văn phòng Tỉnh ủy<\/span>/);
+  assert.match(html, /<div class="kc-thanh">\s*<nav id="mainNav" class="menu"[^>]*><\/nav>\s*<div id="kcTim" class="kc-tim"><\/div>\s*<\/div>/);
+  assert.match(html, /<main class="trang">\s*(<!--[\s\S]*?-->\s*)?<div id="kcTienIch" class="kc-tien-ich"><\/div>/);
+  assert.match(html, /<footer id="kcChan" class="kc-chan">[\s\S]*?Văn phòng Tỉnh ủy Cao Bằng[\s\S]*?id="kcPhienBan"/);
+  const phai = html.slice(html.indexOf('<div class="phai">'), html.indexOf('</header>'));
+  const viTri = ['class="tim-nhanh"', 'class="nguoi"', 'class="banh-rang"', 'class="kc-vao"'].map((x) => phai.indexOf(x));
+  assert.ok(viTri.every((v, i) => v > -1 && (i === 0 || v > viTri[i - 1])), 'Tìm → tên người dùng → bánh răng → nút Đăng nhập của khách');
+});
+
 test('Trợ giúp: khách và tài khoản chỉ xem có phần riêng, không hiện hướng dẫn của chuyên viên; các vai khác như cũ', () => {
   const khach = troGiupHtml('A3', { role_group: 'A3', chi_xem: true, khach: true });
   assert.match(khach, /Xem không cần đăng nhập/); assert.match(khach, /bấm <b>Đăng nhập<\/b>/);
-  for (const cu of ['Việc của tôi', 'Chuông', 'Mật khẩu', 'Đăng xuất']) assert.ok(!khach.includes(cu), `khách không thấy "${cu}"`);
+  for (const cu of ['Việc của tôi', 'Chuông', 'Mật khẩu', 'Đăng xuất', 'Bánh răng']) assert.ok(!khach.includes(cu), `khách không thấy "${cu}"`);
+  assert.match(khach, /<b>Ô tìm<\/b>/); assert.match(khach, /<b>Kiểu giao diện<\/b>/);
   const xem = troGiupHtml('A3', { role_group: 'A3', chi_xem: true });
   assert.match(xem, /Tài khoản chỉ xem/); assert.ok(!xem.includes('Việc của tôi')); assert.match(xem, /Mật khẩu/, 'tài khoản chỉ xem vẫn có phần chung');
   assert.match(troGiupHtml('A3', { role_group: 'A3' }), /Việc của tôi/);

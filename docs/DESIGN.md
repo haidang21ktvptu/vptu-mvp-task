@@ -119,6 +119,30 @@ Nhãn viết hoa chữ đầu, **không viết hoa toàn bộ** (trừ tên cơ 
 - **Vùng nội dung** lề 26px trên, 32px hai bên, 64px dưới; giãn hết bề rộng còn lại (bảng, ma trận cần chỗ); khối chữ đọc dài giới hạn 78ch.
 - **Trang đăng nhập** (điểm nhấn duy nhất): ảnh thác Bản Giốc toàn nền (`public/brand/ban-gioc.jpg`) + hai lớp phủ + ba lớp núi SVG + vệt vàng; trên ảnh chỉ có biểu trưng, dòng cơ quan chữ nhỏ và tên hệ thống; thẻ đăng nhập 440px nổi bên phải (cách mép 120px, ≤ 1200px cách 48px); chân trang ghi đầu mối hỗ trợ. Không số liệu hay nội dung nội bộ trên ảnh. Điện thoại: ảnh thành dải 220px trên cùng, thẻ rộng hết chiều ngang.
 
+**Khung cổng thông tin (chế độ khách, v3.39 — chủ dự án chọn phương án A ngày 9/12/2026, CAU-HOI X-7).** Ở chế độ khách (mục 18) khung trình bày theo cách bố trí của cổng thông tin cơ quan nhà nước, cơ quan đảng; các màn bên trong giữ nguyên. Tài khoản đã đăng nhập, kể cả tài khoản chỉ xem, vẫn dùng khung ứng dụng ở trên.
+```
+┌───────────────────────────────────────────────────────────────────┐
+│▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ vạch son 3px ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔│
+│ [biểu trưng] TỈNH ỦY CAO BẰNG · VĂN PHÒNG TỈNH ỦY     [Đăng nhập]  │  băng nhận diện, nền mặt thẻ
+│              Hệ thống quản trị nhiệm vụ theo kết quả  Dành cho …   │
+├───────────────────────────────────────────────────────────────────┤
+│ ⌂ Tổng quan  Toàn bộ nhiệm vụ  Theo văn bản  Báo cáo               │  thanh menu ngang, màu thanh bên
+│   Nhiệm vụ quý BTV ▾  Trợ giúp                        [Tìm …     ] │
+├───────────────────────────────────────────────────────────────────┤
+│ Cao Bằng, ngày … tháng … năm …                [⚙ Kiểu giao diện ▾] │  dòng tiện ích
+│ Tiêu đề trang, nội dung màn (giữ nguyên)                           │
+├───────────────────────────────────────────────────────────────────┤
+│ [biểu trưng] VĂN PHÒNG TỈNH ỦY CAO BẰNG   Hỗ trợ kỹ thuật …   Bản … │  chân trang, nền --ben-cuoi
+└───────────────────────────────────────────────────────────────────┘
+```
+- **Băng nhận diện**: nền mặt thẻ, vạch son trên cùng; biểu trưng 92×58px không ô nền (nền tối: ô nền trắng); dòng cơ quan chữ có chân, in hoa, `--chu-bang`; tên hệ thống Lexend `--chu-trang`, màu `--navy` (601–900px: `--chu-khoi`, biểu trưng 76×48px); bên phải là nút **Đăng nhập** (nút chính cao 44px, có biểu tượng) và dòng "Dành cho cán bộ Văn phòng Tỉnh ủy". Không ô tên người dùng, không chuông.
+- **Thanh menu ngang**: nền `--ben-nen`, mỗi mục cao 48px, chữ `--chu-than` đậm 600, không dính đầu trang (bảng có hàng tiêu đề dính riêng). Mục đang chọn: nền `--ben-chon`, vạch 3px `--ben-chon-icon` ở chân; dấu chọn trượt ngang (mục 7). Mục đầu có biểu tượng ngôi nhà. Nhóm **Nhiệm vụ quý BTV** là mục thả xuống: hộp nền `--ben-cuoi` ngay dưới mục; bấm ra ngoài, bấm Esc hoặc chọn xong thì đóng; đang ở một màn của nhóm thì nút nhóm sáng. **Trợ giúp** là mục cuối. Ô tìm ở cuối thanh, rộng tối đa 272px, co theo chỗ còn lại; 601–900px ô tìm nằm một hàng riêng, rộng hết thanh; ≤ 1200px mỗi mục lề ngang 12px (trên đó 16px).
+- **Dòng tiện ích** đầu vùng nội dung: dòng ngày theo thể thức bên trái; nút **Kiểu giao diện** (bánh răng kèm chữ, cao 36px) bên phải. Lề nội dung 12px trên, 32px hai bên (≤ 900px: 16px), 48px dưới.
+- **Chân trang** nền `--ben-cuoi`, chữ trắng: biểu trưng trong ô trắng, tên cơ quan (chữ có chân, in hoa), tên hệ thống; đầu mối hỗ trợ kỹ thuật; câu "Chế độ xem không cần đăng nhập: chỉ xem, không sửa được dữ liệu." và phiên bản. Địa chỉ, điện thoại, thư điện tử chỉ ghi khi Văn phòng cung cấp.
+- **≤ 600px**: thanh đầu 56px màu menu như ứng dụng (☰, biểu trưng, tên cơ quan hai dòng, nút Đăng nhập không biểu tượng); ô tìm luôn hiện ngay dưới thanh, cạnh đó là nút Kiểu giao diện dạng biểu tượng; menu là ngăn kéo (Trợ giúp tách bằng một vạch mảnh), thanh dưới giữ nguyên; chân trang chừa 84px cho thanh dưới.
+- **Bản in**: giữ băng nhận diện và dòng ngày; bỏ thanh menu, ô tìm, nút, chân trang.
+- Mã: phần tử `.kc-*` ở `index.html`; kiểu dáng ở `styles/khung-cong.css`, mọi quy tắc đổi khung bắt đầu bằng `body.khach`; `shell/khung-cong.js` chuyển ô tìm, dòng ngày, bánh răng sang chỗ mới (vào, ra chế độ khách luôn kèm tải lại trang).
+
 **Bốn mốc bề rộng (v3.36).** Mọi thay đổi bố cục theo bề rộng cửa sổ chỉ xảy ra ở bốn mốc 600 / 900 / 1200 / 1600px:
 
 | Bề rộng cửa sổ | Thiết bị điển hình | Khung | Nội dung |
@@ -432,10 +456,10 @@ Kiểm ở cỡ chữ lớn (27/11, CHANGELOG mục 110). Lãnh đạo (Thườn
 
 ## 18. Cổng thông tin (chế độ khách) và tài khoản chỉ xem (v3.38, v3.39 — chủ dự án duyệt 8/12/2026, CAU-HOI nhóm X)
 
-**Chế độ khách** (v3.39, cổng thông tin đang mở, chưa đăng nhập) dùng đúng khung ứng dụng và các màn của tài khoản chỉ xem, không có trang riêng:
+**Chế độ khách** (v3.39, cổng thông tin đang mở, chưa đăng nhập) dùng các màn của tài khoản chỉ xem, đặt trong **khung cổng thông tin** (mục 4; chủ dự án chọn phương án A ngày 9/12/2026, CAU-HOI X-7), không có trang riêng:
 
-1. Dải đầu: tên "Khách", dòng chức danh "Xem không cần đăng nhập"; cuối cụm phải, sau bánh răng, có nút **Đăng nhập** (nút chính `.nut.chinh.nut-khach`, cao bằng nút biểu tượng trên dải: 40px, điện thoại 36px). Không có chuông thông báo; thứ tự Tìm, tên, bánh răng giữ nguyên.
-2. Menu bánh răng: Trợ giúp, nhóm Kiểu giao diện (nhớ theo máy), Đăng nhập. Không có Hồ sơ cá nhân, Đổi mật khẩu, Thông báo, Đăng xuất.
+1. Khung: băng nhận diện, thanh menu ngang, dòng tiện ích, chân trang như mục 4. Nút **Đăng nhập** (`.nut.chinh.nut-khach`) nằm trên băng nhận diện, cao 44px, kèm dòng "Dành cho cán bộ Văn phòng Tỉnh ủy"; điện thoại: trên thanh đầu, cao 36px. Không ô tên "Khách", không chuông thông báo.
+2. Nút **Kiểu giao diện** (bánh răng của khách) chỉ mở nhóm Kiểu giao diện: Thanh lịch, Trang nghiêm, Nền tối, Cỡ chữ lớn, Hiệu ứng chuyển động (nhớ theo máy). **Trợ giúp** là một mục của thanh menu. Không có Hồ sơ cá nhân, Đổi mật khẩu, Thông báo, Đăng xuất.
 3. Phụ đề các màn ghi "xem không cần đăng nhập" ở chỗ tài khoản chỉ xem ghi "tài khoản chỉ xem".
 4. Màn đăng nhập: khi cổng mở, dưới dòng ghi chú cuối thẻ có liên kết **"Xem nhiệm vụ không cần đăng nhập"** (chữ thường, gạch chân, căn giữa).
 5. Máy lần trước đã thấy cổng mở thì lúc tải trang hiện màn chờ (mục 7) thay cho màn đăng nhập trong lúc xin mã của khách; lần đầu thì màn đăng nhập hiện trước rồi chuyển.
