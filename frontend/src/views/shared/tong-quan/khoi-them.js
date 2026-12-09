@@ -5,6 +5,7 @@ import { escapeHtml } from '../../../lib/dom.js';
 import { mo, dauKhoi, nhomNut, thuoc } from './template.js';
 import { tenMuc } from '../../../lib/kl/nhan.js';
 import { thieuNganh, chuThieuNganh } from '../../../lib/kl/tong-quan-lanh-dao.js';   // v3.26: cùng câu với khối 3
+import { TEN_DON_VI } from '../../../lib/don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
 
 const pillsXh = (d, cach) => [[d.ddb, 'ddb'], [d.do, 'do']].filter(([n]) => n).map(([n, lop]) => [n, lop, tenMuc(lop)])   // v3.29: ghi bằng nghĩa
   .map(([n, lop, ten]) => `<button type="button" class="muc-tq ${lop}" title="${n} nhiệm vụ ${ten}" ${mo({ t: 'xh', cach, ma: d.ma, ten: d.ten, m: lop })}>${n}<span class="sr"> nhiệm vụ ${ten}</span></button>`).join('')
@@ -16,7 +17,7 @@ export function xepHangHtml(ds, cach, k) {
   const dong = (d) => `<tr><td class="c-ten"><button type="button" class="ten-bam" ${mo({ t: 'xh', cach, ma: d.ma, ten: ten(d) })}><b>${escapeHtml(ten(d))}</b><small><span class="chi-dt">${d.xong} hoàn thành, ${d.dangMo} đang làm</span></small></button></td>
     <td class="so" data-n="Tổng">${d.giao}</td><td class="so" data-n="Hoàn thành">${d.xong}</td><td data-n="Đúng hạn">${thuoc(d.tyLe)}</td><td class="so" data-n="Đang làm">${d.dangMo}</td>
     <td data-n="Cảnh báo"><span class="canh-tq">${pillsXh(d, cach)}</span></td></tr>`;
-  const phu = `Nhiều việc quá hạn trước; giao, hoàn thành và đúng hạn tính ${k.trong}; đang làm, quá hạn tính đến hôm nay.${cach === 'dv' ? ' Xếp theo cơ quan, đơn vị đã trình nội dung dẫn tới nhiệm vụ; việc không ghi cơ quan, đơn vị trình tính cho Văn phòng Tỉnh ủy.' : ''}`;
+  const phu = `Nhiều việc quá hạn trước; giao, hoàn thành và đúng hạn tính ${k.trong}; đang làm, quá hạn tính đến hôm nay.${cach === 'dv' ? ' Xếp theo cơ quan, đơn vị đã trình nội dung dẫn tới nhiệm vụ; việc không ghi cơ quan, đơn vị trình tính cho ' + TEN_DON_VI + '.' : ''}`;
   return `<article class="the-bd n7" id="tqXepHang">${dauKhoi(4, 'Xếp hạng thực hiện', phu,
     nhomNut('tqXh', 'cach', [['dv', 'Theo cơ quan/đơn vị trình'], ['tt', 'Theo đồng chí Thường trực chỉ đạo']], cach, 'Xếp hạng theo'))}
     ${ds.length ? `<div class="cuon-ngang"><table class="bang-tq"><thead><tr><th>${cot}</th><th class="so">Giao</th><th class="so">Hoàn thành</th><th>Đúng hạn</th><th class="so">Đang làm</th><th>Quá hạn</th></tr></thead>

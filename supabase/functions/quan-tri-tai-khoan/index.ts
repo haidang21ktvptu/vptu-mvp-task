@@ -17,6 +17,11 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const EMAIL_DOMAIN = 'vptu.caobang.local';
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
+// v3.40 (bản sản phẩm cho đơn vị khác — docs/BO-CAI.md): dự án Supabase tạo mới chỉ có khoá kiểu mới (publishable / secret); Supabase đặt chúng ở biến
+// SUPABASE_PUBLISHABLE_KEYS / SUPABASE_SECRET_KEYS (JSON { "default": "…" }). Dự án đang chạy có SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY thì dùng như trước.
+const khoaMoi = (bien: string): string => { try { return String(JSON.parse(Deno.env.get(bien) || '{}')?.default || ''); } catch { return ''; } };
+const khoaCongKhai = (): string => Deno.env.get('SUPABASE_ANON_KEY') || khoaMoi('SUPABASE_PUBLISHABLE_KEYS');
+const khoaDichVu = (): string => Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || khoaMoi('SUPABASE_SECRET_KEYS');
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const loi = (message: string, status = 400) => json({ ok: false, error: message }, status);
 
@@ -123,13 +128,13 @@ Deno.serve(async (req) => {
   if (!auth.startsWith('Bearer ')) return loi('Chưa đăng nhập.', 401);
 
   // 1. Người gọi: JWT của họ → RPC me_quan_tri_he_thong (RLS/hàm SQL là chốt, không tin frontend)
-  const nguoiGoi = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+  const nguoiGoi = createClient(url, khoaCongKhai(), { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
   const { data: me, error: eMe } = await nguoiGoi.auth.getUser();
   if (eMe || !me?.user) return loi('Phiên không hợp lệ.', 401);
   const { data: laQtht, error: eQt } = await nguoiGoi.rpc('me_quan_tri_he_thong');
   if (eQt || laQtht !== true) return loi('Chỉ người có quyền quản trị hệ thống mới được thực hiện.', 403);
 
-  const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  const admin = createClient(url, khoaDichVu(), { auth: { persistSession: false } });
   const ghiNhatKy = (hanh_dong: string, doi_tuong: string, chi_tiet: Record<string, unknown> = {}) =>
     admin.from('nhat_ky_he_thong').insert({ nguoi: me.user.id, hanh_dong, doi_tuong, chi_tiet });
 

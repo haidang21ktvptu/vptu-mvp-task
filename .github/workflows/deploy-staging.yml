@@ -111,7 +111,7 @@ jobs:
           supabase functions deploy quan-tri-tai-khoan --project-ref "$STAGING_REF" --use-api
           supabase functions deploy cong-thong-tin --project-ref "$STAGING_REF" --use-api --no-verify-jwt   # v3.39 (0147): cổng thông tin — hàm công khai (gọi bằng khoá anon, không cần phiên)
           supabase functions deploy tro-ly-ai --project-ref "$STAGING_REF" --use-api
-          supabase functions deploy bo-cai-uy-quyen --project-ref "$STAGING_REF" --use-api --no-verify-jwt   # bộ cài đợt 0 (docs/BO-CAI.md): hàm công khai, CHỈ staging; secrets đặt tay
+          supabase functions deploy bo-cai-uy-quyen --project-ref "$STAGING_REF" --use-api --no-verify-jwt   # bộ cài (docs/BO-CAI.md): hàm công khai của giấy phép; secrets đặt tay
 
   # RLS bằng token thật trên staging (7 lượt đăng nhập, dưới giới hạn 30 lượt/5 phút/IP), sau khi migration
   # đã áp. Chạy song song với build; không chặn deploy. Cùng nhóm concurrency với job e2e của ci.yml để không

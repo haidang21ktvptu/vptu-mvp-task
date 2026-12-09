@@ -6,6 +6,7 @@
 // hoàn thành trong kỳ có kết quả Đúng hạn / việc hoàn thành trong kỳ xét được đúng hạn (có hạn và ngày hoàn thành — ket_qua DUNG_HAN | TRE).
 import { boSoThuTu } from './nhan.js';
 import { homNayVN, soNgay } from './ngay.js';
+import { TEN_DON_VI } from '../don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
 
 const SO_LA_MA = ['I', 'II', 'III', 'IV'];
 const pad = (n) => String(n).padStart(2, '0');
@@ -83,7 +84,7 @@ export function theoThang(rows, homNay) {
 // Cách gom theo vai: A0 theo đơn vị chủ trì (mọi việc trong Văn phòng gộp một dòng), A1 theo phòng, A2 theo cán bộ chủ trì — việc phòng chủ
 // trì chưa giao cán bộ gom một dòng; việc đơn vị khác chủ trì (phòng chỉ theo dõi) gom theo đơn vị đó.
 export function khoaNhom(vai, tenPhong = {}, phongToi = null) {
-  if (vai === 'A0') return (r) => (r.owner_trong_van_phong ? ['VAN_PHONG', 'Văn phòng Tỉnh ủy', null] : [r.owner_don_vi_ma || '', boSoThuTu(r.owner_don_vi_ten) || 'Chưa xác định', r.owner_don_vi_ma || '']);
+  if (vai === 'A0') return (r) => (r.owner_trong_van_phong ? ['VAN_PHONG', TEN_DON_VI, null] : [r.owner_don_vi_ma || '', boSoThuTu(r.owner_don_vi_ten) || 'Chưa xác định', r.owner_don_vi_ma || '']);
   if (vai === 'A2') {
     return (r) => (r.owner_tai_khoan ? [r.owner_tai_khoan, r.owner_tai_khoan_ten || 'Cán bộ', null]
       : r.owner_phong && r.owner_phong === phongToi ? ['PHONG', 'Phòng, chưa giao cán bộ', null]

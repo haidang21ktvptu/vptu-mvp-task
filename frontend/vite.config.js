@@ -5,6 +5,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DS_TEP } from './src/lib/tuyen.js';
 import { chinhSachNoiDung, doanScriptNoiTuyen } from './src/lib/csp.js';
+import { MAC_DINH_DON_VI } from './src/lib/don-vi-mac-dinh.js';
+
+// v3.40 (docs/BO-CAI.md đợt 2): tên đơn vị, danh sách phòng của bản build. Đặt mặc định vào process.env TRƯỚC khi Vite đọc biến môi trường để
+// index.html (%VITE_DV_…%) và mã (import.meta.env.VITE_DV_…) cùng một giá trị; bản sản phẩm đặt sẵn các biến này lúc dựng.
+for (const [k, v] of Object.entries(MAC_DINH_DON_VI)) process.env[k] ??= v;
+// Bản sản phẩm cho đơn vị khác (BAN_SAN_PHAM=1 — scripts/san-pham): trang nạp tệp cau-hinh.js do bộ cài ghi (máy chủ dữ liệu, tên đơn vị, danh sách phòng,
+// mã cài đặt) trước mã của ứng dụng; src/lib/cau-hinh-chay.js chỉ đọc tệp đó khi có cờ này.
+const BAN_SAN_PHAM = process.env.BAN_SAN_PHAM === '1';
+if (BAN_SAN_PHAM) process.env.VITE_BAN_SAN_PHAM = '1';
 
 // GitHub Pages phục vụ ở https://<user>.github.io/vptu-mvp-task/ nên mọi đường dẫn
 // tài nguyên phải có tiền tố /vptu-mvp-task/. Đổi bằng BASE_PATH khi cần (ví dụ "/").
@@ -20,7 +29,7 @@ const bam = (s) => createHash('sha256').update(s, 'utf8').digest('base64');
 const META = '<meta charset="UTF-8">';
 // supabaseUrl: VITE_SUPABASE_URL của bản build (biến môi trường của CI / deploy, hoặc frontend/.env — loadEnv đọc cả hai). Thiếu địa chỉ hay thiếu thẻ
 // charset thì dừng build: bản có connect-src 'self' chặn mọi lời gọi tới máy chủ dữ liệu (lỗi lặng lẽ, khó thấy).
-const chinhSach = (supabaseUrl) => ({
+const chinhSach = (supabaseUrl, ketNoiThem = []) => ({
   name: 'vptu-chinh-sach-noi-dung',
   apply: 'build',
   transformIndexHtml: {
@@ -28,8 +37,21 @@ const chinhSach = (supabaseUrl) => ({
     handler(html) {
       if (!supabaseUrl) throw new Error('Thiếu VITE_SUPABASE_URL: chính sách nội dung cần địa chỉ máy chủ dữ liệu (biến môi trường hoặc frontend/.env).');
       if (!html.includes(META)) throw new Error(`index.html thiếu ${META} — không chèn được chính sách nội dung.`);
-      const csp = chinhSachNoiDung(supabaseUrl, { bamScript: doanScriptNoiTuyen(html).map(bam) });
+      const csp = chinhSachNoiDung(supabaseUrl, { bamScript: doanScriptNoiTuyen(html).map(bam), ketNoiThem });
       return html.replace(META, `${META}\n  <meta http-equiv="Content-Security-Policy" content="${csp}">`);
+    },
+  },
+});
+// Bản sản phẩm: thẻ nạp cau-hinh.js đặt ngay sau thẻ charset (mã cùng nguồn — chính sách nội dung cho phép; chạy trước mã dạng module của ứng dụng).
+// order 'post': chèn sau khi Vite đã xử lý trang, để Vite không tìm gói tệp này (tệp do bộ cài ghi lúc cài, không có lúc dựng).
+const napCauHinh = (base) => ({
+  name: 'vptu-nap-cau-hinh',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html) {
+      if (!html.includes(META)) throw new Error(`index.html thiếu ${META} — không chèn được thẻ nạp cau-hinh.js.`);
+      return html.replace(META, `${META}\n  <script src="${base}cau-hinh.js"></script>`);
     },
   },
 });
@@ -47,10 +69,11 @@ const tepDuongDan = (out) => ({
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, GOC, 'VITE_');
+  const base = process.env.BASE_PATH || '/vptu-mvp-task/';
   return {
-    base: process.env.BASE_PATH || '/vptu-mvp-task/',
+    base,
     build: { outDir: OUT, emptyOutDir: true },
-    plugins: [chinhSach(env.VITE_SUPABASE_URL), tepDuongDan(OUT)],
+    plugins: [...(BAN_SAN_PHAM ? [napCauHinh(base)] : []), chinhSach(env.VITE_SUPABASE_URL, String(env.VITE_GIAY_PHEP_MAY_CHU || '').split(',')), tepDuongDan(OUT)],   // bản sản phẩm: được gọi thêm máy chủ giấy phép
     server: { host: '127.0.0.1', port: 5173, strictPort: true },
     preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   };

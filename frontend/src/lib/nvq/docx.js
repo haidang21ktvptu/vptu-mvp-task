@@ -4,6 +4,7 @@
 // giãn dòng chính xác 20pt, trước 6pt; một dòng trống trước khối ký (trước 6pt, chính xác 19pt); khối ký 82,4 / 87 mm, 06 dòng trống (chính xác 17pt)
 // giữa chức vụ và họ tên; số trang giữa, trên, cỡ 14, từ trang 2. Phụ lục: mục mới khổ ngang, bảng có viền, cỡ 12. Đơn vị twip (1 mm ≈ 56,7; 1 pt = 20).
 import { zip, xmlChu } from '../xlsx.js';
+import { TEN_DON_VI_DAY_DU } from '../don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
 
 const enc = new TextEncoder();
 const FONT = 'Times New Roman';
@@ -100,7 +101,7 @@ export function taoDocx({ than, phuLuc = '', tieuDe: ten = 'Báo cáo' }) {
       + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
       + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'],
     ['docProps/core.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
-      + `xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${xmlChu(ten)}</dc:title><dc:creator>Văn phòng Tỉnh ủy Cao Bằng</dc:creator></cp:coreProperties>`],
+      + `xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${xmlChu(ten)}</dc:title><dc:creator>${xmlChu(TEN_DON_VI_DAY_DU)}</dc:creator></cp:coreProperties>`],
     ['word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
       + '<Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
       + '<Relationship Id="rIdH1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>'

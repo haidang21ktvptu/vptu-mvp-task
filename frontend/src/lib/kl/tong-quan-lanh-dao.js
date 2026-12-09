@@ -5,6 +5,7 @@
 import { laXong, laMo, mucMo, xongTrongKy, soLieuChinh, chuaRoNgayXong } from './tong-quan.js';
 import { mucTieuCua, mucTieuThat, khongThuocMucTieu, chuaGanMucTieu, mucTieuTheoNhom, khoiCuaDong, KHONG_THUOC } from './muc-tieu.js';
 import { boSoThuTu, nhanTheoNguong, tenMucHoa } from './nhan.js';
+import { TEN_DON_VI } from '../don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
 
 const tyLe = (a, b) => (b ? Math.round((a / b) * 100) : null);
 const pad = (n) => String(n).padStart(2, '0');
@@ -108,7 +109,7 @@ export const VP_KHOA = 'VP'; export const KHONG_TT = 'KHONG';
 export const khoaXepHang = (cach) => (cach === 'tt'
   ? (r) => (r.thuong_truc_chi_dao ? [r.thuong_truc_chi_dao, r.thuong_truc_chi_dao_ten || 'Đồng chí Thường trực'] : [KHONG_TT, 'Không ghi đồng chí Thường trực chỉ đạo'])
   : (r) => (r.co_quan_trinh && r.co_quan_trinh !== 'VAN_PHONG_TINH_UY' ? [r.co_quan_trinh, boSoThuTu(r.co_quan_trinh_ten) || r.co_quan_trinh]
-    : !r.co_quan_trinh && !r.owner_trong_van_phong && r.owner_don_vi_ma ? [r.owner_don_vi_ma, boSoThuTu(r.owner_don_vi_ten) || r.owner_don_vi_ma] : [VP_KHOA, 'Văn phòng Tỉnh ủy']));
+    : !r.co_quan_trinh && !r.owner_trong_van_phong && r.owner_don_vi_ma ? [r.owner_don_vi_ma, boSoThuTu(r.owner_don_vi_ten) || r.owner_don_vi_ma] : [VP_KHOA, TEN_DON_VI]));
 export function xepHang(rows, k, cach = 'dv') {
   const khoa = khoaXepHang(cach); const m = new Map();
   rows.forEach((r) => { const [ma, ten] = khoa(r); if (!m.has(ma)) m.set(ma, { ma, ten, rows: [] }); m.get(ma).rows.push(r); });

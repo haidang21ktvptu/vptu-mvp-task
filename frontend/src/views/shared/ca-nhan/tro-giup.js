@@ -1,6 +1,8 @@
 // Trang Trợ giúp: hướng dẫn ngắn theo vai (mở từ bánh răng). Nội dung tĩnh, tiếng Việt; phần chung cho mọi vai ở cuối.
 // v3.39: tài khoản chỉ xem (0144) và khách của cổng thông tin (0147) có phần riêng — không còn hiện hướng dẫn của chuyên viên.
 // v3.39 (X-7): cổng thông tin trình bày theo khung cổng (thanh menu ngang, nút Kiểu giao diện) — phần của khách viết theo khung đó.
+import { TEN_DON_VI } from '../../../lib/don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
+
 const CHUNG = `
   <h3>Dải nhận diện</h3>
   <ul><li><b>Tìm</b> (kính lúp): gõ mã việc (NV-…) hoặc vài từ trong nội dung, Enter để mở danh sách nhiệm vụ đã lọc.</li>
@@ -27,14 +29,14 @@ const THEO_VAI = {
     <li><b>Việc tôi đã giao</b>: việc mình giao hoặc nhập lên hệ thống, do cán bộ, phòng khác chủ trì theo dõi — xem tình hình để đôn đốc.</li></ul>`,
 };
 
-const CAC_MAN_XEM = `<li><b>Tổng quan</b>, <b>Toàn bộ nhiệm vụ</b>, <b>Theo văn bản</b>, <b>Báo cáo</b> và các màn xem của <b>Nhiệm vụ quý</b>: toàn bộ nhiệm vụ của Văn phòng Tỉnh ủy.</li>
+const CAC_MAN_XEM = `<li><b>Tổng quan</b>, <b>Toàn bộ nhiệm vụ</b>, <b>Theo văn bản</b>, <b>Báo cáo</b> và các màn xem của <b>Nhiệm vụ quý</b>: toàn bộ nhiệm vụ của ${TEN_DON_VI}.</li>
     <li>Bấm một nhiệm vụ để mở chi tiết: nội dung, hạn xử lý, tình trạng, lịch sử, ý kiến chỉ đạo, minh chứng và tệp đính kèm. Lọc, tìm, xuất Excel, in được như thường.</li>`;
 const CHI_XEM = `<h3>Tài khoản chỉ xem</h3>
   <ul>${CAC_MAN_XEM}
     <li>Tài khoản này không giao việc, không cập nhật, không nộp minh chứng, không chỉ đạo.</li></ul>`;
 const KHACH = `<h3>Xem không cần đăng nhập</h3>
   <ul>${CAC_MAN_XEM}
-    <li>Chế độ này chỉ để xem. Muốn giao việc, cập nhật tiến độ, nộp minh chứng: bấm <b>Đăng nhập</b> ở góc trên bên phải và dùng tài khoản do Văn phòng Tỉnh ủy cấp.</li></ul>
+    <li>Chế độ này chỉ để xem. Muốn giao việc, cập nhật tiến độ, nộp minh chứng: bấm <b>Đăng nhập</b> ở góc trên bên phải và dùng tài khoản do ${TEN_DON_VI} cấp.</li></ul>
   <h3>Tìm và kiểu giao diện</h3>
   <ul><li><b>Ô tìm</b>: gõ mã việc (NV-…) hoặc vài từ trong nội dung, Enter để mở danh sách nhiệm vụ đã lọc.</li>
   <li><b>Kiểu giao diện</b>: kiểu màu, nền tối, cỡ chữ lớn; máy nào nhớ theo máy đó.</li></ul>`;

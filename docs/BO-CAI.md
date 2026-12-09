@@ -1,6 +1,6 @@
 # Bộ cài cho đơn vị khác (`bo-cai/`)
 
-Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi ghi thiết kế, giới hạn và cách kiểm thử của bộ cài; mã nằm ở `bo-cai/`, hàm cấp phép ở `supabase/functions/bo-cai-uy-quyen/`, dây chuyền dựng ở `.github/workflows/bo-cai.yml`.
+Cập nhật: 9/12/2026 — **đợt 0 (bản thử) và đợt 1 (giấy phép) đã xong; đợt 2 đang làm**. Tài liệu này là nơi ghi thiết kế, giới hạn và cách kiểm thử của bộ cài; mã nằm ở `bo-cai/`, hàm cấp phép ở `supabase/functions/bo-cai-uy-quyen/`, dây chuyền dựng ở `.github/workflows/bo-cai.yml`.
 
 ## 1. Yêu cầu và quyết định của chủ dự án (9/12/2026)
 
@@ -14,9 +14,9 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
 
 | Đợt | Nội dung | Tình trạng |
 |---|---|---|
-| 0 | Bản thử bộ cài: màn thông tin, kiểm tra trước, đăng ký và cấp quyền trong cửa sổ, tạo một dự án Supabase **trống** và một **trang thử** trên Cloudflare; đo số thao tác thật. Chỉ dùng staging của hệ thống gốc. | Đang làm |
-| 1 | Giấy phép trên hệ thống gốc: migration 0148, Quản trị › Giấy phép (cấp mã, khoá, mở, gia hạn, hạn dùng, nhật ký), hàm kiểm mã chính thức. Production cần câu đồng ý của chủ dự án trong phiên. | Chưa làm |
-| 2 | Bản sản phẩm: tên đơn vị, biểu trưng, địa danh lấy từ cấu hình; gói gồm cơ sở dữ liệu, hàm, giao diện dựng sẵn và mã nguồn đầy đủ. | Chưa làm |
+| 0 | Bản thử bộ cài: màn thông tin, kiểm tra trước, đăng ký và cấp quyền trong cửa sổ, tạo một dự án Supabase **trống** và một **trang thử** trên Cloudflare; đo số thao tác thật. Chỉ dùng staging của hệ thống gốc. | Xong (PR #238; chưa thử trên máy thật) |
+| 1 | Giấy phép trên hệ thống gốc: migration 0148, Quản trị › Giấy phép (cấp mã, khoá, mở, gia hạn, cho cài lại, hạn dùng, nhật ký), hàm kiểm mã chính thức (mục 10). Production cần câu đồng ý của chủ dự án trong phiên. | Xong ở v3.40.0 (staging); production chờ phát hành |
+| 2 | Bản sản phẩm: tên đơn vị, danh sách phòng, địa danh lấy từ cấu hình (2a, mục 11); gói gồm cơ sở dữ liệu, hàm, giao diện dựng sẵn và mã nguồn đầy đủ (2b). | 2a xong ở v3.40.0; 2b đang làm |
 | 3 | Bộ cài hoàn chỉnh: áp cơ sở dữ liệu, triển khai hàm, đưa giao diện thật lên, tạo tài khoản quản trị, kiểm mã định kỳ, phiếu bàn giao, khôi phục dự án bị tạm dừng. | Chưa làm |
 | 4 | Hoàn thiện: cập nhật phiên bản, sao lưu, hướng dẫn sử dụng, thử trên máy sạch, phát hành. | Chưa làm |
 
@@ -45,8 +45,8 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
 ## 5. An toàn thông tin
 
 - Bộ cài **không đọc mật khẩu**, không bấm thay nút đăng ký hay nút đồng ý. Người dùng thao tác trên trang thật của nền tảng; bộ cài chỉ mở đúng trang và điền sẵn địa chỉ thư vào ô thư.
-- Không khoá bí mật nào nằm trong mã nguồn hay trong `Setup-HTQTNV.exe`. Mã khách và khoá bí mật của ứng dụng uỷ quyền, danh sách mã kích hoạt thử là secrets của Edge Function (chủ dự án tự đặt): `BO_CAI_SUPABASE_CLIENT_ID`, `BO_CAI_SUPABASE_CLIENT_SECRET`, `BO_CAI_MA_THU`.
-- Hàm `bo-cai-uy-quyen` không đọc, không ghi cơ sở dữ liệu của hệ thống gốc, không lưu và không ghi nhật ký mã nào; có giới hạn số lượt theo địa chỉ gọi; so mã kích hoạt qua mã băm.
+- Không khoá bí mật nào nằm trong mã nguồn hay trong `Setup-HTQTNV.exe`. Mã khách và khoá bí mật của ứng dụng uỷ quyền là secrets của Edge Function (chủ dự án tự đặt): `BO_CAI_SUPABASE_CLIENT_ID`, `BO_CAI_SUPABASE_CLIENT_SECRET`. Mã kích hoạt nằm ở bảng `giay_phep` của hệ thống gốc (từ v3.40; danh sách mã thử `BO_CAI_MA_THU` của đợt 0 đã bỏ).
+- Hàm `bo-cai-uy-quyen` chỉ gọi ba hàm `gp_may_chu_*` của cơ sở dữ liệu gốc (kiểm mã, kích hoạt, hỏi lại), không đọc bảng nào khác; không lưu và không ghi nhật ký mã truy cập nào của đơn vị; có giới hạn số lượt và số lần sai mã theo địa chỉ gọi.
 - Trên máy đơn vị: mã kích hoạt, mã truy cập Supabase, mật khẩu cơ sở dữ liệu nằm trong `bi-mat.bin`, mã hoá bằng kho khoá của Windows (chỉ tài khoản Windows đó giải được); máy không mã hoá được thì chỉ giữ trong bộ nhớ. Nhật ký `nhat-ky.txt` đi qua bộ che khoá.
 - Cửa sổ bộ cài: `contextIsolation`, `sandbox`, không `nodeIntegration`; màn hình chỉ gọi được các việc có trong danh sách của `ipc.cjs`. Khung nền tảng dùng vùng lưu riêng, từ chối mọi quyền (máy ảnh, vị trí…), không cho tải tệp.
 - wrangler chạy trong môi trường riêng (thư mục nhà và thư mục cấu hình của bộ cài), không đọc khoá Cloudflare có sẵn trên máy, không gửi số liệu sử dụng.
@@ -75,10 +75,27 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
 - Tự kiểm ghi `bao-cao.json`, ảnh chụp, nhật ký. Hai mục bắt buộc: màn hình tải được và có cầu nối; công cụ đi kèm giải nén và chạy được. Các mục còn lại (trang nền tảng trong khung, địa chỉ đồng ý của wrangler, cổng nội bộ nhận địa chỉ chuyển về, mạng) chỉ ghi nhận vì phụ thuộc nền tảng. Bước cuối của workflow in ảnh chụp bản nhỏ ra nhật ký (base64) để xem được mà không cần tải tệp đính kèm.
 - `ci.yml` coi `bo-cai/` là "không ảnh hưởng app" (`.github/scripts/phan-loai.sh`): PR chỉ sửa bộ cài không chạy build giao diện, RLS, e2e.
 - Trên máy lập trình (không cần Docker): `cd bo-cai && npm install && npm test && npm run lint`; chạy thử cửa sổ bằng `npm start` (cần cài wrangler vào `bo-cai/cong-cu` bằng `npm install` ở thư mục đó).
-- Hàm `bo-cai-uy-quyen` chỉ triển khai lên **staging** (`deploy-staging.yml`, `--no-verify-jwt`); `deno check` trong `ci.yml`.
+- Hàm `bo-cai-uy-quyen` triển khai lên staging (`deploy-staging.yml`) và, từ v3.40, lên production khi phát hành (`deploy-prod.yml`), đều với `--no-verify-jwt`; `deno check` trong `ci.yml`.
 
-## 9. Việc của chủ dự án để chạy thử đợt 0
+## 9. Việc chỉ chủ dự án làm được
 
-1. Tạo ứng dụng uỷ quyền (OAuth app) trong tổ chức Supabase của mình (Organization settings › OAuth Apps), địa chỉ chuyển về `http://localhost:54621/uy-quyen-supabase`; quyền cần cho đợt 0: Organizations (đọc), Projects (đọc, ghi).
-2. Đặt ba secrets cho hàm `bo-cai-uy-quyen` trên dự án staging.
-3. Tải `Setup-HTQTNV.exe`, chạy trên máy Windows với một hộp thư mới; gửi lại báo cáo (nút "Sao chép báo cáo") và số thao tác đã làm.
+1. Tạo ứng dụng uỷ quyền (OAuth app) trong tổ chức Supabase của mình (Organization settings › OAuth Apps), địa chỉ chuyển về `http://localhost:54621/uy-quyen-supabase`. Quyền dự kiến cho bộ cài hoàn chỉnh (chốt lại ở đợt 3 theo tài liệu của Supabase): Organizations (đọc), Projects (đọc, ghi), Database (đọc, ghi), Edge Functions (đọc, ghi), Secrets (đọc, ghi), Auth (đọc, ghi).
+2. Đặt hai secrets `BO_CAI_SUPABASE_CLIENT_ID`, `BO_CAI_SUPABASE_CLIENT_SECRET` cho hàm `bo-cai-uy-quyen` (staging để thử; production khi dùng thật).
+3. Phát hành v3.40 lên production (câu đồng ý áp 0148 trong phiên, đẩy thẻ, duyệt triển khai) để giấy phép và hàm cấp phép có ở hệ thống thật.
+4. Chạy `Setup-HTQTNV.exe` trên một máy Windows với một hộp thư mới; gửi lại báo cáo (nút "Sao chép báo cáo") và số thao tác đã làm.
+
+## 10. Giấy phép (đợt 1 — v3.40, migration 0148, SPEC mục 12)
+
+- Bảng `giay_phep` của hệ thống gốc: mã kích hoạt (`HTQT-XXXXX-XXXXX-XXXXX-XXXXX`), tên đơn vị, hạn dùng (trống là không thời hạn), khoá / lý do khoá, mã cài đặt (gắn với một lần cài), thông tin lần cài, lần hỏi lại gần nhất. Chỉ quản trị hệ thống đọc; ghi qua hàm `gp_cap`, `gp_khoa`, `gp_mo`, `gp_gia_han`, `gp_dat_lai` (lý do bắt buộc, ghi nhật ký hệ thống). Màn Quản trị › Giấy phép.
+- Hàm `bo-cai-uy-quyen` (công khai) nhận: `kiem-ma` (bộ cài kiểm mã trước khi cài), `kich-hoat` (gắn mã với lần cài, trả mã cài đặt; gọi lại với đúng mã cài đặt để báo địa chỉ sau khi cài xong), `kiem-tra` (hệ thống đã cài hỏi lại bằng mã cài đặt), `cau-hinh` / `doi-ma` / `lam-moi` (cấp quyền Supabase cho bộ cài, cần mã kích hoạt còn hiệu lực).
+- Một mã, một lần cài. Cài lại phải được quản trị bấm **Cho cài lại**; mã cài đặt cũ mất hiệu lực.
+- Hệ thống đã cài hỏi lại mỗi lần mở (kết quả tốt dùng lại 12 giờ). Bị khoá, hết hạn: dừng ở trang thông báo, dữ liệu giữ nguyên. Không liên lạc được với máy chủ giấy phép: vẫn dùng tiếp; trình duyệt đã từng hỏi được thì tối đa 14 ngày.
+- **Giới hạn phải nói rõ với chủ dự án**: việc kiểm nằm ở giao diện của bản đã cài. Đơn vị được bàn giao trọn (mã nguồn, cơ sở dữ liệu, nơi đặt giao diện) nên người có chuyên môn có thể gỡ bước kiểm. Giấy phép ngăn được việc dùng thông thường khi bị khoá / hết hạn và cho chủ dự án biết mã đang dùng ở đâu; ràng buộc đầy đủ phải nằm ở thoả thuận khi bàn giao.
+
+## 11. Cấu hình của bản sản phẩm (đợt 2a — v3.40)
+
+- Tên đơn vị, dòng nhận diện, cơ quan cấp trên, nơi hỗ trợ, địa danh, danh sách phòng đọc từ `frontend/src/lib/don-vi.js` (mặc định ở `don-vi-mac-dinh.js` = Văn phòng Tỉnh ủy Cao Bằng, không đổi gì ở hệ thống gốc). `index.html` dùng chỗ giữ `%VITE_DV_…%`.
+- Bản sản phẩm dựng với `BAN_SAN_PHAM=1`: trang nạp thêm tệp **`cau-hinh.js`** đặt cạnh `index.html` (`window.__CAU_HINH__ = { … }`) do bộ cài ghi lúc cài — địa chỉ máy chủ dữ liệu, khoá công khai (anon), tên đơn vị, danh sách phòng, mã cài đặt. Gói giao diện dựng sẵn không bị sửa lúc cài (chỉ thay chỗ giữ trong các tệp `.html` và ghi `cau-hinh.js`), nên đơn vị đổi tên phòng về sau chỉ cần sửa tệp này. Bản của hệ thống gốc không đọc tệp này.
+- Máy chủ giấy phép: danh sách địa chỉ được phép đặt lúc dựng (`VITE_GIAY_PHEP_MAY_CHU`, cách nhau dấu phẩy — hệ thống thật và hệ thống thử của chủ dự án). `cau-hinh.js` chỉ chọn được một địa chỉ trong danh sách đó (bộ cài ghi địa chỉ đã nhận mã kích hoạt); để trống hay ghi địa chỉ khác thì dùng địa chỉ đầu, không tắt được việc kiểm.
+- **Khoá của dự án Supabase mới** (tài liệu Supabase, tra 9/12/2026): dự án tạo mới không còn khoá `anon` / `service_role` mà dùng khoá *publishable* / *secret* (`sb_publishable_…`, `sb_secret_…`); khoá kiểu cũ của dự án đang chạy được Supabase báo ngừng dùng từ đầu năm 2027. Vì vậy: giao diện của bản sản phẩm dùng khoá publishable; ba Edge Function đọc `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` nếu có, không có thì đọc `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS`; bộ cài triển khai ba hàm với `verify_jwt = false` (cả ba đều tự kiểm người gọi trong mã: `auth.getUser()` + `me_quan_tri_he_thong`, `ai_toi`, khoá dịch vụ cho việc học đêm). **Hệ thống gốc cũng phải chuyển khoá trước khi Supabase ngừng khoá cũ** — việc riêng, chưa làm.
+- Giữ nguyên ở bản đầu: vai trò và thuật ngữ của cơ quan đảng, các danh mục, phân hệ Nhiệm vụ quý BTV, đuôi tên đăng nhập `@vptu.caobang.local` (người dùng không nhìn thấy), mã `LANH_DAO_VAN_PHONG` của nhóm lãnh đạo.

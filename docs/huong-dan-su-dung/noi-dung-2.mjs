@@ -178,6 +178,16 @@ export function phan5den9({ P1, P2, hinh, p, steps, bullets, luuY, bang, khoangT
       'Mỗi lần mở, đóng được ghi ở **Nhật ký hệ thống** kèm lý do và người thực hiện.',
     ]),
     p('Lưu ý: khi cổng mở, **bất kỳ ai biết địa chỉ** đều xem được, kể cả người ngoài cơ quan; nội dung đã bị tải về thì không thu hồi được. Chỉ mở khi lãnh đạo Văn phòng đã đồng ý công khai phạm vi nội dung này, và đóng lại khi không còn cần.'),
+    P2('8.8 Giấy phép của bộ cài cho đơn vị khác (v3.40)'),
+    p('Thẻ **Giấy phép** dùng khi hệ thống được bàn giao cho đơn vị khác bằng bộ cài. Mỗi đơn vị nhận một **mã kích hoạt** do Quản trị hệ thống cấp ở thẻ này; không có mã thì bộ cài không cài được, và hệ thống đã cài ở đơn vị chỉ chạy khi giấy phép còn hiệu lực. Thẻ này không ảnh hưởng tới việc dùng hệ thống của chính Văn phòng.'),
+    ...steps([
+      '**Cấp mã**: nhập tên đơn vị, hạn dùng (để trống là không thời hạn), ghi chú nếu cần, bấm **Cấp mã mới**. Bấm **Sao chép mã** rồi gửi mã cho người cài của đơn vị. Mỗi mã dùng cho một đơn vị và một lần cài.',
+      '**Theo dõi**: bảng ghi trạng thái (Hiệu lực, Còn N ngày khi còn từ 30 ngày trở xuống, Hết hạn, Đã khoá), thời điểm đơn vị kích hoạt, địa chỉ hệ thống của đơn vị và lần gần nhất hệ thống đó hỏi lại giấy phép.',
+      '**Khoá, Mở khoá**: bấm nút, ghi lý do. Khi bị khoá, hệ thống của đơn vị dừng ở trang thông báo từ lần mở kế tiếp (chậm nhất sau một ngày); dữ liệu của đơn vị giữ nguyên. Mở khoá thì dùng lại được.',
+      '**Gia hạn**: chọn hạn dùng mới (không trước hôm nay) hoặc để trống ô ngày để bỏ thời hạn, ghi lý do.',
+      '**Cho cài lại**: dùng khi đơn vị phải cài lại từ đầu. Mã cũ dùng lại được cho lần cài mới; hệ thống đã cài trước đó không còn được coi là có giấy phép.',
+      'Mọi lần cấp, khoá, mở khoá, gia hạn, cho cài lại và lần đơn vị kích hoạt đều được ghi ở **Nhật ký hệ thống**.',
+    ]),
     // ───────────────────────── PHẦN 9 (v3.35)
     P1('Phần 9. Nhiệm vụ quý của Ban Thường vụ'),
     p('Phân hệ **riêng** theo dõi Danh mục các chỉ tiêu, nhiệm vụ chính trị trong quý của Ban Thường vụ Tỉnh ủy (nhóm **Nhiệm vụ quý BTV** trên menu trái). Không lẫn với nhiệm vụ theo kết luận, văn bản giao việc. **Mọi cán bộ xem toàn bộ**; **chủ trì theo dõi** là người cập nhật chính; lãnh đạo xem Tổng quan quý để nắm ngay tình hình.'),

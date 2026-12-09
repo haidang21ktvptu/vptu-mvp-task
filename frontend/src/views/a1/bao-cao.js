@@ -29,12 +29,13 @@ import { ngayDaiVN } from '../shared/dieu-hanh/man-hinh.js';
 import { datNapLai } from '../shared/dieu-hanh/hanh-dong.js';
 import { datNguonDong, khiGhiTrongNgan } from '../shared/ngan-chi-tiet.js';
 import { COT, ctx, khoaHangCua, thanBaoCaoHtml, SO_CAN_QUYET_DAU, SO_VAN_BAN_DAU, SO_VIEC_DAU } from './bao-cao-khoi.js';
+import { TEN_DON_VI } from '../../lib/don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
 
 let rowsHienTai = []; let rowsKy = []; let hangMo = null; let hangMoLoc = '{}'; // mọi việc của phạm vi đang xem; việc của kỳ đang xem; hàng đang mở rộng
 let trong = []; let tatCa = []; let bcToanBo = true;   // v3.33: việc trong phạm vi xử lý / mọi việc đọc được; đang chọn Toàn Văn phòng (giữ trong phiên)
 const coNutToanBo = () => xemToanBo() && tatCa.length > trong.length;   // như Tổng quan: chỉ khi có việc ngoài phạm vi (Chánh VP vốn thấy hết)
 const toanVP = () => coNutToanBo() && bcToanBo;
-const PHAM_VI = () => (toanVP() ? 'toàn Văn phòng Tỉnh ủy' : 'phạm vi phụ trách của đồng chí');
+const PHAM_VI = () => (toanVP() ? `toàn ${TEN_DON_VI}` : 'phạm vi phụ trách của đồng chí');
 const GHI_CHU_TOAN = 'Việc ngoài phạm vi xử lý của đồng chí chỉ xem.';   // v3.36 (V-13): ở nút "i" cạnh phụ đề, chỉ khi đang xem Toàn Văn phòng
 let kyBc = { ky: 'nam', tu: '', den: '' };   // kỳ đang xem (giữ trong phiên): nút nhanh, hoặc từ ngày / đến ngày (điền thì thay nút nhanh)
 const KY_NUT = ['thang', 'quy', 'nam', 'nhiem-ky'];
@@ -123,7 +124,7 @@ async function bcXuatExcel() {
     const bangX = (ten, ds) => ({ cot: [ten, ...tenCot], dong: ds.map((x) => [x.ten, ...so(x.rows)]) });
     const cv = theoChuyenVien(rowsKy, ctx()).flatMap((p) => [[p.ten, 'Cả phòng', ...so(p.rows)], ...p.canBo.map((c) => [p.ten, c.ten, ...so(c.rows)])]);
     const rowsQua = sapXep(locBaoCao(rowsKy, { cot: 'qua' })); const k = kyHienTai(); const tuTrong = Boolean(kyBc.den) && !kyBc.tu;   // chỉ điền "Đến ngày"
-    const ten = xuatBaoCao({ ky: { ten: moTaKy(k), tu: tuTrong ? '' : k.tu, den: k.den }, phamVi: toanVP() ? 'Toàn Văn phòng Tỉnh ủy' : 'Phạm vi phụ trách của người xuất', nguoi: tenNguoiXuat(),
+    const ten = xuatBaoCao({ ky: { ten: moTaKy(k), tu: tuTrong ? '' : k.tu, den: k.den }, phamVi: toanVP() ? `Toàn ${TEN_DON_VI}` : 'Phạm vi phụ trách của người xuất', nguoi: tenNguoiXuat(),
       theoPhong: bangX('Phòng chuyên môn', theoPhongChuyenMon(rowsKy, ctx())), theoChuyenVien: { cot: ['Phòng chuyên môn', 'Chuyên viên thực hiện', ...tenCot], dong: cv },
       theoNguon: bangX('Nguồn nhiệm vụ', theoNguon(rowsKy, danhMucKl().nguonNhiemVu || [])), rowsQuaHan: rowsQua });
     notifySuccess(`Đã xuất báo cáo ra tệp ${ten}.`);

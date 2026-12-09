@@ -6,7 +6,8 @@ export function taoCsdl({ url, anon, service }) {
     const key = token ? anon : service;
     const res = await fetch(`${url}/rest/v1/${duong}`, {
       method,
-      headers: { apikey: key, authorization: `Bearer ${token || service}`, 'content-type': 'application/json' },
+      // Khoá kiểu mới của Supabase (sb_…) chỉ đi ở tiêu đề apikey; khoá kiểu cũ (JWT) và mã của người dùng đi kèm ở authorization như trước.
+      headers: { apikey: key, ...(token || !String(service).startsWith('sb_') ? { authorization: `Bearer ${token || service}` } : {}), 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const chu = await res.text(); let j = null;

@@ -12,6 +12,7 @@ import { ngayVanBanVN } from '../../../lib/kl/ngay.js';
 import { soSanh } from '../../../lib/kl/tong-quan-tang.js';
 import { soLanHtml, tieuDeHtml, duongNhoSvg } from '../../../lib/chuyen-dong.js';
 import { mo, KY } from './template.js';
+import { KHOI_TEN_IN, TEN_DON_VI_DAY_DU } from '../../../lib/don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
 
 const svg = (than, co = 18) => `<svg width="${co}" height="${co}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${than}</svg>`;
 const ICON_GIAO = svg('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>');
@@ -97,13 +98,13 @@ function soDaiHtml(t, k, tuan = []) {
 // Bản in A4 "Báo cáo nhanh": phần đầu theo thể thức Văn phòng (cơ quan, dòng Đảng, ngày), tên báo cáo, phạm vi, kỳ; chân ghi nguồn. Chỉ hiện khi
 // in (in.css). coQuan = [cấp trên, cơ quan]. Ngày theo thể thức (ngayVanBanVN), ngày giờ theo giờ Việt Nam.
 const VN = { timeZone: 'Asia/Ho_Chi_Minh' };
-export function inDauHtml({ coQuan = ['TỈNH ỦY CAO BẰNG', 'VĂN PHÒNG'], phamVi, kyTen, luc = new Date() }) {
+export function inDauHtml({ coQuan = KHOI_TEN_IN, phamVi, kyTen, luc = new Date() }) {
   return `<div class="tq-in-dau" aria-hidden="true"><div class="tq-in-the-thuc"><div><span>${escapeHtml(coQuan[0])}</span><b>${escapeHtml(coQuan[1])}</b><span>*</span></div>
       <div><b class="tq-in-dang">ĐẢNG CỘNG SẢN VIỆT NAM</b><i>${ngayVanBanVN(luc)}</i></div></div>
     <p class="tq-in-ten">BÁO CÁO NHANH</p><p class="tq-in-trich-yeu">Tình hình thực hiện nhiệm vụ đến ngày ${luc.toLocaleDateString('vi-VN', VN)}</p>
     <p class="tq-in-pham-vi">Phạm vi: ${escapeHtml(phamVi)}. Kỳ tính hoàn thành: ${escapeHtml(kyTen || '')}. Số liệu lúc ${luc.toLocaleTimeString('vi-VN', { ...VN, hour: '2-digit', minute: '2-digit' })}.</p></div>`;
 }
-export const inChanHtml = () => '<p class="tq-in-chan" aria-hidden="true">In từ Hệ thống quản trị nhiệm vụ của Văn phòng Tỉnh ủy Cao Bằng; số liệu theo phạm vi của người in, việc đang mở và cảnh báo tính đến ngày in.</p>';
+export const inChanHtml = () => '<p class="tq-in-chan" aria-hidden="true">In từ Hệ thống quản trị nhiệm vụ của ' + TEN_DON_VI_DAY_DU + '; số liệu theo phạm vi của người in, việc đang mở và cảnh báo tính đến ngày in.</p>';
 // Bảng năm chỉ tiêu của bản in: số, tên, phần tách, so với tuần trước (như năm dòng của bản in trước đây).
 function bangInHtml(t, cu, k) {
   const coCu = Boolean(cu?.ngay); const c = chuChiTieu(t, k); const x = t.xong; const ss = (nay, truoc) => soSanh(nay, truoc)?.chu || '';

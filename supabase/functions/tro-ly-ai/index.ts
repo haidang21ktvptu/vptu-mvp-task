@@ -29,8 +29,11 @@ const MA_MT = /^[A-Z0-9_]{2,40}$/;
 type CauHinh = Record<string, any>;
 
 const url = Deno.env.get('SUPABASE_URL') || '';
-const anon = Deno.env.get('SUPABASE_ANON_KEY') || '';
-const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+// v3.40 (bản sản phẩm cho đơn vị khác — docs/BO-CAI.md): dự án Supabase tạo mới chỉ có khoá kiểu mới, đặt ở SUPABASE_PUBLISHABLE_KEYS / SUPABASE_SECRET_KEYS
+// (JSON { "default": "…" }); dự án đang chạy có SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY thì dùng như trước.
+const khoaMoi = (bien: string): string => { try { return String(JSON.parse(Deno.env.get(bien) || '{}')?.default || ''); } catch { return ''; } };
+const anon = Deno.env.get('SUPABASE_ANON_KEY') || khoaMoi('SUPABASE_PUBLISHABLE_KEYS');
+const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || khoaMoi('SUPABASE_SECRET_KEYS');
 const csdl = taoCsdl({ url, anon, service });
 const choGiaLap = Deno.env.get('AI_CHO_PHEP_GIA_LAP') === '1';
 // Hạn đọc văn bản tính từ lúc nhận yêu cầu (gồm tải tệp ảnh lên, đọc CSDL): 140 giây — còn chỗ ghi nhật ký lượt và trả lỗi tiếng Việt trước mốc 150 giây.

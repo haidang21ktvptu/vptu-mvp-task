@@ -6,6 +6,7 @@ import { notifyError } from '../../../components/toast.js';
 import { quanTriLyDoModalTemplate } from './template.js';
 
 let resolveCurrent = null;
+let ngayBatBuoc = true;
 
 function finish(value) {
   show('qtLyDoModal', false);
@@ -21,13 +22,18 @@ export function todayLocal() {
   return d.toISOString().slice(0, 10);
 }
 
-export function askLyDo({ title, moTa, canNgay = false, nhanXacNhan = 'Xác nhận' }) {
+// v3.40 (Quản trị › Giấy phép): ô ngày có thể mang nhãn riêng (nhanNgay), giá trị ban đầu riêng (ngayMacDinh), ngày nhỏ nhất (ngayToiThieu) và được để trống
+// (ngayTuyChon — khi đó trả ngay = ''). Không truyền thì như trước: nhãn "Ngày hiệu lực", mặc định hôm nay, bắt buộc.
+export function askLyDo({ title, moTa, canNgay = false, nhanXacNhan = 'Xác nhận', nhanNgay = 'Ngày hiệu lực', ngayMacDinh, ngayToiThieu = '', ngayTuyChon = false }) {
   if (resolveCurrent) finish(null);
   $('qtLyDoTitle').innerText = title;
   $('qtLyDoMoTa').innerText = moTa;
   $('qtLyDoXacNhan').innerText = nhanXacNhan;
   $('qtLyDo').value = '';
-  $('qtNgay').value = todayLocal();
+  $('qtNgayNhan').innerText = nhanNgay;
+  $('qtNgay').min = ngayToiThieu;
+  $('qtNgay').value = ngayMacDinh === undefined ? todayLocal() : ngayMacDinh;
+  ngayBatBuoc = !ngayTuyChon;
   show('qtNgayWrap', canNgay);
   show('qtLyDoModal', true);
   $('qtLyDo').focus();
@@ -43,7 +49,7 @@ function confirmQtLyDo() {
     $('qtLyDo').focus();
     return;
   }
-  if (canNgay && !ngay) {
+  if (canNgay && !ngay && ngayBatBuoc) {
     notifyError('Chọn ngày hiệu lực.');
     return;
   }

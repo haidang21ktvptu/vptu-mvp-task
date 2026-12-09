@@ -5,9 +5,12 @@
 // xem dành riêng (Edge Function cong-thong-tin cấp; không có mật khẩu nào ở trình duyệt). Mã chỉ gắn vào lệnh đọc dữ liệu và tệp (/rest/v1, /storage/v1)
 // khi chưa có phiên đăng nhập; lệnh của Supabase Auth (/auth/v1) không bao giờ mang mã của khách.
 import { createClient } from '@supabase/supabase-js';
+import { chuChay } from './cau-hinh-chay.js';
 
-export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// v3.40 (docs/BO-CAI.md đợt 2): bản sản phẩm cho đơn vị khác lấy địa chỉ máy chủ dữ liệu và khoá công khai từ tệp cau-hinh.js do bộ cài ghi;
+// bản của hệ thống gốc chỉ có giá trị lúc dựng như trước (chuChay luôn trả undefined).
+export const SUPABASE_URL = chuChay('VITE_SUPABASE_URL') || import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_ANON_KEY = chuChay('VITE_SUPABASE_ANON_KEY') || import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_ANON_KEY (xem frontend/.env.example).');

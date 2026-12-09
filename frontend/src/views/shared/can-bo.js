@@ -18,6 +18,7 @@ import { setActiveNav, showSection } from '../shell/index.js';
 import { datNapLai } from './dieu-hanh/hanh-dong.js';
 import { nganNguoiHtml, moNgan, dongNgan } from './ngan-viec.js';
 import { datNguonDong, khiGhiTrongNgan } from './ngan-chi-tiet.js';
+import { TEN_DON_VI } from '../../lib/don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
 
 const DO = (r) => r.muc_canh_bao === 'DO' || r.muc_canh_bao === 'DO_DAC_BIET';
 const VANG = (r) => r.muc_canh_bao === 'VANG';
@@ -83,7 +84,7 @@ function ve() {
   const phong = danhSachPhong(me, rowsHienTai, ca);
   $('viewCanBo').dataset.phamVi = toan ? 'toan' : 'toi';   // e2e: phạm vi đang vẽ
   $('viewCanBo').innerHTML = `
-    <div class="dau"><h1>${ca ? 'Cán bộ' : TIEU_DE[me.role_group] || 'Cán bộ thuộc quyền'}</h1><span>${toan ? 'toàn Văn phòng Tỉnh ủy' : ''}</span><span>${nutGoi(`${toan ? 'Việc ngoài phạm vi xử lý của đồng chí chỉ xem. ' : ''}${ghiChuMan()}`)}</span>
+    <div class="dau"><h1>${ca ? 'Cán bộ' : TIEU_DE[me.role_group] || 'Cán bộ thuộc quyền'}</h1><span>${toan ? `toàn ${TEN_DON_VI}` : ''}</span><span>${nutGoi(`${toan ? 'Việc ngoài phạm vi xử lý của đồng chí chỉ xem. ' : ''}${ghiChuMan()}`)}</span>
       <div class="phai-dau">${nutPhamVi()}<button type="button" class="nut nho" data-action="openCanBo">Tải lại</button></div></div>
     <div class="hai-ngan${nguoiDangMo ? ' mo' : ''}"><div class="cb">${phong.length ? phong.map((p) => phongHtml(p, rowsHienTai)).join('') : '<p class="trong">Không có phòng nào trong phạm vi của đồng chí.</p>'}</div>
       <aside class="ngan-ben${nguoiDangMo ? '' : ' hidden'}" id="cbNgan" aria-label="Chi tiết cán bộ đang chọn"></aside></div>`;

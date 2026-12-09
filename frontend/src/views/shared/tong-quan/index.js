@@ -54,6 +54,7 @@ import { giaiNganHtml, hanhDongGn } from './giai-ngan.js';   // v3.28 (0119): kh
 import { docNam } from '../../../lib/kl/giai-ngan-db.js';
 import { namHienThi } from '../../../lib/kl/giai-ngan.js';
 import { laChiXem, nhanChiXem } from '../../../lib/chi-xem.js';   // v3.38 (0144): tài khoản chỉ xem; v3.39: khách của cổng thông tin
+import { TEN_DON_VI, TEN_DON_VI_DAY_DU, KHOI_TEN_IN } from '../../../lib/don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
 
 const tq = { rows: [], tatCa: [], cds: [], phanCong: [], ketQua: [], gn: null, chup: null, qhCN: new Map(), nvq: null, luc: null, ky: 'nam', loi: null, loc: { ...LOC_TRONG }, toanBo: true,
   ui: { locMo: false, khoiMo: docKhoiMo(), cap: '', tabMt: 'DOT_PHA', lvSap: 'qh', lvMo: new Set(), xh: 'dv', vbXem: 'vb', gnDu: false } };
@@ -73,12 +74,12 @@ const lanhDaoVP = () => state.accounts.filter((a) => a.role_group === 'A1' && !a
 
 function tieuDe() {
   const u = state.user || {};
-  if (toanVP()) return ['Tổng quan thực hiện nhiệm vụ', laChiXem() ? `Toàn Văn phòng Tỉnh ủy — ${nhanChiXem()}` : 'Toàn Văn phòng Tỉnh ủy — việc ngoài phạm vi xử lý của đồng chí chỉ xem'];
+  if (toanVP()) return ['Tổng quan thực hiện nhiệm vụ', laChiXem() ? `Toàn ${TEN_DON_VI} — ${nhanChiXem()}` : `Toàn ${TEN_DON_VI} — việc ngoài phạm vi xử lý của đồng chí chỉ xem`];
   if (u.role_group === 'A0') return ['Tổng quan thực hiện nhiệm vụ', 'Toàn bộ nhiệm vụ Thường trực theo dõi trên hệ thống'];
   if (u.role_group === 'A2') return [`Tổng quan ${DEPT_NAMES[u.department] || 'phòng'}`, 'Nhiệm vụ của phòng'];
   if (u.role_group === 'A3' && !chuyenVienXemPhong()) return ['Tổng quan việc của tôi', 'Việc đồng chí chủ trì theo dõi hoặc đã giao'];   // 0103: Phạm vi của tôi
   if (u.role_group === 'A3') return [`Tổng quan ${DEPT_NAMES[u.department] || 'phòng'}`, 'Nhiệm vụ của phòng — chỉ xem'];
-  return ['Tổng quan thực hiện nhiệm vụ', u.is_chief ? 'Văn phòng Tỉnh ủy' : 'Các phòng, lĩnh vực đồng chí phụ trách'];
+  return ['Tổng quan thực hiện nhiệm vụ', u.is_chief ? TEN_DON_VI : 'Các phòng, lĩnh vực đồng chí phụ trách'];
 }
 const coGiaoViec = () => Boolean(state.user?.role_group) && !laChiXem();   // 0085: mọi vai giao việc được (chuyên viên giao thẳng); 0144: trừ tài khoản chỉ xem
 const phongCua = () => Object.fromEntries(state.accounts.map((a) => [a.id, a.department]));   // KPI theo cán bộ: phòng của cán bộ theo danh bạ
@@ -105,7 +106,7 @@ function khungChoHtml() {
 }
 
 // v3.36: in "Báo cáo nhanh" một trang A4 (in.css chỉ áp khi body.in-tq): Trưởng phòng in dưới tên phòng, lãnh đạo dưới tên Văn phòng.
-const coQuanIn = (vn) => (vn === 'A2' ? ['VĂN PHÒNG TỈNH ỦY CAO BẰNG', (DEPT_NAMES[state.user?.department] || 'Phòng').toUpperCase()] : ['TỈNH ỦY CAO BẰNG', 'VĂN PHÒNG']);
+const coQuanIn = (vn) => (vn === 'A2' ? [TEN_DON_VI_DAY_DU.toUpperCase(), (DEPT_NAMES[state.user?.department] || 'Phòng').toUpperCase()] : KHOI_TEN_IN);
 // Khổ và lề A4 dọc chỉ gắn trong lúc in báo cáo nhanh (thẻ style tạm): bản in khác (Ctrl+P, In / lưu PDF, Báo cáo) giữ cách in chung, vẫn chọn được
 // khổ ngang.
 const TRANG_IN = '@page { size: A4 portrait; margin: 12mm 12mm 12mm 20mm; }';

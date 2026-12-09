@@ -11,12 +11,23 @@ import { mountGoi } from './components/goi.js';
 import { mountDsGon } from './components/ds-gon.js';
 import { mountMenuTha } from './components/menu-tha.js';
 import { mountLocGap } from './components/loc-gap.js';
+import { MAY_CHU_GIAY_PHEP, MA_CAI_DAT, TEN_DON_VI_DAY_DU } from './lib/don-vi.js';   // v3.40: bản sản phẩm cho đơn vị khác
+import { kiemGiayPhep, trangDungHtml } from './lib/giay-phep-don-vi.js';
 
 // v3.29 (CAU-HOI O-7): không chạy khi bị trang khác nhúng trong khung (chống lừa bấm — GitHub Pages không đặt được tiêu đề chống nhúng, frame-ancestors
 // không có tác dụng trong thẻ meta CSP).
 if (window.top !== window.self) {
   document.body.innerHTML = `<p class="trong">Hệ thống quản trị nhiệm vụ không mở trong khung của trang khác. <a href="${import.meta.env.BASE_URL}" target="_top" rel="noopener">Mở trực tiếp</a>.</p>`;
+} else if (MAY_CHU_GIAY_PHEP) {
+  // v3.40 (docs/BO-CAI.md, SPEC GP-6): bản đã cài ở đơn vị khác — hỏi máy chủ giấy phép của hệ thống gốc trước khi chạy; bị khoá, hết hạn thì dừng ở trang
+  // thông báo. Bản của hệ thống gốc không có địa chỉ máy chủ giấy phép nên chạy thẳng như trước.
+  kiemGiayPhep({ mayChu: MAY_CHU_GIAY_PHEP, maCaiDat: MA_CAI_DAT })
+    .then((gp) => { if (gp.duoc) khoiDong(); else document.body.innerHTML = trangDungHtml(gp, TEN_DON_VI_DAY_DU); });
 } else {
+  khoiDong();
+}
+
+function khoiDong() {
   khoiPhucTu404();   // đường dẫn chuyển từ 404.html (?p=…) → đặt lại thanh địa chỉ trước khi chạy
   initActionDelegation();
   mountGoi();     // v3.36 (V-13): hộp gợi ý data-goi dùng chung mọi màn hình

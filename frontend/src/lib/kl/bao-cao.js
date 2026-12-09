@@ -8,6 +8,7 @@
 // v3.30 (chủ dự án 23/10/2026): xem theo kỳ (tháng, quý, năm, nhiệm kỳ, từ ngày đến ngày) — tính NHƯ TỔNG QUAN (locTheoKy).
 import { laXong, laMo, mucMo, xongTrongKy } from './tong-quan.js';
 import { CHUA_CO_NGUON } from './tong-hop.js';
+import { TEN_DON_VI } from '../don-vi.js';   // v3.40: tên đơn vị theo cấu hình của bản build
 
 export const cotBaoCao = (vang = 3) => [['tong', 'Tổng số nhiệm vụ'], ['qua', 'Quá hạn'], ['sap', `Sắp đến hạn (còn ≤ ${vang} ngày)`], ['dang', 'Đang thực hiện'],
   ['xong', 'Hoàn thành'], ['truoc', 'Trước hạn']];
@@ -29,7 +30,7 @@ export const locTheoKy = (rows, k) => (k ? rows.filter((r) => laMo(r) || xongTro
 export const locCot = (rows, cot) => (!cot || cot === 'tong' ? rows : cot === 'truoc' ? rows.filter(laTruocHan) : rows.filter((r) => cotCua(r) === cot));
 
 export const PHONG_CHUNG = 'VAN_PHONG'; export const PHONG_NGOAI = 'NGOAI';
-const TEN_KHAC = { LANH_DAO_VAN_PHONG: 'Lãnh đạo Văn phòng (trực tiếp chủ trì)', [PHONG_CHUNG]: 'Văn phòng Tỉnh ủy (giao chung)', [PHONG_NGOAI]: 'Cơ quan, đơn vị ngoài Văn phòng' };
+const TEN_KHAC = { LANH_DAO_VAN_PHONG: 'Lãnh đạo Văn phòng (trực tiếp chủ trì)', [PHONG_CHUNG]: `${TEN_DON_VI} (giao chung)`, [PHONG_NGOAI]: 'Cơ quan, đơn vị ngoài Văn phòng' };
 const CUOI = ['LANH_DAO_VAN_PHONG', PHONG_CHUNG, PHONG_NGOAI];
 export function phongCuaViec(r, phongCua = {}) {
   if (r.owner_tai_khoan && phongCua[r.owner_tai_khoan]) return phongCua[r.owner_tai_khoan];

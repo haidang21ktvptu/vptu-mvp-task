@@ -1,16 +1,12 @@
 // Hằng số nghiệp vụ dùng chung (giữ nguyên nhãn tiếng Việt của bản index.html cũ).
 import { laToanQuyen } from './toan-quyen.js';
+import { DS_PHONG } from './don-vi.js';
 
 export const AUTH_EMAIL_DOMAIN = 'vptu.caobang.local';
 
-export const DEPT_NAMES = {
-  LANH_DAO_VAN_PHONG: 'Lãnh đạo Văn phòng',
-  TONG_HOP: 'Phòng Tổng hợp',
-  HC_LT: 'Phòng Hành chính - Lưu trữ',
-  CDS_CY: 'Phòng Chuyển đổi số - Cơ yếu',
-  TAI_CHINH_DANG: 'Phòng Tài chính Đảng',
-  QUAN_TRI: 'Phòng Quản trị',
-};
+// v3.40 (docs/BO-CAI.md đợt 2): danh sách phòng theo cấu hình của bản build (lib/don-vi.js — mặc định năm phòng của Văn phòng Tỉnh ủy); thứ tự khoá
+// = thứ tự hiển thị, "Lãnh đạo Văn phòng" luôn đứng đầu.
+export const DEPT_NAMES = Object.fromEntries([['LANH_DAO_VAN_PHONG', 'Lãnh đạo Văn phòng'], ...DS_PHONG.map(([ma, ten]) => [ma, ten])]);
 
 export const ROLE_LABELS = {
   A0: 'Thường trực Tỉnh ủy (A0)',
@@ -28,7 +24,7 @@ export function senderRoleTag(roleGroup) {
 }
 
 // Tên phòng ngắn cho dòng 2 dải nhận diện ("Phó Chánh Văn phòng · Phụ trách CĐS-CY").
-export const TEN_PHONG_NGAN = { LANH_DAO_VAN_PHONG: 'Lãnh đạo VP', TONG_HOP: 'Tổng hợp', HC_LT: 'HC-LT', CDS_CY: 'CĐS-CY', TAI_CHINH_DANG: 'Tài chính Đảng', QUAN_TRI: 'Quản trị' };
+export const TEN_PHONG_NGAN = Object.fromEntries([['LANH_DAO_VAN_PHONG', 'Lãnh đạo VP'], ...DS_PHONG.map(([ma, , ngan]) => [ma, ngan])]);
 
 // Dòng 2 dưới tên trên dải (mẫu dhtn.dcs.vn): chức danh theo vai · đơn vị; không mã vai, không lặp chữ.
 // phongPhuTrach: danh sách mã phòng PCVP đang phụ trách (shell nạp từ phu_trach_phong), chỉ dùng cho A1 không phải Chánh VP.
