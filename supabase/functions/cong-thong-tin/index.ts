@@ -17,6 +17,11 @@ const TEN_KHACH = 'khach-cong-thong-tin';
 const EMAIL_KHACH = `${TEN_KHACH}@vptu.caobang.local`;
 const CON_LAI_TOI_THIEU = 20 * 60;   // giây: mã còn dưới mức này thì xin mã mới
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
+// v3.40 (bản sản phẩm cho đơn vị khác — docs/BO-CAI.md): dự án Supabase tạo mới chỉ có khoá kiểu mới (publishable / secret); Supabase đặt chúng ở biến
+// SUPABASE_PUBLISHABLE_KEYS / SUPABASE_SECRET_KEYS (JSON { "default": "…" }). Dự án đang chạy có SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY thì dùng như trước.
+const khoaMoi = (bien: string): string => { try { return String(JSON.parse(Deno.env.get(bien) || '{}')?.default || ''); } catch { return ''; } };
+const khoaCongKhai = (): string => Deno.env.get('SUPABASE_ANON_KEY') || khoaMoi('SUPABASE_PUBLISHABLE_KEYS');
+const khoaDichVu = (): string => Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || khoaMoi('SUPABASE_SECRET_KEYS');
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 type Phien = { access_token: string; expires_at: number };
@@ -62,14 +67,14 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST' && req.method !== 'GET') return json({ mo: false, error: 'Chỉ nhận POST hoặc GET.' }, 405);
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
-    const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, khongLuu);
+    const admin = createClient(url, khoaDichVu(), khongLuu);
     // Cổng mở = có tài khoản khách là tài khoản chỉ xem, không bị khoá, chưa xoá (cùng điều kiện với hàm SQL cong_thong_tin_mo — 0147).
     const { data: tk, error } = await admin.from('accounts').select('id, chi_xem, bi_khoa, da_xoa_luc, is_system').eq('username', TEN_KHACH).maybeSingle();
     if (error) return json({ mo: false, error: 'Không đọc được trạng thái cổng thông tin.' }, 500);
     if (!tk || !tk.chi_xem || tk.bi_khoa || tk.da_xoa_luc || tk.is_system) { nho = null; return json({ mo: false }); }
     const bayGio = Math.floor(Date.now() / 1000);
     if (!nho || nho.id !== tk.id || nho.expires_at - bayGio < CON_LAI_TOI_THIEU) {
-      dangXin ??= xinPhien(admin, url, Deno.env.get('SUPABASE_ANON_KEY')!, tk.id).finally(() => { dangXin = null; });
+      dangXin ??= xinPhien(admin, url, khoaCongKhai(), tk.id).finally(() => { dangXin = null; });
       const p = await dangXin;
       if (!p) return json({ mo: false, error: 'Chưa cấp được mã xem cho khách.' }, 503);
       nho = { ...p, id: tk.id };

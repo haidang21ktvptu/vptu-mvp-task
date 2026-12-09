@@ -1146,4 +1146,5 @@ Yêu cầu gốc: tách rõ thông báo Nhắn tin khỏi thông báo Chỉ đ�
 - Bộ cài đợt 1 (CAU-HOI nhóm Y, SPEC mục 12): Quản trị › Giấy phép — quản trị hệ thống cấp mã kích hoạt cho từng đơn vị (tên, hạn dùng), khoá, mở khoá, gia hạn, cho cài lại; theo dõi lần kích hoạt, địa chỉ đã cài, lần hỏi lại gần nhất. Lý do bắt buộc, ghi nhật ký hệ thống.
 - Migration 0148: bảng `giay_phep` (chỉ quản trị hệ thống đọc, không ai ghi thẳng), hàm `gp_*` cho quản trị, ba hàm `gp_may_chu_*` chỉ `service_role` gọi. Edge Function `bo-cai-uy-quyen` kiểm mã theo bảng này (bỏ danh sách mã thử), thêm kích hoạt và hỏi lại định kỳ.
 - Bộ cài đợt 2a (không đổi gì ở bản của Văn phòng Tỉnh ủy): tên đơn vị, dòng nhận diện, nơi hỗ trợ, địa danh và danh sách phòng lấy từ cấu hình của bản build (`VITE_DV_*`, mặc định như cũ). Bản cho đơn vị khác hỏi lại máy chủ giấy phép mỗi lần mở; bị khoá, hết hạn thì dừng ở trang thông báo.
+- Ba Edge Function `quan-tri-tai-khoan`, `cong-thong-tin`, `tro-ly-ai` nhận thêm khoá kiểu mới của Supabase (dự án tạo mới không còn khoá `anon` / `service_role`); dự án đang chạy không đổi.
 - Kiểm thử: RLS `gp-0148`; unit `giay-phep`, `don-vi`; e2e `giay-phep`.
