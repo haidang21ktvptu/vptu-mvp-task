@@ -3,19 +3,19 @@
 //   2. công cụ đi kèm (Node.js, wrangler) giải nén và chạy được từ bên trong tệp cài;
 //   3. trang đăng ký của Supabase và của Cloudflare hiện được trong khung nhúng (có bị nền tảng chặn trình duyệt nhúng hay không);
 //   4. wrangler in được địa chỉ trang đồng ý, và trang đó mở được trong khung;
-//   5. các máy chủ cần thiết tới được.
+//   5. cổng nội bộ nhận địa chỉ chuyển về (đường dự phòng mở bằng trình duyệt của máy) mở được; các máy chủ cần thiết tới được.
 // Mục 1–2 quyết định đạt / không đạt; mục 3–5 phụ thuộc mạng và nền tảng nên chỉ ghi nhận vào báo cáo để người làm xem.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { SUPABASE, CLOUDFLARE, MAY_CHU_CAN_TOI, HAM_CAP_PHEP, THOI_GIAN } = require('../chung/cau-hinh.cjs');
+const { SUPABASE, CLOUDFLARE, MAY_CHU_CAN_TOI, HAM_CAP_PHEP, THOI_GIAN, DIA_CHI_CHUYEN_VE } = require('../chung/cau-hinh.cjs');
 const { timDiaChiDangNhap } = require('../chung/wrangler-doc.cjs');
 
 const cho = (ms) => new Promise((r) => setTimeout(r, ms));
 const MO_TA_TRANG = `(() => ({ oThu: Boolean(document.querySelector('input[type="email"], input[name="email"]')), oMatKhau: Boolean(document.querySelector('input[type="password"]')),
   soNut: document.querySelectorAll('button').length, chu: (document.body?.innerText || '').replace(/\\s+/g, ' ').slice(0, 400) }))()`;
 
-async function chayTuKiem({ electron, thuMuc, cuaSo, khung, congCu, nhatKy, fetch: goi }) {
+async function chayTuKiem({ electron, thuMuc, cuaSo, khung, congCu, congChuyenVe, nhatKy, fetch: goi }) {
   fs.mkdirSync(thuMuc, { recursive: true });
   const bc = { thoiDiem: new Date().toISOString(), phienBan: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node }, muc: [] };
   const ghi = (ma, dat, chiTiet, batBuoc = false) => { bc.muc.push({ ma, dat, batBuoc, chiTiet }); nhatKy.tin('tự kiểm', ma, dat ? 'đạt' : 'không đạt', chiTiet); };
@@ -70,6 +70,15 @@ async function chayTuKiem({ electron, thuMuc, cuaSo, khung, congCu, nhatKy, fetc
     tt.huy();
     await tt.xong;
     ghi('wrangler-dia-chi-dong-y', true, { coDiaChi: true, ...thongTin, ...moTa });
+  });
+
+  // Đường dự phòng (mở bằng trình duyệt của máy): cổng nội bộ nhận địa chỉ chuyển về mở được và trả lời được.
+  await thu('cong-chuyen-ve', false, async () => {
+    let nhan = null;
+    await congChuyenVe.mo(DIA_CHI_CHUYEN_VE, async (url) => { nhan = url; return { ok: true }; });
+    const tl = await goi(`${DIA_CHI_CHUYEN_VE}?code=tu-kiem&state=tu-kiem`, { signal: AbortSignal.timeout(THOI_GIAN.mangMs) });
+    congChuyenVe.dong();
+    ghi('cong-chuyen-ve', tl.status === 200 && Boolean(nhan), { ma: tl.status, daNhan: Boolean(nhan) });
   });
 
   for (const mc of [...MAY_CHU_CAN_TOI, { ten: 'Hàm cấp phép', url: HAM_CAP_PHEP, gui: true }]) {

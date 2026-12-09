@@ -38,6 +38,7 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
   - `src/giao-dien/` — một trang, năm bước; bảng màu và phông theo `docs/DESIGN.md`; chữ tiếng Việt; không dùng hộp thoại `alert()`.
 - **Supabase**: trang đồng ý chuẩn OAuth (PKCE). Supabase đòi khoá bí mật của ứng dụng uỷ quyền khi đổi mã, nên việc đổi mã làm ở Edge Function **`bo-cai-uy-quyen`** (hàm công khai, kiểm mã kích hoạt trước). Bộ cài nhận mã truy cập của **chính tài khoản đơn vị** rồi gọi Management API: tạo tổ chức (nếu chưa có), tạo dự án ở Singapore, chờ sẵn sàng.
 - **Cloudflare**: dùng **wrangler** (công cụ chính hãng) chạy ngầm. `wrangler login` in địa chỉ trang đồng ý; bộ cài mở địa chỉ đó trong khung; người dùng bấm "Allow"; wrangler tự nhận quyền qua cổng tạm trên chính máy đó. Sau đó `pages project create` và `pages deploy`.
+- **Đường dự phòng — trình duyệt của máy**: dưới mỗi nút mở trang có dòng "Mở bằng trình duyệt của máy". Khi trang của nền tảng không chạy được trong khung nhúng (ví dụ bước xác minh người dùng của nền tảng không nhận khung), người cài bấm dòng đó: trang mở ở trình duyệt mặc định, làm xong thì bộ cài tự nhận kết quả. Với Supabase, địa chỉ chuyển về được nhận ở một cổng nội bộ trên chính máy đó (`cong-chuyen-ve.cjs`, chỉ nghe 127.0.0.1 / ::1, chỉ trong lúc chờ, theo RFC 8252); với Cloudflare, wrangler vốn nhận quyền qua cổng tạm nên hai đường như nhau. Bộ cài **không** giả làm trình duyệt khác để vượt bước xác minh của nền tảng.
 - **Một tệp**: `Setup-HTQTNV.exe` (electron-builder, kiểu portable) chứa Electron, mã bộ cài và `cong-cu.zip` (Node.js + wrangler). Lần chạy đầu bộ cài giải nén công cụ vào thư mục dữ liệu của mình (`%APPDATA%\BoCai-HTQTNV`).
 - **Chạy lại là làm tiếp**: mỗi bước xong ghi vào `trang-thai.json`; mật khẩu cơ sở dữ liệu được cất trước khi gọi lệnh tạo dự án; dự án, trang đã có thì dùng lại, không tạo trùng.
 
@@ -55,7 +56,8 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
 - Chưa cài hệ thống thật: dự án Supabase còn trống, trang trên Cloudflare là trang thử.
 - Chỉ chạy trên Windows 10 trở lên, 64-bit. Tệp chưa ký số nên Windows SmartScreen cảnh báo ở lần chạy đầu.
 - Tệp `Setup-HTQTNV.exe` tự bung ra thư mục tạm mỗi lần mở (có màn chờ); lần đầu còn giải nén công cụ đi kèm, mất khoảng một phút.
-- Chưa rõ, phải đo bằng bản thử: (a) trang của Supabase và Cloudflare có chạy đủ trong khung nhúng hay không (nếu nền tảng chặn thì phải mở bằng trình duyệt của máy); (b) tài khoản Supabase mới tinh có tạo tổ chức và dự án hoàn toàn tự động sau một lần "Authorize" hay không; (c) Cloudflare có đòi xác nhận thư trước khi tạo trang hay không; (d) số thao tác thật của người cài.
+- **Đã đo trên máy dựng của GitHub (9/12/2026, lượt tự kiểm của chính tệp cài):** tệp cài 187,7 MB (Electron + Node.js + wrangler 4.172); tự bung và tự kiểm hết 47 giây; màn hình, cầu nối, công cụ đi kèm chạy được từ bên trong tệp; trang đăng ký của Supabase và của Cloudflare **hiện đủ ô thư, ô mật khẩu trong khung nhúng**; wrangler in được địa chỉ trang đồng ý. Trên máy dựng, trang đăng nhập Cloudflare báo "There was a problem with verification" (bước xác minh người dùng của Cloudflare) — có thể do máy dựng là máy chủ, phải thử lại trên máy thật; nếu máy thật cũng vậy thì dùng đường "Mở bằng trình duyệt của máy". Trang đăng ký Cloudflare có bảng hỏi cookie (thêm một lần bấm).
+- Chưa rõ, phải đo bằng bản thử trên máy thật: (a) đăng ký, đăng nhập, đồng ý ở hai nền tảng có đi trọn trong khung nhúng hay phải dùng trình duyệt của máy; (b) tài khoản Supabase mới tinh có sẵn tổ chức sau khi đăng ký hay người cài phải tạo tổ chức trên trang Supabase — theo tài liệu của Supabase, quyền cấp cho ứng dụng **không gồm việc tạo tổ chức** (Organizations chỉ có quyền đọc), bộ cài vẫn thử và báo cách làm nếu không được; (c) Cloudflare có đòi xác nhận thư trước khi tạo trang hay không; (d) số thao tác thật của người cài.
 - "Đăng nhập bằng Google" không dùng được trong khung nhúng (Google chặn); hướng dẫn dùng thư và mật khẩu.
 - Phiên bản wrangler chưa ghim (lấy bản 4.x mới nhất lúc dựng); đợt 3 sẽ ghim.
 - Mạng cơ quan đi qua máy chủ uỷ nhiệm: phần gọi của bộ cài dùng cấu hình mạng của Windows; wrangler thì chưa được thử trong điều kiện đó.
@@ -70,13 +72,13 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
 ## 8. Dựng và kiểm thử
 
 - Nhánh làm bộ cài đặt tên `feature/bo-cai-*` hoặc `fix/bo-cai-*`: mỗi lần đẩy lên, `bo-cai.yml` chạy trên máy Windows của GitHub — giới hạn 300 dòng, ESLint, unit test (`node --test`), dựng `Setup-HTQTNV.exe`, rồi cho **chính tệp đó tự kiểm** (`Setup-HTQTNV.exe --tu-kiem=<thư mục>`). Tệp cài lưu ở mục Artifacts của lượt chạy (`Setup-HTQTNV`, giữ 14 ngày).
-- Tự kiểm ghi `bao-cao.json`, ảnh chụp, nhật ký. Hai mục bắt buộc: màn hình tải được và có cầu nối; công cụ đi kèm giải nén và chạy được. Các mục còn lại (trang nền tảng trong khung, địa chỉ đồng ý của wrangler, mạng) chỉ ghi nhận vì phụ thuộc nền tảng.
+- Tự kiểm ghi `bao-cao.json`, ảnh chụp, nhật ký. Hai mục bắt buộc: màn hình tải được và có cầu nối; công cụ đi kèm giải nén và chạy được. Các mục còn lại (trang nền tảng trong khung, địa chỉ đồng ý của wrangler, cổng nội bộ nhận địa chỉ chuyển về, mạng) chỉ ghi nhận vì phụ thuộc nền tảng. Bước cuối của workflow in ảnh chụp bản nhỏ ra nhật ký (base64) để xem được mà không cần tải tệp đính kèm.
 - `ci.yml` coi `bo-cai/` là "không ảnh hưởng app" (`.github/scripts/phan-loai.sh`): PR chỉ sửa bộ cài không chạy build giao diện, RLS, e2e.
 - Trên máy lập trình (không cần Docker): `cd bo-cai && npm install && npm test && npm run lint`; chạy thử cửa sổ bằng `npm start` (cần cài wrangler vào `bo-cai/cong-cu` bằng `npm install` ở thư mục đó).
 - Hàm `bo-cai-uy-quyen` chỉ triển khai lên **staging** (`deploy-staging.yml`, `--no-verify-jwt`); `deno check` trong `ci.yml`.
 
 ## 9. Việc của chủ dự án để chạy thử đợt 0
 
-1. Tạo ứng dụng uỷ quyền (OAuth app) trong tổ chức Supabase của mình, địa chỉ chuyển về `http://localhost:54621/uy-quyen-supabase`.
+1. Tạo ứng dụng uỷ quyền (OAuth app) trong tổ chức Supabase của mình (Organization settings › OAuth Apps), địa chỉ chuyển về `http://localhost:54621/uy-quyen-supabase`; quyền cần cho đợt 0: Organizations (đọc), Projects (đọc, ghi).
 2. Đặt ba secrets cho hàm `bo-cai-uy-quyen` trên dự án staging.
 3. Tải `Setup-HTQTNV.exe`, chạy trên máy Windows với một hộp thư mới; gửi lại báo cáo (nút "Sao chép báo cáo") và số thao tác đã làm.

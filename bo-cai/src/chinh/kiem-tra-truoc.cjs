@@ -72,7 +72,7 @@ async function kiemTraTruocCai({ supabase, cloudflare, luuTru, bao = () => {} })
 
   await chayMuc(ds, bao, 'supabase-quyen', 'Quyền trên Supabase còn hiệu lực', async () => {
     const toChuc = await supabase.dsToChuc();
-    return { chiTiet: toChuc.length ? `Đọc được ${toChuc.length} tổ chức.` : 'Tài khoản chưa có tổ chức — bộ cài sẽ tạo.' };
+    return { chiTiet: toChuc.length ? `Đọc được ${toChuc.length} tổ chức.` : 'Tài khoản chưa có tổ chức — bộ cài sẽ thử tạo.' };
   });
 
   await chayMuc(ds, bao, 'supabase-han-muc', 'Còn chỗ cho một dự án miễn phí trên Supabase', async () => {

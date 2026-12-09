@@ -66,14 +66,12 @@ jobs:
         working-directory: bo-cai
         shell: pwsh
         run: |
-          $env:DEBUG = 'electron-builder'   # để nhật ký có lời của trình đóng gói NSIS (cảnh báo chỉ hiện ở mức này)
+          # electron-builder coi mọi cảnh báo của trình đóng gói NSIS là lỗi (mặc định) — giữ nguyên để không lọt cảnh báo.
           npm run dong-goi 2>&1 | Out-File -FilePath dong-goi.log -Encoding utf8
           $ma = $LASTEXITCODE
-          Get-Content dong-goi.log -Encoding utf8 | Where-Object { $_ -match '^\s*(•|⨯|x )|warning \d{4}:|Error' } | Select-Object -First 120
+          Get-Content dong-goi.log -Encoding utf8 | Where-Object { $_ -match '^\s*(•|⨯)|warning \d{4}:|Error' } | Select-Object -First 80
           if ($ma -ne 0) { Get-Content dong-goi.log -Encoding utf8 -Tail 60; throw "electron-builder lỗi (mã $ma)" }
-          $canhBao = Select-String -Path dong-goi.log -Pattern 'warning \d{4}:' | ForEach-Object { $_.Line.Trim() } | Select-Object -Unique
-          if ($canhBao) { $canhBao | ForEach-Object { Write-Host "::warning::NSIS: $_" } } else { Write-Host 'Trình đóng gói không có cảnh báo.' }
-          Get-ChildItem ket-xuat -File | ForEach-Object { '{0}  {1:N1} MB' -f $_.Name, ($_.Length / 1MB) }
+          Get-ChildItem ket-xuat -File -Filter *.exe | ForEach-Object { '{0}  {1:N1} MB' -f $_.Name, ($_.Length / 1MB) }
 
       # Chạy chính tệp Setup-HTQTNV.exe ở chế độ tự kiểm. Kết quả đọc từ bao-cao.json (không dựa vào mã thoát của lớp vỏ tự bung).
       - name: Tự kiểm Setup-HTQTNV.exe

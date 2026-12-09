@@ -37,6 +37,7 @@
 .viec p { margin: 4px 0 10px; font-size: var(--chu-bang); color: var(--chu-phu); }
 .viec p b { color: var(--chu); }
 .viec .nut { width: 100%; }
+.viec .lien-ket { margin-top: 6px; font-size: var(--chu-nho); color: var(--chu-phu); }   /* đường dự phòng khi trang không chạy được trong khung */
 .tinh-trang { width: 100%; padding: 10px 14px; border-radius: 8px; font-size: var(--chu-than); font-weight: 600; background: var(--nen-mo); border: 1px solid var(--vien); }
 .tinh-trang.cho { background: var(--vang-nhat); border-color: #F1D98A; color: var(--vang-chu); }
 .tinh-trang.xong { background: var(--luc-nhat); border-color: var(--vien-luc); color: var(--luc); }

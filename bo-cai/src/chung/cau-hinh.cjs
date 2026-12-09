@@ -41,4 +41,7 @@ const THOI_GIAN = Object.freeze({
   wranglerMs: 5 * 60 * 1000,
 });
 
-module.exports = { HAM_CAP_PHEP, DIA_CHI_CHUYEN_VE, SUPABASE, CLOUDFLARE, MAY_CHU_CAN_TOI, THOI_GIAN };
+// Địa chỉ bộ cài được phép mở bằng trình duyệt của máy: chỉ https, chỉ trang của hai nền tảng và địa chỉ pages.dev của đơn vị.
+const NGOAI_DUOC_MO = /^https:\/\/([a-z0-9-]+\.)*(pages\.dev|supabase\.com|cloudflare\.com)(\/|$)/i;
+
+module.exports = { HAM_CAP_PHEP, DIA_CHI_CHUYEN_VE, SUPABASE, CLOUDFLARE, MAY_CHU_CAN_TOI, THOI_GIAN, NGOAI_DUOC_MO };

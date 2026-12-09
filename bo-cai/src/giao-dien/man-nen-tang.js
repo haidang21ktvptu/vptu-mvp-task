@@ -15,7 +15,7 @@
     cloudflare: {
       tieuDe: 'Tài khoản Cloudflare',
       dan: 'Cloudflare là nơi đặt giao diện và cấp địa chỉ truy cập cho đơn vị. Tài khoản đứng tên đơn vị và miễn phí.',
-      dangKy: (thu) => ['Ở khung bên phải: kiểm tra thư điện tử ', [thu], ' đã điền sẵn, gõ một mật khẩu mới rồi bấm ', ['Sign up'], '. Sau đó mở hộp thư và bấm đường dẫn xác nhận Cloudflare gửi.'],
+      dangKy: (thu) => ['Ở khung bên phải: nếu có bảng hỏi về cookie thì bấm ', ['Reject All'], '; kiểm tra thư điện tử ', [thu], ' đã điền sẵn, gõ một mật khẩu mới rồi bấm ', ['Sign up'], '. Sau đó mở hộp thư và bấm đường dẫn xác nhận Cloudflare gửi.'],
       capQuyen: () => ['Ở khung bên phải: đăng nhập nếu được hỏi, rồi bấm nút ', ['Allow'], ' trong vòng 2 phút để cho phép bộ cài đưa giao diện lên tài khoản của đơn vị.'],
     },
   };
@@ -23,6 +23,7 @@
     'chua': ['Chưa cấp quyền.', ''],
     'dang-mo': ['Đang mở trang cấp quyền…', 'cho'],
     'cho-dong-y': ['Đang chờ đồng chí bấm đồng ý ở khung bên phải.', 'cho'],
+    'cho-dong-y-ngoai': ['Đang chờ đồng chí bấm đồng ý ở trình duyệt của máy.', 'cho'],
     'dang-doi-ma': ['Đang nhận quyền…', 'cho'],
     'da-cap-quyen': ['Đã được cấp quyền. Bấm Tiếp tục.', 'xong'],
   };
@@ -49,13 +50,14 @@
     BC.goi('dat-vung-khung', { x: r.left + 1, y: r.top + 1, width: r.width - 2, height: r.height - 2 }).catch(() => {});
   }
 
-  async function lam(viec, nut) {
+  // ngoai = true: mở bằng trình duyệt của máy (đường dự phòng khi trang của nền tảng không chạy được trong khung); khung nhúng được ẩn đi.
+  async function lam(viec, nut, ngoai = false) {
     nut.disabled = true;
     try {
-      hienKhung = true;
+      hienKhung = !ngoai;
       baoVung();
-      BC.$('vungKhungChu').textContent = 'Đang mở trang…';
-      await BC.goi('nen-tang', { nenTang, viec });
+      BC.$('vungKhungChu').textContent = ngoai ? 'Trang đã mở ở trình duyệt của máy. Đồng chí làm xong ở đó rồi quay lại cửa sổ này; bộ cài tự nhận kết quả.' : 'Đang mở trang…';
+      await BC.goi('nen-tang', { nenTang, viec, ngoai });
     } catch (e) {
       datTinhTrang('loi', e.message);
       BC.$('vungKhungChu').textContent = 'Chưa mở được trang. Xem thông báo ở bên trái.';
@@ -84,7 +86,7 @@
     nhanNenTang(d) {
       if (d.trangThai === 'da-cap-quyen') daCap[d.nenTang] = true;
       if (d.nenTang !== nenTang) return;
-      datTinhTrang(d.trangThai, d.thongBao);
+      datTinhTrang(d.trangThai === 'cho-dong-y' && d.ngoai ? 'cho-dong-y-ngoai' : d.trangThai, d.thongBao);
       BC.capNhatChan();
     },
     nhanKhung(d) {
@@ -96,6 +98,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     BC.$('ntNutDangKy').addEventListener('click', (e) => lam('dang-ky', e.currentTarget));
     BC.$('ntNutCapQuyen').addEventListener('click', (e) => lam('cap-quyen', e.currentTarget));
+    BC.$('ntNgoaiDangKy').addEventListener('click', (e) => lam('dang-ky', e.currentTarget, true));
+    BC.$('ntNgoaiCapQuyen').addEventListener('click', (e) => lam('cap-quyen', e.currentTarget, true));
     BC.$('ntTaiLai').addEventListener('click', () => BC.goi('nen-tang', { nenTang, viec: 'tai-lai' }).catch((e) => BC.thongBao(e.message, 'loi')));
     new ResizeObserver(baoVung).observe(BC.$('vungKhung'));
     window.addEventListener('resize', baoVung);

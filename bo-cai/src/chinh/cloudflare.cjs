@@ -18,7 +18,7 @@ function dienGiai(ra, macDinh) {
 }
 const duoi = (ra) => doc.sach(ra).trim().split(/\r?\n/).slice(-8).join(' | ').slice(-700);
 
-function taoCloudflare({ congCu, khung, luuTru, nhatKy, bao }) {
+function taoCloudflare({ congCu, khung, luuTru, nhatKy, bao, moNgoai }) {
   let dangCapQuyen = null;
   const baoNenTang = (trangThai, them = {}) => bao('nen-tang', { nenTang: 'cloudflare', trangThai, ...them });
   const taiKhoan = () => luuTru.docTrangThai().ketQua.cloudflareTaiKhoan || null;
@@ -32,13 +32,15 @@ function taoCloudflare({ congCu, khung, luuTru, nhatKy, bao }) {
     return { dangNhap: k.ma === 0 && ds.length > 0 && (doc.whoamiDaDangNhap(k.ra) || !doc.chuaDangNhap(k.ra)), taiKhoan: ds };
   }
 
-  async function moDangKy(thu) {
+  async function moDangKy(thu, { ngoai = false } = {}) {
+    if (ngoai) { await moNgoai(CLOUDFLARE.dangKy); return; }
     await khung.mo(CLOUDFLARE.dangKy);
     setTimeout(() => { khung.dienThu(thu).catch(() => {}); }, 1500);
   }
 
-  // Khởi động `wrangler login`, mở trang đồng ý trong khung. Kết quả báo về màn hình qua sự kiện 'nen-tang'.
-  async function moCapQuyen() {
+  // Khởi động `wrangler login`, mở trang đồng ý trong khung (hoặc bằng trình duyệt của máy khi ngoai = true — wrangler nhận quyền qua cổng tạm
+  // trên máy nên hai đường như nhau). Kết quả báo về màn hình qua sự kiện 'nen-tang'.
+  async function moCapQuyen({ ngoai = false } = {}) {
     baoNenTang('dang-mo');
     // Lần cấp quyền trước còn chạy thì dừng và CHỜ nó kết thúc hẳn: wrangler nghe ở một cổng cố định trên máy, hai tiến trình không dùng chung được.
     if (dangCapQuyen) { const cu = dangCapQuyen; dangCapQuyen = null; cu.huy(); await cu.daDung; }
@@ -50,7 +52,7 @@ function taoCloudflare({ congCu, khung, luuTru, nhatKy, bao }) {
         const url = doc.timDiaChiDangNhap(toanBo);
         if (!url) return;
         daMo = true;
-        khung.mo(url).then(() => baoNenTang('cho-dong-y')).catch((e) => { nhatKy.loi('cloudflare: không mở được trang đồng ý', e); baoNenTang('loi', { thongBao: 'Không mở được trang cấp quyền của Cloudflare.' }); });
+        Promise.resolve().then(() => (ngoai ? moNgoai(url) : khung.mo(url))).then(() => baoNenTang('cho-dong-y', { ngoai })).catch((e) => { nhatKy.loi('cloudflare: không mở được trang đồng ý', e); baoNenTang('loi', { thongBao: 'Không mở được trang cấp quyền của Cloudflare.' }); });
       },
     });
     dangCapQuyen = tienTrinh;

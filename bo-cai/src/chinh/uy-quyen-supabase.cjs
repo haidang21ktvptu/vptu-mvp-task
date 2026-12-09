@@ -7,34 +7,46 @@ const { LoiSupabase } = require('../chung/supabase-api.cjs');
 
 const TRANG_XONG = `data:text/html;charset=utf-8,${encodeURIComponent('<!doctype html><meta charset="utf-8"><body style="font:16px system-ui;padding:48px;color:#14243B"><h2>Đã cấp quyền xong</h2><p>Đồng chí xem tiếp hướng dẫn ở khung bên trái.</p>')}`;
 
-function taoUyQuyenSupabase({ khung, capPhep, luuTru, nhatKy, bao, bayGio = () => Date.now() }) {
+// moNgoai(url): mở bằng trình duyệt của máy; congChuyenVe: cổng nội bộ nhận địa chỉ chuyển về (src/chinh/cong-chuyen-ve.cjs).
+function taoUyQuyenSupabase({ khung, capPhep, luuTru, nhatKy, bao, moNgoai, congChuyenVe, bayGio = () => Date.now() }) {
   let phien = null;      // { trangThai, maXacMinh, chuyenVe } của lần cấp quyền đang mở
   let goChan = null;
   const baoNenTang = (trangThai, them = {}) => bao('nen-tang', { nenTang: 'supabase', trangThai, ...them });
   const maKichHoat = () => luuTru.docBiMat().maKichHoat;
 
-  async function moDangKy(thu) {
+  async function moDangKy(thu, { ngoai = false } = {}) {
+    if (ngoai) { await moNgoai(SUPABASE.dangKy); return; }
     await khung.mo(SUPABASE.dangKy);
     setTimeout(() => { khung.dienThu(thu).catch(() => {}); }, 1200);
   }
 
-  async function moCapQuyen() {
+  // ngoai = true: mở trang đồng ý bằng trình duyệt của máy; địa chỉ chuyển về được nhận ở cổng nội bộ thay vì bị chặn trong khung nhúng.
+  async function moCapQuyen({ ngoai = false } = {}) {
     baoNenTang('dang-mo');
     const ch = await capPhep.cauHinh(maKichHoat());
     const maXacMinh = pkce.taoMaXacMinh();
     const trangThai = pkce.taoTrangThai();
-    phien = { trangThai, maXacMinh, chuyenVe: ch.chuyenVe };
+    phien = { trangThai, maXacMinh, chuyenVe: ch.chuyenVe, ngoai };
     goChan?.();
-    goChan = khung.chanChuyenVe(ch.chuyenVe, xuLyChuyenVe);
-    await khung.mo(pkce.diaChiUyQuyen(SUPABASE.uyQuyen, { clientId: ch.clientId, chuyenVe: ch.chuyenVe, trangThai, thuThach: pkce.thuThach(maXacMinh) }));
-    baoNenTang('cho-dong-y');
+    goChan = null;
+    congChuyenVe.dong();
+    const url = pkce.diaChiUyQuyen(SUPABASE.uyQuyen, { clientId: ch.clientId, chuyenVe: ch.chuyenVe, trangThai, thuThach: pkce.thuThach(maXacMinh) });
+    if (ngoai) {
+      await congChuyenVe.mo(ch.chuyenVe, xuLyChuyenVe);
+      await moNgoai(url);
+    } else {
+      goChan = khung.chanChuyenVe(ch.chuyenVe, xuLyChuyenVe);
+      await khung.mo(url);
+    }
+    baoNenTang('cho-dong-y', { ngoai });
   }
 
+  // Trả { ok, thongBao } — khi đi đường trình duyệt của máy, câu này hiện trên trang trả về cho người dùng.
   async function xuLyChuyenVe(url) {
     const p = phien;
-    if (!p) return;
+    if (!p) return { ok: false, thongBao: 'Lần cấp quyền này đã kết thúc. Đồng chí quay lại cửa sổ bộ cài và bấm "Mở trang cấp quyền" lại.' };
     const kq = pkce.docChuyenVe(url, p.trangThai);
-    if (kq.loi) { nhatKy.loi('supabase: chuyển về lỗi', kq.loi); baoNenTang('loi', { thongBao: kq.loi }); return; }
+    if (kq.loi) { nhatKy.loi('supabase: chuyển về lỗi', kq.loi); baoNenTang('loi', { thongBao: kq.loi }); return { ok: false, thongBao: kq.loi }; }
     baoNenTang('dang-doi-ma');
     try {
       const m = await capPhep.doiMa({ ma: maKichHoat(), maCapQuyen: kq.ma, maXacMinh: p.maXacMinh, chuyenVe: p.chuyenVe, bayGio: bayGio() });
@@ -45,12 +57,15 @@ function taoUyQuyenSupabase({ khung, capPhep, luuTru, nhatKy, bao, bayGio = () =
       phien = null;
       goChan?.();
       goChan = null;
-      nhatKy.tin('supabase: đã được cấp quyền');
-      khung.mo(TRANG_XONG).catch(() => {});
+      nhatKy.tin('supabase: đã được cấp quyền', p.ngoai ? '(qua trình duyệt của máy)' : '(trong khung)');
+      if (p.ngoai) setTimeout(() => congChuyenVe.dong(), 1500);   // để trình duyệt kịp nhận trang trả lời rồi mới đóng cổng
+      else khung.mo(TRANG_XONG).catch(() => {});
       baoNenTang('da-cap-quyen');
+      return { ok: true };
     } catch (e) {
       nhatKy.loi('supabase: đổi mã lỗi', e);
       baoNenTang('loi', { thongBao: e.message });
+      return { ok: false, thongBao: e.message };
     }
   }
 
@@ -74,11 +89,12 @@ function taoUyQuyenSupabase({ khung, capPhep, luuTru, nhatKy, bao, bayGio = () =
 
   const daCapQuyen = () => Boolean(luuTru.docBiMat().supabase?.maTruyCap);
   function boQuyen() {
+    congChuyenVe.dong();
     luuTru.ghiBiMat((d) => { delete d.supabase; });
     luuTru.capNhat((d) => { delete d.buoc.supabaseCapQuyen; });
   }
 
-  return { moDangKy, moCapQuyen, layMa, daCapQuyen, boQuyen };
+  return { moDangKy, moCapQuyen, layMa, daCapQuyen, boQuyen, dung: () => congChuyenVe.dong() };
 }
 
 module.exports = { taoUyQuyenSupabase };

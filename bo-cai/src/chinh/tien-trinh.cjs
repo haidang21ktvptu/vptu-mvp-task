@@ -27,7 +27,15 @@ function taoTienTrinh({ supabase, cloudflare, luuTru, nhatKy, thuMucTaiNguyen, t
     async 'to-chuc'(tt) {
       const ds = await supabase.dsToChuc();
       let o = ds.find((x) => x.ma === tt.ketQua.supabaseToChuc) || ds[0];
-      if (!o) o = await supabase.taoToChuc(tt.thongTin.tenDonVi.slice(0, 60));
+      if (!o) {
+        // Theo tài liệu của Supabase, quyền cấp cho ứng dụng không gồm việc tạo tổ chức; vẫn thử, không được thì chỉ cách làm cho người cài.
+        try { o = await supabase.taoToChuc(tt.thongTin.tenDonVi.slice(0, 60)); } catch (e) {
+          nhatKy.loi('không tạo được tổ chức Supabase', e);
+          const loi = new Error('Tài khoản Supabase này chưa có tổ chức và bộ cài không tạo thay được. Ở bước Tài khoản Supabase, hãy tạo một tổ chức gói Free trên trang của Supabase rồi bấm "Mở trang cấp quyền" lại.', { cause: e });
+          loi.loai = 'to-chuc';
+          throw loi;
+        }
+      }
       return { ketQua: { supabaseToChuc: o.ma }, chiTiet: `Tổ chức: ${o.ten}.` };
     },
 

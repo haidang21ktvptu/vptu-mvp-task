@@ -31,8 +31,9 @@ function dung(t, kichBan) {
     },
   };
   const khung = { mo: async (url) => { daMo.push(url); }, dienThu: async () => true };
-  const cf = taoCloudflare({ congCu, khung, luuTru, nhatKy: nhatKyGia(), bao: (kenh, dl) => suKien.push(`${kenh}:${dl.nenTang}:${dl.trangThai}`) });
-  return { cf, luuTru, lenh, suKien, daMo };
+  const moNgoai = [];
+  const cf = taoCloudflare({ congCu, khung, luuTru, nhatKy: nhatKyGia(), bao: (kenh, dl) => suKien.push(`${kenh}:${dl.nenTang}:${dl.trangThai}`), moNgoai: async (url) => { moNgoai.push(url); } });
+  return { cf, luuTru, lenh, suKien, daMo, moNgoai };
 }
 const choDen = async (dk) => { for (let i = 0; i < 200 && !dk(); i++) await new Promise((r) => setTimeout(r, 5)); assert.ok(dk(), 'điều kiện chờ không xảy ra'); };
 
@@ -57,6 +58,18 @@ test('cấp quyền: mở trang đồng ý trong khung, wrangler báo xong thì 
   assert.equal(d.ketQua.cloudflareTaiKhoan, TK);
   // Các lệnh sau khi đã biết tài khoản đều kèm mã tài khoản (wrangler không hỏi được khi chạy ngầm).
   assert.deepEqual(lenh[0].env, {});
+});
+
+test('đường trình duyệt của máy: trang đăng ký và trang đồng ý mở bằng trình duyệt, không mở trong khung', async (t) => {
+  const { cf, suKien, daMo, moNgoai } = dung(t, {
+    'login --browser=false': (_ts, tc) => { tc.khiCoChu('', `Visit this link to authenticate: ${URL_DONG_Y}\n`); return new Promise((r) => setTimeout(() => r({ ra: 'Successfully logged in.' }), 20)); },
+    whoami: { ra: WHOAMI },
+  });
+  await cf.moDangKy('donvi@gmail.com', { ngoai: true });
+  await cf.moCapQuyen({ ngoai: true });
+  await choDen(() => suKien.includes('nen-tang:cloudflare:da-cap-quyen'));
+  assert.deepEqual(moNgoai, ['https://dash.cloudflare.com/sign-up', URL_DONG_Y]);
+  assert.deepEqual(daMo, []);
 });
 
 test('cấp quyền: hết giờ chờ thì báo để bấm lại; wrangler không in địa chỉ thì báo lỗi khởi động', async (t) => {

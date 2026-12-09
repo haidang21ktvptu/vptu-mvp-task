@@ -26,8 +26,11 @@ function dung(t, { capPhepSua = {}, bayGio = () => 1_000_000 } = {}) {
     lamMoi: async (d) => { goiCapPhep.push(['lam-moi', d]); return { maTruyCap: 'truy-cap-2', maLamMoi: 'lam-moi-2', hetHan: d.bayGio + 3600_000 }; },
     ...capPhepSua,
   };
-  const uq = taoUyQuyenSupabase({ khung, capPhep, luuTru, nhatKy: nhatKyGia(), bao: (kenh, dl) => suKien.push(`${dl.nenTang}:${dl.trangThai}`), bayGio });
-  return { uq, luuTru, daMo, suKien, chan, goiCapPhep };
+  const moNgoai = [];
+  const cong = { dangMo: null, soLanDong: 0 };
+  const congChuyenVe = { mo: async (diaChi, xuLy) => { cong.dangMo = { diaChi, xuLy }; }, dong: () => { cong.soLanDong += 1; cong.dangMo = null; } };
+  const uq = taoUyQuyenSupabase({ khung, capPhep, luuTru, nhatKy: nhatKyGia(), bao: (kenh, dl) => suKien.push(`${dl.nenTang}:${dl.trangThai}${dl.ngoai ? ':ngoai' : ''}`), moNgoai: async (url) => { moNgoai.push(url); }, congChuyenVe, bayGio });
+  return { uq, luuTru, daMo, suKien, chan, goiCapPhep, moNgoai, cong };
 }
 
 test('cấp quyền trọn vẹn: trang đồng ý có PKCE, chuyển về đúng phiên thì đổi mã và cất mã truy cập (đã mã hoá)', async (t) => {
@@ -53,6 +56,31 @@ test('cấp quyền trọn vẹn: trang đồng ý có PKCE, chuyển về đún
   assert.equal(chan.length, 0);                                   // đã gỡ chặn địa chỉ chuyển về
   assert.ok(daMo[1].startsWith('data:text/html'));                // khung chuyển sang trang báo xong, không để lại trang lỗi
   assert.equal(await uq.layMa(), 'truy-cap-1');
+});
+
+test('đường trình duyệt của máy: mở trang đồng ý bằng trình duyệt, nhận địa chỉ chuyển về qua cổng nội bộ, trả câu báo cho trang', async (t) => {
+  const { uq, luuTru, daMo, suKien, chan, moNgoai, cong } = dung(t);
+  await uq.moDangKy('donvi@gmail.com', { ngoai: true });
+  assert.deepEqual(moNgoai, ['https://supabase.com/dashboard/sign-up']);
+  await uq.moCapQuyen({ ngoai: true });
+  assert.deepEqual(daMo, []);                                      // không mở gì trong khung
+  assert.equal(chan.length, 0);
+  const u = new URL(moNgoai[1]);
+  assert.equal(u.origin + u.pathname, 'https://api.supabase.com/v1/oauth/authorize');
+  assert.equal(cong.dangMo.diaChi, DIA_CHI_CHUYEN_VE);
+  assert.deepEqual(suKien, ['supabase:dang-mo', 'supabase:cho-dong-y:ngoai']);
+
+  const sai = await cong.dangMo.xuLy(`${DIA_CHI_CHUYEN_VE}?code=x&state=sai`);
+  assert.equal(sai.ok, false);
+  assert.match(sai.thongBao, /không khớp phiên/);
+  const dung1 = await cong.dangMo.xuLy(`${DIA_CHI_CHUYEN_VE}?code=ma-cap-quyen&state=${u.searchParams.get('state')}`);
+  assert.deepEqual(dung1, { ok: true });
+  assert.equal(luuTru.docBiMat().supabase.maTruyCap, 'truy-cap-1');
+  assert.equal(suKien.at(-1), 'supabase:da-cap-quyen');
+  assert.deepEqual(daMo, []);                                      // trang "đã xong" không hiện trong khung khi đi đường ngoài
+  // Địa chỉ chuyển về đến lần nữa sau khi đã xong: không đổi mã lần hai.
+  const lai = await uq.moCapQuyen({ ngoai: true }).then(() => cong.dangMo.xuLy(`${DIA_CHI_CHUYEN_VE}?error=access_denied`));
+  assert.equal(lai.ok, false);
 });
 
 test('chuyển về sai phiên hoặc người dùng từ chối: không đổi mã, báo lỗi rõ', async (t) => {

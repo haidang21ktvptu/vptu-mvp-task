@@ -4,8 +4,7 @@
 const { kiemThongTin, goiYTenDiaChi } = require('../chung/ten.cjs');
 const { kiemTraMay, kiemTraTruocCai } = require('./kiem-tra-truoc.cjs');
 const { BUOC } = require('./tien-trinh.cjs');
-
-const NGOAI_DUOC_MO = /^https:\/\/([a-z0-9-]+\.)*(pages\.dev|supabase\.com|cloudflare\.com)(\/|$)/i;
+const { NGOAI_DUOC_MO } = require('../chung/cau-hinh.cjs');
 
 // dv: { electron, cuaSo, luuTru, nhatKy, congCu, capPhep, khung, uyQuyen, supabase, cloudflare, tienTrinh, thuMucDuLieu, fetch, bao }
 function dangKyIpc(dv) {
@@ -60,16 +59,19 @@ function dangKyIpc(dv) {
     'kiem-tra-may': () => kiemTraMay({ ...dv, bao: (muc) => bao('kiem-tra', muc) }),
     'kiem-tra-truoc-cai': () => kiemTraTruocCai({ ...dv, bao: (muc) => bao('kiem-tra', muc) }),
 
-    async 'nen-tang'({ nenTang, viec } = {}) {
+    // ngoai = true: mở trang bằng trình duyệt của máy thay vì khung nhúng (khi trang của nền tảng không chạy được trong khung).
+    async 'nen-tang'({ nenTang, viec, ngoai } = {}) {
       const thu = luuTru.docTrangThai().thongTin?.thu || '';
+      const tuyChon = { ngoai: ngoai === true };
+      if (tuyChon.ngoai) nhatKy.tin('mở bằng trình duyệt của máy:', nenTang, viec);
       if (nenTang === 'supabase') {
-        if (viec === 'dang-ky') return uyQuyen.moDangKy(thu);
-        if (viec === 'cap-quyen') return uyQuyen.moCapQuyen();
+        if (viec === 'dang-ky') return uyQuyen.moDangKy(thu, tuyChon);
+        if (viec === 'cap-quyen') return uyQuyen.moCapQuyen(tuyChon);
         if (viec === 'bo-quyen') return uyQuyen.boQuyen();
       }
       if (nenTang === 'cloudflare') {
-        if (viec === 'dang-ky') return cloudflare.moDangKy(thu);
-        if (viec === 'cap-quyen') return cloudflare.moCapQuyen();
+        if (viec === 'dang-ky') return cloudflare.moDangKy(thu, tuyChon);
+        if (viec === 'cap-quyen') return cloudflare.moCapQuyen(tuyChon);
         if (viec === 'bo-quyen') return cloudflare.boQuyen();
       }
       if (viec === 'tai-lai') return khung.taiLai();
@@ -94,6 +96,7 @@ function dangKyIpc(dv) {
       });
       if (k.response !== 1) return false;
       cloudflare.dungCapQuyen();
+      uyQuyen.dung();
       await cloudflare.boQuyen().catch(() => {});
       await khung.xoaPhien().catch(() => {});
       luuTru.xoaHet();

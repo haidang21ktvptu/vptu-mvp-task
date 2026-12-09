@@ -59,6 +59,14 @@ test('chạy trọn trên tài khoản mới: tạo tổ chức, dự án, trang
   assert.equal(luuTru.docBiMat().csdlMatKhau.length, 32);
 });
 
+test('tài khoản chưa có tổ chức và quyền đã cấp không tạo được: dừng ở bước đầu, chỉ cách làm cho người cài', async (t) => {
+  const { tt, luuTru } = dung(t, { sua: { supabase: { taoToChuc: async () => { const e = new Error('Tài khoản Supabase không cho phép thao tác này.'); e.loai = 'quyen'; throw e; } } } });
+  const k = await tt.chay();
+  assert.deepEqual({ xong: k.xong, buocLoi: k.buocLoi, loai: k.loai }, { xong: false, buocLoi: 'to-chuc', loai: 'to-chuc' });
+  assert.match(k.thongBao, /tạo một tổ chức gói Free/);
+  assert.deepEqual(luuTru.docTrangThai().buoc, {});
+});
+
 test('tài khoản đã có tổ chức: dùng tổ chức đó, không tạo thêm', async (t) => {
   const { tt, luuTru, goi } = dung(t, { toChuc: [{ ma: 'tc-san', ten: 'Có sẵn' }] });
   assert.equal((await tt.chay()).xong, true);

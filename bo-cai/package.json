@@ -31,6 +31,6 @@
     "asar": true,
     "electronLanguages": ["vi", "en-US"],
     "win": { "target": [{ "target": "portable", "arch": ["x64"] }] },
-    "portable": { "artifactName": "Setup-HTQTNV.exe", "requestExecutionLevel": "user", "splashImage": "tai-nguyen/cho.bmp", "warningsAsErrors": false }
+    "portable": { "artifactName": "Setup-HTQTNV.exe", "requestExecutionLevel": "user", "splashImage": "tai-nguyen/cho.bmp" }
   }
 }

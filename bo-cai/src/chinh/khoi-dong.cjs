@@ -11,11 +11,13 @@ const { taoLuuTru } = require('./luu-tru.cjs');
 const { taoCongCu } = require('./cong-cu.cjs');
 const { taoKhung } = require('./khung-nen-tang.cjs');
 const { taoUyQuyenSupabase } = require('./uy-quyen-supabase.cjs');
+const { taoCongChuyenVe } = require('./cong-chuyen-ve.cjs');
 const { taoCloudflare } = require('./cloudflare.cjs');
 const { taoTienTrinh } = require('./tien-trinh.cjs');
 const { dangKyIpc } = require('./ipc.cjs');
 const { taoKhach } = require('../chung/supabase-api.cjs');
 const { taoKhachCapPhep } = require('../chung/cap-phep.cjs');
+const { NGOAI_DUOC_MO } = require('../chung/cau-hinh.cjs');
 
 const { app, BrowserWindow, safeStorage, net } = electron;
 const TEN_UNG_DUNG = 'BoCai-HTQTNV';
@@ -81,14 +83,17 @@ function dungUngDung() {
   const goi = (url, tuyChon) => net.fetch(url, tuyChon);
   const khung = taoKhung({ electron, cuaSo, nhatKy, bao });
   const capPhep = taoKhachCapPhep({ fetch: goi });
-  const uyQuyen = taoUyQuyenSupabase({ khung, capPhep, luuTru, nhatKy, bao });
+  // Mở bằng trình duyệt của máy (đường dự phòng khi trang của nền tảng không chạy được trong khung nhúng): chỉ các địa chỉ trong danh sách.
+  const moNgoai = async (url) => { if (!NGOAI_DUOC_MO.test(String(url))) throw new Error('Địa chỉ không được phép mở.'); await electron.shell.openExternal(String(url)); };
+  const congChuyenVe = taoCongChuyenVe({ nhatKy });
+  const uyQuyen = taoUyQuyenSupabase({ khung, capPhep, luuTru, nhatKy, bao, moNgoai, congChuyenVe });
   const supabase = taoKhach({ fetch: goi, layMa: uyQuyen.layMa });
-  const cloudflare = taoCloudflare({ congCu, khung, luuTru, nhatKy, bao });
+  const cloudflare = taoCloudflare({ congCu, khung, luuTru, nhatKy, bao, moNgoai });
   const tienTrinh = taoTienTrinh({ supabase, cloudflare, luuTru, nhatKy, thuMucTaiNguyen: path.join(goc, 'tai-nguyen'), thuMucLamViec: congCu.thuMucLamViec, fetch: goi });
-  const dv = { electron, cuaSo, luuTru, nhatKy, congCu, capPhep, khung, uyQuyen, supabase, cloudflare, tienTrinh, thuMucDuLieu, fetch: goi, bao };
+  const dv = { electron, cuaSo, luuTru, nhatKy, congCu, capPhep, khung, uyQuyen, supabase, cloudflare, tienTrinh, congChuyenVe, thuMucDuLieu, fetch: goi, bao };
   dangKyIpc(dv);
 
-  cuaSo.on('closed', () => { cloudflare.dungCapQuyen(); cuaSo = null; });
+  cuaSo.on('closed', () => { cloudflare.dungCapQuyen(); uyQuyen.dung(); cuaSo = null; });
   const taiXong = cuaSo.loadFile(path.join(__dirname, '..', 'giao-dien', 'trang.html'));
 
   if (thuMucTuKiem) {
