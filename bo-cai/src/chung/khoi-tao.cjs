@@ -78,9 +78,11 @@ DO ${THE}
 BEGIN
   PERFORM set_config('htqt.lich', '0', false);
   PERFORM set_config('htqt.lich_loi', '', false);
-  CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
-  GRANT USAGE ON SCHEMA cron TO postgres;
-  GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA cron TO postgres;
+  -- Chỉ tạo khi chưa có, và KHÔNG tự cấp thêm quyền trên schema cron: lúc tạo phần mở rộng, Supabase đã cấp đủ cho vai postgres; quyền postgres tự cấp
+  -- cho chính mình làm lần "CREATE EXTENSION IF NOT EXISTS pg_cron" sau đó lỗi "dependent privileges exist" (lượt cài thử 9/12/2026 phát hiện).
+  IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+    CREATE EXTENSION pg_cron WITH SCHEMA pg_catalog;
+  END IF;
 ${lich}
   PERFORM set_config('htqt.lich', ${c(String(LICH.length))}, false);
 EXCEPTION WHEN OTHERS THEN

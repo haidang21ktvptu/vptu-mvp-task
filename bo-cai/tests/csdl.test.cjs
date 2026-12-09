@@ -110,6 +110,8 @@ test('câu lệnh khởi tạo: đổi tên dòng đơn vị, thay phòng, tạo
   assert.equal(LICH.length, 4);
   for (const [ten, lenh] of LICH) assert.ok(sql.includes(`PERFORM cron.schedule('${ten}', '30 0 * * *', '${lenh}');`), ten);
   assert.ok(sql.includes('EXCEPTION WHEN OTHERS THEN'), 'không đặt được lịch thì không làm hỏng phần còn lại');
+  assert.ok(sql.includes("IF NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN\n    CREATE EXTENSION pg_cron WITH SCHEMA pg_catalog;\n  END IF;"), 'chỉ tạo phần mở rộng khi chưa có');
+  assert.ok(!/GRANT [^;]* SCHEMA cron/i.test(sql), 'không tự cấp quyền trên schema cron (làm hỏng lần tạo phần mở rộng sau)');
   assert.equal(sql.split('$khoi_tao$').length, 7, 'ba khối lệnh, mỗi khối một cặp thẻ');
   assert.ok(sql.includes("PERFORM set_config('htqt.lich_loi', left(SQLERRM, 300), false);"), 'lý do không đặt được lịch được trả về');
   assert.match(sql.trimEnd(), /AS so_lich,\n\s+nullif\(current_setting\('htqt\.lich_loi', true\), ''\) AS lich_loi;$/);
