@@ -10,7 +10,7 @@
 export function chinhSachNoiDung(supabaseUrl, { bamScript = [], ketNoiThem = [] } = {}) {
   let goc = ''; let ws = '';
   // v3.40: bản sản phẩm cho đơn vị khác được gọi thêm máy chủ giấy phép của hệ thống gốc (chỉ lấy phần nguồn https://máy-chủ của địa chỉ).
-  const them = ketNoiThem.map((d) => { try { return new URL(d).origin; } catch { return ''; } }).filter((o) => o.startsWith('https://'));
+  const them = [...new Set(ketNoiThem.map((d) => { try { return new URL(String(d).trim()).origin; } catch { return ''; } }).filter((o) => o.startsWith('https://')))];
   try {
     const u = new URL(supabaseUrl);
     goc = u.origin; ws = `${u.protocol === 'http:' ? 'ws:' : 'wss:'}//${u.host}`;

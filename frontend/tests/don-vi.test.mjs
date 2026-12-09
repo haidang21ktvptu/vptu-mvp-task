@@ -1,7 +1,7 @@
 // v3.40 (docs/BO-CAI.md đợt 2): tên đơn vị và danh sách phòng theo cấu hình của bản build — mặc định phải đúng như trước (Văn phòng Tỉnh ủy Cao Bằng).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TEN_DON_VI, TEN_DON_VI_DAY_DU, KHOI_TEN_IN, DIA_DANH, DS_PHONG, MAY_CHU_GIAY_PHEP, docDsPhong, layTu, tenSach } from '../src/lib/don-vi.js';
+import { TEN_DON_VI, TEN_DON_VI_DAY_DU, KHOI_TEN_IN, DIA_DANH, DS_PHONG, MAY_CHU_GIAY_PHEP, docDsPhong, layTu, tenSach, chonMayChuGiayPhep } from '../src/lib/don-vi.js';
 import { docCauHinhChay, chuChay, CAU_HINH_CHAY } from '../src/lib/cau-hinh-chay.js';
 import { DEPT_NAMES, TEN_PHONG_NGAN } from '../src/lib/constants.js';
 import { ngayVanBanVN } from '../src/lib/kl/ngay.js';
@@ -61,6 +61,18 @@ test('chính sách nội dung: bản sản phẩm được gọi thêm máy ch�
   const sp = chinhSachNoiDung('https://abc.supabase.co', { ketNoiThem: ['https://goc.supabase.co/functions/v1/bo-cai-uy-quyen', 'http://khong-an-toan.vn/x', 'sai'] });
   assert.match(sp, /connect-src 'self' https:\/\/abc\.supabase\.co wss:\/\/abc\.supabase\.co https:\/\/goc\.supabase\.co;/);
   assert.ok(!sp.includes('khong-an-toan'));
+  // Hai máy chủ giấy phép (hệ thống thật, hệ thống thử) — mỗi nguồn ghi một lần.
+  const hai = chinhSachNoiDung('https://abc.supabase.co', { ketNoiThem: 'https://that.supabase.co/functions/v1/x, https://thu.supabase.co/functions/v1/x,https://that.supabase.co/khac'.split(',') });
+  assert.match(hai, /wss:\/\/abc\.supabase\.co https:\/\/that\.supabase\.co https:\/\/thu\.supabase\.co;/);
+});
+
+test('máy chủ giấy phép: tệp cấu hình chỉ chọn được một địa chỉ đã đặt lúc dựng; không tắt được việc kiểm', () => {
+  const THAT = 'https://that.supabase.co/functions/v1/bo-cai-uy-quyen'; const THU = 'https://thu.supabase.co/functions/v1/bo-cai-uy-quyen';
+  assert.equal(chonMayChuGiayPhep('', THAT), '', 'bản của hệ thống gốc: không có danh sách thì không kiểm, tệp cấu hình không bật được');
+  assert.equal(chonMayChuGiayPhep(`${THAT}, ${THU}`, THU), THU);
+  assert.equal(chonMayChuGiayPhep(`${THAT},${THU}`, undefined), THAT, 'không ghi: dùng địa chỉ đầu');
+  assert.equal(chonMayChuGiayPhep(`${THAT},${THU}`, ''), THAT, 'để trống trong tệp cấu hình không tắt được');
+  assert.equal(chonMayChuGiayPhep(`${THAT},${THU}`, 'https://la.example/x'), THAT, 'địa chỉ lạ bị bỏ qua');
 });
 
 test('bản sản phẩm: tệp cau-hinh.js (window.__CAU_HINH__) thắng giá trị lúc dựng; bản của hệ thống gốc không đọc cấu hình lúc chạy', () => {

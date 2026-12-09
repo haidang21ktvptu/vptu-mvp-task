@@ -73,7 +73,7 @@ export default defineConfig(({ mode }) => {
   return {
     base,
     build: { outDir: OUT, emptyOutDir: true },
-    plugins: [...(BAN_SAN_PHAM ? [napCauHinh(base)] : []), chinhSach(env.VITE_SUPABASE_URL, [env.VITE_GIAY_PHEP_MAY_CHU]), tepDuongDan(OUT)],   // bản sản phẩm: được gọi thêm máy chủ giấy phép
+    plugins: [...(BAN_SAN_PHAM ? [napCauHinh(base)] : []), chinhSach(env.VITE_SUPABASE_URL, String(env.VITE_GIAY_PHEP_MAY_CHU || '').split(',')), tepDuongDan(OUT)],   // bản sản phẩm: được gọi thêm máy chủ giấy phép
     server: { host: '127.0.0.1', port: 5173, strictPort: true },
     preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   };

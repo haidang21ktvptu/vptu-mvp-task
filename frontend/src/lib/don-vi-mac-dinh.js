@@ -20,6 +20,6 @@ export const MAC_DINH_DON_VI = {
   VITE_DV_BIEU_TRUNG: 'Biểu trưng tỉnh Cao Bằng',         // chữ thay thế của ảnh biểu trưng
   VITE_DV_DIA_DANH: 'Cao Bằng',                           // địa danh ở dòng ngày tháng của văn bản
   VITE_DV_PHONG: JSON.stringify(PHONG_MAC_DINH),          // [[mã, tên, tên ngắn], …]
-  VITE_GIAY_PHEP_MAY_CHU: '',                             // địa chỉ hàm giấy phép của hệ thống gốc; trống = không kiểm (chính hệ thống gốc)
+  VITE_GIAY_PHEP_MAY_CHU: '',                             // địa chỉ hàm giấy phép của hệ thống gốc (nhiều địa chỉ cách nhau dấu phẩy); trống = không kiểm (chính hệ thống gốc)
   VITE_GIAY_PHEP_MA_CAI_DAT: '',                          // mã cài đặt do hệ thống gốc cấp khi kích hoạt
 };

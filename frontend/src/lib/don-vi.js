@@ -16,7 +16,13 @@ export const TEN_DON_VI_DAY_DU = tenSach(lay('VITE_DV_TEN_DAY_DU'));
 export const TEN_CAP_TREN = tenSach(lay('VITE_DV_CAP_TREN'));
 export const TEN_DONG_DUOI = tenSach(lay('VITE_DV_DONG_DUOI'));
 export const DIA_DANH = tenSach(lay('VITE_DV_DIA_DANH'));
-export const MAY_CHU_GIAY_PHEP = layTu({}, env)('VITE_GIAY_PHEP_MAY_CHU');   // chỉ lấy lúc dựng: tệp cau-hinh.js không tắt được việc kiểm giấy phép
+// Máy chủ giấy phép: danh sách địa chỉ được phép đặt LÚC DỰNG (cách nhau dấu phẩy; trống = bản của hệ thống gốc, không kiểm). Tệp cau-hinh.js chỉ được
+// chọn MỘT địa chỉ trong danh sách đó (bộ cài ghi địa chỉ đã nhận mã kích hoạt); giá trị khác hoặc để trống thì dùng địa chỉ đầu — không tắt được việc kiểm.
+export function chonMayChuGiayPhep(lucDung, lucChay) {
+  const ds = String(lucDung || '').split(',').map((d) => d.trim()).filter(Boolean);
+  return ds.includes(lucChay) ? lucChay : ds[0] || '';
+}
+export const MAY_CHU_GIAY_PHEP = chonMayChuGiayPhep(layTu({}, env)('VITE_GIAY_PHEP_MAY_CHU'), CAU_HINH_CHAY.VITE_GIAY_PHEP_MAY_CHU);
 export const MA_CAI_DAT = lay('VITE_GIAY_PHEP_MA_CAI_DAT');
 
 // Khối tên cơ quan trên bản in (hai dòng chữ hoa): cấp trên / đơn vị; không có cấp trên thì một dòng.
