@@ -70,7 +70,8 @@ function taoCongCu({ thuMucDuLieu, thuMucTaiNguyen, thuMucPhatTrien, phienBan, n
     };
   }
 
-  // Chạy wrangler. Trả { xong: Promise<{ ma, ra, hetGio? }>, huy() }. khiCoChu(doanMoi, toanBo) gọi mỗi khi wrangler in thêm.
+  // Chạy wrangler. Trả { xong: Promise<{ ma, ra, hetGio?, daHuy? }>, daDung: Promise<void>, huy() }. khiCoChu(doanMoi, toanBo) gọi mỗi khi
+  // wrangler in thêm. `xong` có kết quả ngay khi hết giờ; `daDung` chỉ xong khi tiến trình con đã thật sự kết thúc (cổng tạm đã được trả lại).
   function chayWrangler(thamSo, { env = {}, toiDaMs = THOI_GIAN.wranglerMs, khiCoChu } = {}) {
     const g = goc();
     if (!g) throw new Error('Công cụ đi kèm chưa sẵn sàng.');
@@ -82,14 +83,16 @@ function taoCongCu({ thuMucDuLieu, thuMucTaiNguyen, thuMucPhatTrien, phienBan, n
     let ra = '';
     let con;
     let daHuy = false;
+    let baoDaDung;
+    const daDung = new Promise((tra) => { baoDaDung = tra; });
     const xong = new Promise((tra) => {
-      try { con = spawn(g.node, doiSo, { cwd: thuMucLamViec, env: moiTruong(env), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { tra({ ma: -2, ra: String(e?.message || e) }); return; }
+      try { con = spawn(g.node, doiSo, { cwd: thuMucLamViec, env: moiTruong(env), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { baoDaDung(); tra({ ma: -2, ra: String(e?.message || e) }); return; }
       const hen = setTimeout(() => { huy(); tra({ ma: -1, ra, hetGio: true }); }, toiDaMs);
       const nhan = (d) => { const s = d.toString('utf8'); ra += s; try { khiCoChu?.(s, ra); } catch (e) { nhatKy.loi('khiCoChu lỗi', e); } };
       con.stdout?.on('data', nhan);
       con.stderr?.on('data', nhan);
-      con.on('error', (e) => { clearTimeout(hen); tra({ ma: -2, ra: ra + String(e?.message || e) }); });
-      con.on('close', (ma) => { clearTimeout(hen); tra({ ma: daHuy && ma === null ? -3 : ma, ra, daHuy }); });
+      con.on('error', (e) => { clearTimeout(hen); baoDaDung(); tra({ ma: -2, ra: ra + String(e?.message || e) }); });
+      con.on('close', (ma) => { clearTimeout(hen); baoDaDung(); tra({ ma: daHuy && ma === null ? -3 : ma, ra, daHuy }); });
     });
     function huy() {
       if (!con || con.exitCode !== null || daHuy) return;
@@ -97,7 +100,7 @@ function taoCongCu({ thuMucDuLieu, thuMucTaiNguyen, thuMucPhatTrien, phienBan, n
       if (laWindows && con.pid) { try { childProcess.spawn('taskkill', ['/pid', String(con.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' }); } catch { /* thử cách dưới */ } }
       try { con.kill(); } catch { /* đã dừng */ }
     }
-    return { xong, huy };
+    return { xong, daDung, huy };
   }
 
   const phienBanWrangler = async () => { const k = await chayWrangler(['--version'], { toiDaMs: 60000 }).xong; return k.ma === 0 ? k.ra.trim().split(/\r?\n/).pop() : null; };

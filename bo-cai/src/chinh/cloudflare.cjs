@@ -38,9 +38,10 @@ function taoCloudflare({ congCu, khung, luuTru, nhatKy, bao }) {
   }
 
   // Khởi động `wrangler login`, mở trang đồng ý trong khung. Kết quả báo về màn hình qua sự kiện 'nen-tang'.
-  function moCapQuyen() {
-    dangCapQuyen?.huy();
+  async function moCapQuyen() {
     baoNenTang('dang-mo');
+    // Lần cấp quyền trước còn chạy thì dừng và CHỜ nó kết thúc hẳn: wrangler nghe ở một cổng cố định trên máy, hai tiến trình không dùng chung được.
+    if (dangCapQuyen) { const cu = dangCapQuyen; dangCapQuyen = null; cu.huy(); await cu.daDung; }
     let daMo = false;
     const tienTrinh = congCu.chayWrangler(['login', '--browser=false'], {
       toiDaMs: CHO_DONG_Y_MS,

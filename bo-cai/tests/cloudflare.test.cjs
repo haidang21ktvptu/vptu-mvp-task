@@ -26,7 +26,8 @@ function dung(t, kichBan) {
       let kq = kichBan[khoa];
       if (Array.isArray(kq)) kq = kq.length > 1 ? kq.shift() : kq[0];
       if (typeof kq === 'function') kq = kq(thamSo, tuyChon);
-      return { xong: Promise.resolve(kq).then((k) => ({ ma: 0, ra: '', ...k })), huy() { lenh.push({ dong: `HUY ${dong}` }); } };
+      const xong = Promise.resolve(kq).then((k) => ({ ma: 0, ra: '', ...k }));
+      return { xong, daDung: xong.then(() => {}), huy() { lenh.push({ dong: `HUY ${dong}` }); } };
     },
   };
   const khung = { mo: async (url) => { daMo.push(url); }, dienThu: async () => true };
@@ -67,6 +68,24 @@ test('cấp quyền: hết giờ chờ thì báo để bấm lại; wrangler kh�
   hong.cf.moCapQuyen();
   await choDen(() => hong.suKien.includes('nen-tang:cloudflare:loi'));
   assert.deepEqual(hong.daMo, []);
+});
+
+test('bấm cấp quyền lần hai khi lần một còn chờ: dừng lần một, chờ nó thoát hẳn rồi mới chạy lần hai', async (t) => {
+  let thaLanMot;
+  let lan = 0;
+  const { cf, lenh, suKien } = dung(t, {
+    'login --browser=false': () => { lan += 1; return lan === 1 ? new Promise((r) => { thaLanMot = () => r({ ma: 1, ra: '', daHuy: true }); }) : { ra: 'Successfully logged in.' }; },
+    whoami: { ra: WHOAMI },
+  });
+  await cf.moCapQuyen();
+  const lanHai = cf.moCapQuyen();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(lenh.map((l) => l.dong), ['login --browser=false', 'HUY login --browser=false']);   // lần hai CHƯA chạy
+  thaLanMot();
+  await lanHai;
+  await choDen(() => suKien.includes('nen-tang:cloudflare:da-cap-quyen'));
+  assert.equal(lenh.filter((l) => l.dong === 'login --browser=false').length, 2);
+  assert.ok(!suKien.includes('nen-tang:cloudflare:loi'));   // lần một bị dừng không báo lỗi lên màn hình
 });
 
 test('tạo trang: chưa có thì tạo, lấy đúng tên miền Cloudflare cấp (kể cả khi bị thêm đuôi)', async (t) => {

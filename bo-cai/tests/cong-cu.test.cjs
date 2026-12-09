@@ -65,9 +65,12 @@ test('dừng giữa chừng và hết thời gian: tiến trình con kết thúc
   const ka = await a.xong;
   assert.equal(ka.daHuy, true);
   assert.notEqual(ka.ma, 0);
-  const kb = await congCu.chayWrangler(['cho'], { toiDaMs: 300 }).xong;
+  const b = congCu.chayWrangler(['cho'], { toiDaMs: 300 });
+  const kb = await b.xong;
   assert.equal(kb.hetGio, true);
   assert.equal(kb.ma, -1);
+  await b.daDung;                                                           // tiến trình con đã thoát hẳn (cổng, thư mục được trả lại)
+  await a.daDung;
 });
 
 test('chưa có công cụ: báo chưa sẵn sàng; thiếu tệp nén thì báo tải lại tệp cài', async (t) => {

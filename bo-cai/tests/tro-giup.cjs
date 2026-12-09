@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const thuMucTam = (t) => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bo-cai-thu-'));
-  t.after(() => fs.rmSync(d, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(d, { recursive: true, force: true, maxRetries: 20, retryDelay: 150 }));   // Windows: tiến trình con vừa dừng còn giữ thư mục một lúc
   return d;
 };
 
