@@ -1,0 +1,126 @@
+name: Bộ cài (setup.exe)
+
+# Dựng bộ cài cho đơn vị khác (thư mục bo-cai/ — docs/BO-CAI.md) thành MỘT tệp setup.exe trên máy Windows của GitHub, rồi cho chính tệp đó
+# tự kiểm (--tu-kiem): màn hình tải được, công cụ đi kèm chạy được từ bên trong tệp cài, trang của Supabase / Cloudflare hiện được trong khung nhúng.
+# Chạy khi đẩy lên nhánh làm bộ cài (feature/bo-cai-*, fix/bo-cai-*) hoặc main có đổi bo-cai/. Không dùng sự kiện pull_request: kết quả của lượt
+# đẩy đã hiện ở PR của nhánh đó, khỏi dựng hai lần. ci.yml coi bo-cai/ là "không ảnh hưởng app" (.github/scripts/phan-loai.sh) nên lint, unit test
+# và giới hạn 300 dòng của bộ cài kiểm ở đây. Workflow này không dùng secret nào và không triển khai gì.
+on:
+  push:
+    branches: [main, 'feature/bo-cai-**', 'fix/bo-cai-**']
+    paths: ['bo-cai/**', '.github/workflows/bo-cai.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bo-cai-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dung:
+    name: Dựng và tự kiểm setup.exe
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # chưa có chứng thư ký mã (docs/BO-CAI.md mục "Giới hạn")
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Không file nào trên 300 dòng
+        run: node scripts/check-line-limit.mjs
+
+      - name: Cài thư viện dựng (Electron, electron-builder, ESLint)
+        working-directory: bo-cai
+        run: npm install --no-audit --no-fund
+
+      - name: ESLint
+        working-directory: bo-cai
+        run: npm run lint
+
+      - name: Unit test
+        working-directory: bo-cai
+        run: npm test
+
+      # Công cụ đi kèm: wrangler (công cụ chính hãng của Cloudflare) + chính bản Node.js đang dựng, nén thành MỘT tệp để setup.exe bung nhanh.
+      - name: Chuẩn bị công cụ đi kèm (Node.js + wrangler)
+        working-directory: bo-cai/cong-cu
+        shell: pwsh
+        run: |
+          npm install --omit=dev --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw "npm install wrangler lỗi" }
+          Copy-Item (Get-Command node).Source node.exe
+          New-Item -ItemType Directory -Force ..\ket-xuat-tam | Out-Null
+          7z a -tzip -mx=5 -bso0 -bsp0 ..\ket-xuat-tam\cong-cu.zip node.exe node_modules package.json
+          if ($LASTEXITCODE -ne 0) { throw "nén công cụ lỗi" }
+          $wr = (Get-Content node_modules\wrangler\package.json | ConvertFrom-Json).version
+          $mb = [math]::Round((Get-Item ..\ket-xuat-tam\cong-cu.zip).Length / 1MB, 1)
+          "### Công cụ đi kèm: Node.js $(node --version), wrangler $wr — cong-cu.zip $mb MB" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Đóng gói setup.exe
+        working-directory: bo-cai
+        run: npm run dong-goi
+
+      # Chạy chính tệp setup.exe ở chế độ tự kiểm. Kết quả đọc từ bao-cao.json (không dựa vào mã thoát của lớp vỏ tự bung).
+      - name: Tự kiểm setup.exe
+        shell: pwsh
+        run: |
+          $tep = Resolve-Path bo-cai\ket-xuat\setup.exe
+          $mb = [math]::Round((Get-Item $tep).Length / 1MB, 1)
+          $thuMuc = Join-Path $env:RUNNER_TEMP 'tu-kiem'
+          $dongHo = [System.Diagnostics.Stopwatch]::StartNew()
+          $p = Start-Process -FilePath $tep -ArgumentList "--tu-kiem=$thuMuc" -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(600000)) { $p.Kill($true); Write-Host "::error::Tự kiểm quá 10 phút" }
+          $giay = [math]::Round($dongHo.Elapsed.TotalSeconds)
+          $baoCao = Join-Path $thuMuc 'bao-cao.json'
+          if (Test-Path (Join-Path $thuMuc 'nhat-ky.txt')) { Write-Host '--- nhat-ky.txt'; Get-Content (Join-Path $thuMuc 'nhat-ky.txt') -Encoding utf8 }
+          elseif (Test-Path (Join-Path $thuMuc 'du-lieu\nhat-ky.txt')) { Write-Host '--- du-lieu\nhat-ky.txt'; Get-Content (Join-Path $thuMuc 'du-lieu\nhat-ky.txt') -Encoding utf8 }
+          if (-not (Test-Path $baoCao)) { throw "Không có bao-cao.json — setup.exe không chạy được tới cuối lượt tự kiểm (mã thoát $($p.ExitCode), $giay giây)." }
+          Write-Host '--- bao-cao.json'
+          Get-Content $baoCao -Encoding utf8
+          $bc = Get-Content $baoCao -Encoding utf8 -Raw | ConvertFrom-Json
+          "### setup.exe $mb MB — tự kiểm $(if ($bc.dat) { 'ĐẠT' } else { 'KHÔNG ĐẠT' }) sau $giay giây" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          foreach ($m in $bc.muc) { "- $(if ($m.dat) { 'đạt' } else { 'KHÔNG' }) · $($m.ma)$(if ($m.batBuoc) { ' (bắt buộc)' })" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8 }
+          Write-Host "setup.exe $mb MB; tự kiểm $giay giây; đạt = $($bc.dat)"
+          if (-not $bc.dat) { throw 'Tự kiểm setup.exe không đạt (xem bao-cao.json ở trên).' }
+
+      # Ảnh chụp bản nhỏ in ra nhật ký dưới dạng base64 (đọc kết quả được mà không cần tải tệp đính kèm).
+      - name: Ảnh chụp lượt tự kiểm (bản nhỏ, base64)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $thuMuc = Join-Path $env:RUNNER_TEMP 'tu-kiem'
+          if (-not (Test-Path $thuMuc)) { Write-Host 'Không có thư mục tự kiểm.'; exit 0 }
+          foreach ($a in Get-ChildItem $thuMuc -Filter 'nho-*.jpg') {
+            Write-Host "ANH-BAT-DAU $($a.Name) $($a.Length)"
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($a.FullName))
+            for ($i = 0; $i -lt $b.Length; $i += 4000) { Write-Host $b.Substring($i, [Math]::Min(4000, $b.Length - $i)) }
+            Write-Host "ANH-KET-THUC $($a.Name)"
+          }
+
+      - name: Lưu setup.exe
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-exe
+          path: bo-cai/ket-xuat/setup.exe
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 0
+
+      - name: Lưu kết quả tự kiểm (báo cáo, ảnh chụp, nhật ký)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tu-kiem
+          path: |
+            ${{ runner.temp }}/tu-kiem/*.json
+            ${{ runner.temp }}/tu-kiem/*.png
+            ${{ runner.temp }}/tu-kiem/*.txt
+          if-no-files-found: warn
+          retention-days: 14

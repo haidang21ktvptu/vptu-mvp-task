@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bộ cài Hệ thống quản trị nhiệm vụ</title>
+  <link rel="stylesheet" href="kieu.css">
+  <link rel="stylesheet" href="kieu-man.css">
+</head>
+<body>
+  <header class="dau">
+    <div class="dau-ten">
+      <b>Bộ cài Hệ thống quản trị nhiệm vụ</b>
+      <span id="dauPhu">Cài đặt hệ thống cho đơn vị trên tài khoản của chính đơn vị</span>
+    </div>
+    <div class="dau-ban" id="dauBan"></div>
+  </header>
+
+  <ol class="buoc" id="thanhBuoc" aria-label="Các bước cài đặt">
+    <li data-buoc="thong-tin"><span class="so">1</span><span class="chu">Thông tin đơn vị</span></li>
+    <li data-buoc="kiem-tra"><span class="so">2</span><span class="chu">Kiểm tra máy và mạng</span></li>
+    <li data-buoc="supabase"><span class="so">3</span><span class="chu">Tài khoản Supabase</span></li>
+    <li data-buoc="cloudflare"><span class="so">4</span><span class="chu">Tài khoản Cloudflare</span></li>
+    <li data-buoc="cai-dat"><span class="so">5</span><span class="chu">Cài đặt</span></li>
+  </ol>
+
+  <main class="than" id="than">
+    <!-- Màn 1: thông tin đơn vị -->
+    <section class="man" data-man="thong-tin" hidden>
+      <div class="the">
+        <h1>Thông tin đơn vị</h1>
+        <p class="dan">Đồng chí điền bốn mục dưới đây. Các bước sau bộ cài tự làm, chỉ cần đồng chí đăng ký tài khoản và bấm đồng ý cấp quyền ngay trong cửa sổ này.</p>
+        <form id="bieuThongTin" novalidate>
+          <label class="o"><span>Mã kích hoạt</span>
+            <input id="oMa" name="maKichHoat" type="text" autocomplete="off" spellcheck="false" maxlength="64" aria-describedby="loiMa">
+            <small class="goi-y">Do đơn vị cung cấp bộ cài trao.</small><small class="loi" id="loiMa"></small></label>
+          <label class="o"><span>Tên đơn vị</span>
+            <input id="oTen" name="tenDonVi" type="text" autocomplete="off" maxlength="120" aria-describedby="loiTen">
+            <small class="goi-y">Ví dụ: Đảng ủy xã Hòa An.</small><small class="loi" id="loiTen"></small></label>
+          <label class="o"><span>Tên địa chỉ truy cập</span>
+            <div class="o-ghep"><input id="oDiaChi" name="tenDiaChi" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-describedby="loiDiaChi"><em>.pages.dev</em></div>
+            <small class="goi-y">Chữ thường không dấu, số và gạch nối. Đây là địa chỉ cán bộ sẽ mở để dùng hệ thống.</small><small class="loi" id="loiDiaChi"></small></label>
+          <label class="o"><span>Thư điện tử của đơn vị</span>
+            <input id="oThu" name="thu" type="email" autocomplete="off" spellcheck="false" maxlength="120" aria-describedby="loiThu">
+            <small class="goi-y">Dùng để đăng ký hai tài khoản ở bước 3 và 4. Đồng chí cần mở được hộp thư này.</small><small class="loi" id="loiThu"></small></label>
+        </form>
+      </div>
+    </section>
+
+    <!-- Màn 2: kiểm tra máy và mạng -->
+    <section class="man" data-man="kiem-tra" hidden>
+      <div class="the">
+        <h1>Kiểm tra máy và mạng</h1>
+        <p class="dan">Bộ cài kiểm tra trước để các bước sau không gặp lỗi. Lần chạy đầu mất khoảng một phút vì phải chuẩn bị công cụ đi kèm.</p>
+        <p class="ket" id="ketKiemMay" role="status"></p>
+        <ul class="ds-kiem" id="dsKiemMay"></ul>
+      </div>
+    </section>
+
+    <!-- Màn 3 và 4: tài khoản nền tảng (hướng dẫn bên trái, trang của nền tảng bên phải) -->
+    <section class="man man-nen-tang" data-man="nen-tang" hidden>
+      <div class="huong-dan">
+        <div class="hd-cuon">
+          <h1 id="ntTieuDe"></h1>
+          <p class="dan" id="ntDan"></p>
+          <div class="viec">
+            <h2>Đơn vị chưa có tài khoản</h2>
+            <p id="ntDangKy"></p>
+            <button type="button" class="nut phu" id="ntNutDangKy">Mở trang đăng ký</button>
+          </div>
+          <div class="viec">
+            <h2>Cấp quyền cho bộ cài</h2>
+            <p id="ntCapQuyen"></p>
+            <button type="button" class="nut chinh" id="ntNutCapQuyen">Mở trang cấp quyền</button>
+          </div>
+        </div>
+        <div class="hd-chan">
+          <p class="tinh-trang" id="ntTinhTrang" role="status"></p>
+          <button type="button" class="lien-ket" id="ntTaiLai">Tải lại khung bên phải</button>
+        </div>
+      </div>
+      <div class="vung-khung" id="vungKhung"><p id="vungKhungChu">Bấm một nút ở bên trái để mở trang của nền tảng tại đây.</p></div>
+    </section>
+
+    <!-- Màn 5: cài đặt -->
+    <section class="man" data-man="cai-dat" hidden>
+      <div class="the">
+        <h1>Cài đặt</h1>
+        <p class="dan" id="cdDan">Bộ cài kiểm tra lần cuối rồi mới cho bấm Bắt đầu.</p>
+        <p class="ket" id="ketCaiDat" role="status"></p>
+        <div id="cdKiem">
+          <h2>Kiểm tra trước khi cài</h2>
+          <ul class="ds-kiem" id="dsKiemCai"></ul>
+        </div>
+        <h2>Các bước cài đặt</h2>
+        <ul class="ds-kiem" id="dsBuocCai"></ul>
+      </div>
+    </section>
+
+    <!-- Màn kết quả -->
+    <section class="man" data-man="ket-qua" hidden>
+      <div class="the">
+        <h1>Đã cài xong bản thử</h1>
+        <p class="dan">Bản thử mới tạo một dự án cơ sở dữ liệu trống và một trang thử, để đo số thao tác và kiểm tra từng khâu. Hệ thống đầy đủ sẽ có ở các đợt sau.</p>
+        <dl class="ket-qua" id="dsKetQua"></dl>
+        <div class="hang-nut">
+          <button type="button" class="nut chinh" id="kqMoTrang">Mở địa chỉ truy cập</button>
+          <button type="button" class="nut phu" id="kqChep">Sao chép báo cáo</button>
+        </div>
+        <p class="ket" id="ketKetQua" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="chan">
+    <div class="chan-trai">
+      <button type="button" class="lien-ket" id="nutNhatKy">Mở thư mục nhật ký</button>
+      <button type="button" class="lien-ket" id="nutXoa">Xoá dữ liệu của bộ cài trên máy này</button>
+    </div>
+    <div class="chan-phai">
+      <button type="button" class="nut phu" id="nutLui" hidden>Quay lại</button>
+      <button type="button" class="nut chinh" id="nutTiep">Tiếp tục</button>
+    </div>
+  </footer>
+
+  <div class="thong-bao" id="thongBao" role="alert" hidden></div>
+
+  <script src="tien-ich.js"></script>
+  <script src="man-thong-tin.js"></script>
+  <script src="man-kiem-tra.js"></script>
+  <script src="man-nen-tang.js"></script>
+  <script src="man-cai-dat.js"></script>
+  <script src="dieu-phoi.js"></script>
+</body>
+</html>

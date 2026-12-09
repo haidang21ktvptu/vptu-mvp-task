@@ -438,3 +438,8 @@ enabled = true
 # kiểu mới (publishable) không phải JWT nên không qua được bước kiểm JWT mặc định của cổng function; hàm không dựa vào danh tính người gọi.
 [functions.cong-thong-tin]
 verify_jwt = false
+
+# Bộ cài đợt 0 (docs/BO-CAI.md): Edge Function bo-cai-uy-quyen là hàm CÔNG KHAI — bộ cài chạy trên máy của đơn vị khác gọi tới, không có phiên và
+# không có khoá anon; hàm tự kiểm mã kích hoạt. Chỉ triển khai lên staging (deploy-staging.yml).
+[functions.bo-cai-uy-quyen]
+verify_jwt = false

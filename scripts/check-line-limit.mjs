@@ -8,7 +8,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const LIMIT = 300;
-const EXCLUDED = [/\.md$/, /package-lock\.json$/, /^supabase\/config\.toml$/, /^mockup\//, /^docs\/ui-ux\//, /\.(png|jpe?g|gif|webp|svg|ico|woff2?)$/i, /^frontend\/vendor\//];
+const EXCLUDED = [/\.md$/, /package-lock\.json$/, /^supabase\/config\.toml$/, /^mockup\//, /^docs\/ui-ux\//, /\.(png|jpe?g|gif|webp|svg|ico|bmp|woff2?)$/i, /^frontend\/vendor\//];
 
 const files = execSync('git ls-files', { encoding: 'utf8' })
   .split('\n')
