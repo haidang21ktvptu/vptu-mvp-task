@@ -7,6 +7,7 @@
 //      (qua Edge Function của gói sản phẩm) → người đó đăng nhập, đổi mật khẩu, vào đúng phòng; giấy phép bị khoá thì dừng ở trang thông báo;
 //   5. hệ thống đã có cán bộ: chạy lại khởi tạo với danh sách phòng khác thì danh sách phòng giữ nguyên.
 // Dùng ở CI (bo-cai.yml, job san-pham):  node bo-cai/san-pham/thu-cai.mjs --du-an <thư mục dự án Supabase cục bộ trống> [--ra <thư mục ảnh>]
+/* global document -- hàm truyền cho t.evaluate chạy trong trang của trình duyệt */
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -125,6 +126,10 @@ async function quanTriLam(a, tt, quanTri) {
   dat(await t.locator('#mainHeader').isHidden(), 'đăng nhập bằng mật khẩu tạm: buộc đổi mật khẩu trước khi vào');
   const nguoi = await doiMatKhau(t, 'x9');
   dat(nguoi.includes(tt.quanTri) && nguoi.includes(tt.phong[0].ten), `vào ứng dụng: ${nguoi}`);
+  // Tên cơ quan ở đầu trang (dài hơn tên của hệ thống gốc nhiều): phải nằm gọn trong khối tên, không tràn sang biểu trưng hay dòng ngày.
+  const ten = await t.evaluate(() => { const k = document.querySelector('#mainHeader .ten'); const h = document.querySelector('#mainHeader').getBoundingClientRect();
+    const q = k.getBoundingClientRect(); return { tran: [...k.children].some((c) => c.scrollWidth > k.clientWidth + 1), cao: Math.round(q.height), trong: q.top >= h.top && q.bottom <= h.bottom, chu: k.innerText.replace(/\s+/g, ' ') }; });
+  dat(!ten.tran && ten.trong, `tên cơ quan nằm gọn ở đầu trang (${ten.chu}; khối cao ${ten.cao}px)`);
   await t.goto(`${TRANG}/Quan-tri/Tai-khoan`);
   await t.locator('#qtTaiKhoanBody tr').first().waitFor(CHO);
   await t.locator('#qtTabTaiKhoan').click();
@@ -197,13 +202,15 @@ async function chay() {
   await khoiTao(chaySql, tt, quanTri);
 
   buoc('Đăng nhập bằng mật khẩu tạm (máy chủ đăng nhập)');
-  let khoaCongKhai = null;
+  const dungDuoc = [];
   for (const kh of sb.congKhai) {
     const ma = await dangNhap(sb, kh, TEN_DANG_NHAP_QUAN_TRI, quanTri.matKhauTam);
     console.log(`  khoá ${kh.slice(0, 14)}…: mã ${ma}`);
-    if (ma === 200) khoaCongKhai = khoaCongKhai || kh;
+    if (ma === 200) dungDuoc.push(kh);
   }
-  dat(Boolean(khoaCongKhai), 'tài khoản tạo bằng câu lệnh đăng nhập được');
+  // Dự án Supabase tạo mới chỉ có khoá kiểu mới (publishable): giao diện cài thử dùng khoá kiểu đó khi Supabase cục bộ có.
+  const khoaCongKhai = dungDuoc.find((kh) => kh.startsWith('sb_publishable_')) || dungDuoc[0] || null;
+  dat(Boolean(khoaCongKhai), `tài khoản tạo bằng câu lệnh đăng nhập được; giao diện cài thử dùng khoá ${khoaCongKhai?.startsWith('sb_publishable_') ? 'kiểu mới (publishable)' : 'kiểu cũ (anon)'}`);
 
   buoc('Ba hàm của gói sản phẩm chạy trên Supabase cục bộ');
   for (const ten of sanPham.banKe().ham.map((x) => x.ten)) {

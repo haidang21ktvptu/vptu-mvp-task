@@ -51,6 +51,7 @@ function chepGiaoDien({ phienBan: pb, commit }, lucDung) {
   // Kiểm: trang có thẻ nạp cau-hinh.js và đủ chỗ giữ; gói mã không còn tên riêng của hệ thống gốc ở trang HTML.
   const html = readFileSync(join(dich, 'index.html'), 'utf8');
   if (!html.includes('<script src="/cau-hinh.js"></script>')) throw new Error('index.html của bản sản phẩm thiếu thẻ nạp cau-hinh.js (BAN_SAN_PHAM=1 chưa có hiệu lực?).');
+  if (!html.includes('<html lang="vi" class="ban-san-pham">')) throw new Error('index.html của bản sản phẩm thiếu lớp ban-san-pham ở thẻ html.');
   for (const k of TRUONG_HTML.filter((t) => t !== 'VITE_DV_DIA_DANH')) if (!html.includes(choGiu(k))) throw new Error(`index.html của bản sản phẩm thiếu chỗ giữ ${choGiu(k)}.`);
   if (!html.includes(`https://${DU_AN}.supabase.co`)) throw new Error('Chính sách nội dung của bản sản phẩm thiếu địa chỉ máy chủ dữ liệu giữ chỗ.');
   if (/Tỉnh ủy|Cao Bằng/.test(html)) throw new Error('index.html của bản sản phẩm còn tên riêng của hệ thống gốc.');
