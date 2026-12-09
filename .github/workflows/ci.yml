@@ -3,7 +3,7 @@ name: CI
 # pull_request không giới hạn nhánh đích để PR xếp chồng (feature → feature) vẫn được kiểm tra. Job "Kiểm thử RLS + e2e trên staging" chỉ chạy
 # cho pull_request (không chen vào deploy-staging đang áp migration khi push main). Secrets cần có: xem docs/kien-truc.md.
 # Phân loại thay đổi (job `phan-loai`, script dùng chung .github/scripts/phan-loai.sh — cùng deploy-staging.yml), cho cả pull_request và push
-# main: mọi file đổi khớp `docs/**`, `*.md`, workflows backup-dinh-ky / canh-bao → "không ảnh hưởng app": ba job `supabase-db`, `frontend`,
+# main: mọi file đổi khớp `docs/**`, `*.md`, `bo-cai/**` (bộ cài, kiểm ở bo-cai.yml), workflows backup-dinh-ky / canh-bao / bo-cai → "không ảnh hưởng app": ba job `supabase-db`, `frontend`,
 # `kiem-thu-staging` thay bằng job rỗng CÙNG TÊN hiển thị (ruleset `main` bắt 4 check theo tên; deploy-prod `kiem-tra` cũng đọc theo tên nên PR
 # release chỉ tài liệu vẫn tag được). `gitleaks` luôn chạy. Không chắc (PR rỗng, API lỗi, lấy không đủ danh sách, push đầu tiên) hoặc đổi chính
 # script / ci.yml / deploy-*.yml → chạy đủ. Trong PR, RLS và e2e đều chạy trên Supabase cục bộ của runner (v3.18); staging: smoke sau merge

@@ -44,7 +44,7 @@ defaults:
     shell: bash
 
 jobs:
-  # Push main chỉ đổi docs/**, *.md, workflows backup-dinh-ky / canh-bao (script dùng chung .github/scripts/phan-loai.sh, cùng ci.yml) →
+  # Push main chỉ đổi docs/**, *.md, bo-cai/**, workflows backup-dinh-ky / canh-bao / bo-cai (script dùng chung .github/scripts/phan-loai.sh, cùng ci.yml) →
   # không có gì để áp/dựng: bỏ qua cả run (các job sau `needs: migration` bỏ qua theo). workflow_dispatch luôn chạy đủ. Không đọc được
   # danh sách file / push đầu tiên → chạy đủ. Không đụng artifact Pages (chỉ bỏ qua khi bản staging không đổi; bản production do deploy-prod).
   phan-loai:
