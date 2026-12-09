@@ -1,6 +1,6 @@
 # Bộ cài Hệ thống quản trị nhiệm vụ (đợt 0 — bản thử)
 
-Ứng dụng Electron đóng thành **một tệp `setup.exe`**, để một đơn vị tự cài hệ thống trên tài khoản Supabase và Cloudflare của chính mình. Thiết kế, giới hạn, cách kiểm thử: [`docs/BO-CAI.md`](../docs/BO-CAI.md).
+Ứng dụng Electron đóng thành **một tệp `Setup-HTQTNV.exe`**, để một đơn vị tự cài hệ thống trên tài khoản Supabase và Cloudflare của chính mình. Thiết kế, giới hạn, cách kiểm thử: [`docs/BO-CAI.md`](../docs/BO-CAI.md).
 
 | Thư mục | Nội dung |
 |---|---|
@@ -16,7 +16,7 @@ npm install     # Electron, electron-builder, ESLint
 npm test        # unit test
 npm run lint
 npm start       # mở cửa sổ bộ cài từ mã nguồn (cần `npm install` trong cong-cu/ trước)
-npm run dong-goi   # dựng ket-xuat/setup.exe (chạy trên Windows; cần ket-xuat-tam/cong-cu.zip — xem .github/workflows/bo-cai.yml)
+npm run dong-goi   # dựng ket-xuat/Setup-HTQTNV.exe (chạy trên Windows; cần ket-xuat-tam/cong-cu.zip — xem .github/workflows/bo-cai.yml)
 ```
 
-Tệp `setup.exe` chính thức do GitHub Actions dựng (`.github/workflows/bo-cai.yml`) khi đẩy lên nhánh `feature/bo-cai-*`, `fix/bo-cai-*` hoặc `main`.
+Tệp `Setup-HTQTNV.exe` chính thức do GitHub Actions dựng (`.github/workflows/bo-cai.yml`) khi đẩy lên nhánh `feature/bo-cai-*`, `fix/bo-cai-*` hoặc `main`.

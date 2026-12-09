@@ -12,7 +12,7 @@
 # cũng bỏ qua: job kiem-tra của deploy-prod chấp nhận job rỗng cùng tên, v3.6.0/v3.6.1 đã chứng minh).
 # Biến vào: GH_TOKEN, REPO, EVENT (pull_request | push), SO_PR (PR), BEFORE + SHA (push). Ghi GITHUB_OUTPUT và GITHUB_STEP_SUMMARY.
 set -u
-# 9/12/2026: bo-cai/ (bộ cài cho đơn vị khác — docs/BO-CAI.md) là sản phẩm riêng, có workflow riêng bo-cai.yml (lint, unit test, dựng setup.exe);
+# 9/12/2026: bo-cai/ (bộ cài cho đơn vị khác — docs/BO-CAI.md) là sản phẩm riêng, có workflow riêng bo-cai.yml (lint, unit test, dựng Setup-HTQTNV.exe);
 # không nằm trong bản build của web app nên không cần build frontend, RLS, e2e.
 KHONG_ANH_HUONG='^docs/|\.md$|^bo-cai/|^\.github/workflows/(backup-dinh-ky|canh-bao|hoc-quy-tac|bo-cai)\.yml$'
 CHAM_RLS='^supabase/|^tests/rls/'

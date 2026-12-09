@@ -1,4 +1,4 @@
-// Công cụ đi kèm bộ cài: Node.js và wrangler (công cụ chính hãng của Cloudflare). Trong tệp setup.exe chúng nằm gọn trong MỘT tệp nén
+// Công cụ đi kèm bộ cài: Node.js và wrangler (công cụ chính hãng của Cloudflare). Trong tệp Setup-HTQTNV.exe chúng nằm gọn trong MỘT tệp nén
 // (resources/cong-cu.zip) để tệp cài bung nhanh; lần chạy đầu bộ cài giải nén vào thư mục dữ liệu của mình rồi dùng lại các lần sau.
 // Wrangler được chạy trong môi trường riêng: thư mục cấu hình riêng (không đụng tới wrangler người dùng tự cài, nếu có), không gửi số liệu
 // sử dụng, không đọc biến môi trường Cloudflare có sẵn trên máy.

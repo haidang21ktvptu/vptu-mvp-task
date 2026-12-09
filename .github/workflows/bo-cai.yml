@@ -1,6 +1,6 @@
-name: Bộ cài (setup.exe)
+name: Bộ cài (Setup-HTQTNV.exe)
 
-# Dựng bộ cài cho đơn vị khác (thư mục bo-cai/ — docs/BO-CAI.md) thành MỘT tệp setup.exe trên máy Windows của GitHub, rồi cho chính tệp đó
+# Dựng bộ cài cho đơn vị khác (thư mục bo-cai/ — docs/BO-CAI.md) thành MỘT tệp Setup-HTQTNV.exe trên máy Windows của GitHub, rồi cho chính tệp đó
 # tự kiểm (--tu-kiem): màn hình tải được, công cụ đi kèm chạy được từ bên trong tệp cài, trang của Supabase / Cloudflare hiện được trong khung nhúng.
 # Chạy khi đẩy lên nhánh làm bộ cài (feature/bo-cai-*, fix/bo-cai-*) hoặc main có đổi bo-cai/. Không dùng sự kiện pull_request: kết quả của lượt
 # đẩy đã hiện ở PR của nhánh đó, khỏi dựng hai lần. ci.yml coi bo-cai/ là "không ảnh hưởng app" (.github/scripts/phan-loai.sh) nên lint, unit test
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   dung:
-    name: Dựng và tự kiểm setup.exe
+    name: Dựng và tự kiểm Setup-HTQTNV.exe
     runs-on: windows-latest
     timeout-minutes: 30
     env:
@@ -46,7 +46,7 @@ jobs:
         working-directory: bo-cai
         run: npm test
 
-      # Công cụ đi kèm: wrangler (công cụ chính hãng của Cloudflare) + chính bản Node.js đang dựng, nén thành MỘT tệp để setup.exe bung nhanh.
+      # Công cụ đi kèm: wrangler (công cụ chính hãng của Cloudflare) + chính bản Node.js đang dựng, nén thành MỘT tệp để Setup-HTQTNV.exe bung nhanh.
       - name: Chuẩn bị công cụ đi kèm (Node.js + wrangler)
         working-directory: bo-cai/cong-cu
         shell: pwsh
@@ -61,15 +61,25 @@ jobs:
           $mb = [math]::Round((Get-Item ..\ket-xuat-tam\cong-cu.zip).Length / 1MB, 1)
           "### Công cụ đi kèm: Node.js $(node --version), wrangler $wr — cong-cu.zip $mb MB" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
-      - name: Đóng gói setup.exe
+      # Không đặt tên tệp là "setup.exe": NSIS cảnh báo tên đó kém an toàn (Windows tự nạp lớp tương thích cho tệp mang đúng tên này).
+      - name: Đóng gói Setup-HTQTNV.exe
         working-directory: bo-cai
-        run: npm run dong-goi
-
-      # Chạy chính tệp setup.exe ở chế độ tự kiểm. Kết quả đọc từ bao-cao.json (không dựa vào mã thoát của lớp vỏ tự bung).
-      - name: Tự kiểm setup.exe
         shell: pwsh
         run: |
-          $tep = Resolve-Path bo-cai\ket-xuat\setup.exe
+          $env:DEBUG = 'electron-builder'   # để nhật ký có lời của trình đóng gói NSIS (cảnh báo chỉ hiện ở mức này)
+          npm run dong-goi 2>&1 | Out-File -FilePath dong-goi.log -Encoding utf8
+          $ma = $LASTEXITCODE
+          Get-Content dong-goi.log -Encoding utf8 | Where-Object { $_ -match '^\s*(•|⨯|x )|warning \d{4}:|Error' } | Select-Object -First 120
+          if ($ma -ne 0) { Get-Content dong-goi.log -Encoding utf8 -Tail 60; throw "electron-builder lỗi (mã $ma)" }
+          $canhBao = Select-String -Path dong-goi.log -Pattern 'warning \d{4}:' | ForEach-Object { $_.Line.Trim() } | Select-Object -Unique
+          if ($canhBao) { $canhBao | ForEach-Object { Write-Host "::warning::NSIS: $_" } } else { Write-Host 'Trình đóng gói không có cảnh báo.' }
+          Get-ChildItem ket-xuat -File | ForEach-Object { '{0}  {1:N1} MB' -f $_.Name, ($_.Length / 1MB) }
+
+      # Chạy chính tệp Setup-HTQTNV.exe ở chế độ tự kiểm. Kết quả đọc từ bao-cao.json (không dựa vào mã thoát của lớp vỏ tự bung).
+      - name: Tự kiểm Setup-HTQTNV.exe
+        shell: pwsh
+        run: |
+          $tep = Resolve-Path bo-cai\ket-xuat\Setup-HTQTNV.exe
           $mb = [math]::Round((Get-Item $tep).Length / 1MB, 1)
           $thuMuc = Join-Path $env:RUNNER_TEMP 'tu-kiem'
           $dongHo = [System.Diagnostics.Stopwatch]::StartNew()
@@ -78,16 +88,17 @@ jobs:
           if (-not $p.WaitForExit(600000)) { $p.Kill($true); Write-Host "::error::Tự kiểm quá 10 phút" }
           $giay = [math]::Round($dongHo.Elapsed.TotalSeconds)
           $baoCao = Join-Path $thuMuc 'bao-cao.json'
+          if (Test-Path (Join-Path $thuMuc 'loi-khoi-dong.txt')) { Write-Host '--- loi-khoi-dong.txt'; Get-Content (Join-Path $thuMuc 'loi-khoi-dong.txt') -Encoding utf8 }
           if (Test-Path (Join-Path $thuMuc 'nhat-ky.txt')) { Write-Host '--- nhat-ky.txt'; Get-Content (Join-Path $thuMuc 'nhat-ky.txt') -Encoding utf8 }
           elseif (Test-Path (Join-Path $thuMuc 'du-lieu\nhat-ky.txt')) { Write-Host '--- du-lieu\nhat-ky.txt'; Get-Content (Join-Path $thuMuc 'du-lieu\nhat-ky.txt') -Encoding utf8 }
-          if (-not (Test-Path $baoCao)) { throw "Không có bao-cao.json — setup.exe không chạy được tới cuối lượt tự kiểm (mã thoát $($p.ExitCode), $giay giây)." }
+          if (-not (Test-Path $baoCao)) { throw "Không có bao-cao.json — Setup-HTQTNV.exe không chạy được tới cuối lượt tự kiểm (mã thoát $($p.ExitCode), $giay giây)." }
           Write-Host '--- bao-cao.json'
           Get-Content $baoCao -Encoding utf8
           $bc = Get-Content $baoCao -Encoding utf8 -Raw | ConvertFrom-Json
-          "### setup.exe $mb MB — tự kiểm $(if ($bc.dat) { 'ĐẠT' } else { 'KHÔNG ĐẠT' }) sau $giay giây" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "### Setup-HTQTNV.exe $mb MB — tự kiểm $(if ($bc.dat) { 'ĐẠT' } else { 'KHÔNG ĐẠT' }) sau $giay giây" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           foreach ($m in $bc.muc) { "- $(if ($m.dat) { 'đạt' } else { 'KHÔNG' }) · $($m.ma)$(if ($m.batBuoc) { ' (bắt buộc)' })" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8 }
-          Write-Host "setup.exe $mb MB; tự kiểm $giay giây; đạt = $($bc.dat)"
-          if (-not $bc.dat) { throw 'Tự kiểm setup.exe không đạt (xem bao-cao.json ở trên).' }
+          Write-Host "Setup-HTQTNV.exe $mb MB; tự kiểm $giay giây; đạt = $($bc.dat)"
+          if (-not $bc.dat) { throw 'Tự kiểm Setup-HTQTNV.exe không đạt (xem bao-cao.json ở trên).' }
 
       # Ảnh chụp bản nhỏ in ra nhật ký dưới dạng base64 (đọc kết quả được mà không cần tải tệp đính kèm).
       - name: Ảnh chụp lượt tự kiểm (bản nhỏ, base64)
@@ -103,12 +114,12 @@ jobs:
             Write-Host "ANH-KET-THUC $($a.Name)"
           }
 
-      - name: Lưu setup.exe
+      - name: Lưu Setup-HTQTNV.exe
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: setup-exe
-          path: bo-cai/ket-xuat/setup.exe
+          name: Setup-HTQTNV
+          path: bo-cai/ket-xuat/Setup-HTQTNV.exe
           if-no-files-found: warn
           retention-days: 14
           compression-level: 0

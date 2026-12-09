@@ -6,9 +6,9 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
 
 - Đóng gói Hệ thống quản trị nhiệm vụ thành bộ cài để **bàn giao trọn** cho từng đơn vị: đơn vị làm chủ cơ sở dữ liệu, nơi đặt giao diện, địa chỉ truy cập và mã nguồn; tự tuỳ chỉnh được về sau. Không dùng chung giao diện giữa các đơn vị.
 - Không thuê máy chủ, tên miền, nơi lưu trữ: mỗi đơn vị dùng một dự án **Supabase** (cơ sở dữ liệu, đăng nhập, hàm) và một trang **Cloudflare Pages** (giao diện, địa chỉ `<tên>.pages.dev`), đều ở gói miễn phí, đứng tên đơn vị. Không viết lại hệ thống.
-- Người cài là một người dùng máy tính bình thường: bấm đúp **một tệp `setup.exe`**, điền một màn thông tin, còn lại bộ cài tự làm. Trang đăng ký và trang đồng ý cấp quyền của hai nền tảng hiện **ngay trong cửa sổ bộ cài**.
+- Người cài là một người dùng máy tính bình thường: bấm đúp **một tệp `Setup-HTQTNV.exe`**, điền một màn thông tin, còn lại bộ cài tự làm. Trang đăng ký và trang đồng ý cấp quyền của hai nền tảng hiện **ngay trong cửa sổ bộ cài**.
 - Phải có **mã kích hoạt** do chủ dự án cấp mới cài và dùng được; hệ thống gốc quản lý giấy phép (cấp, khoá, mở, gia hạn, theo dõi hạn).
-- Sản phẩm cuối: một tệp `setup.exe` chứa đủ mọi thứ cần để chạy.
+- Sản phẩm cuối: một tệp cài dạng setup, chứa đủ mọi thứ cần để chạy. Tệp mang tên **`Setup-HTQTNV.exe`** chứ không đúng chữ `setup.exe`: trình đóng gói (NSIS) cảnh báo tên `setup.exe` kém an toàn vì Windows tự nạp lớp tương thích vào tệp mang đúng tên đó.
 
 ## 2. Các đợt
 
@@ -22,7 +22,7 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
 
 ## 3. Người cài làm gì (mục tiêu của đợt 0 là đo lại danh sách này)
 
-1. Bấm đúp `setup.exe` (Windows hỏi thì chọn "Run anyway").
+1. Bấm đúp `Setup-HTQTNV.exe` (Windows hỏi thì chọn "Run anyway").
 2. Điền một màn: mã kích hoạt, tên đơn vị, tên địa chỉ truy cập, thư điện tử của đơn vị.
 3. Ở khung Supabase trong bộ cài: gõ một mật khẩu, bấm "Sign up".
 4. Ở khung Cloudflare trong bộ cài: gõ một mật khẩu, bấm "Sign up".
@@ -38,13 +38,13 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
   - `src/giao-dien/` — một trang, năm bước; bảng màu và phông theo `docs/DESIGN.md`; chữ tiếng Việt; không dùng hộp thoại `alert()`.
 - **Supabase**: trang đồng ý chuẩn OAuth (PKCE). Supabase đòi khoá bí mật của ứng dụng uỷ quyền khi đổi mã, nên việc đổi mã làm ở Edge Function **`bo-cai-uy-quyen`** (hàm công khai, kiểm mã kích hoạt trước). Bộ cài nhận mã truy cập của **chính tài khoản đơn vị** rồi gọi Management API: tạo tổ chức (nếu chưa có), tạo dự án ở Singapore, chờ sẵn sàng.
 - **Cloudflare**: dùng **wrangler** (công cụ chính hãng) chạy ngầm. `wrangler login` in địa chỉ trang đồng ý; bộ cài mở địa chỉ đó trong khung; người dùng bấm "Allow"; wrangler tự nhận quyền qua cổng tạm trên chính máy đó. Sau đó `pages project create` và `pages deploy`.
-- **Một tệp**: `setup.exe` (electron-builder, kiểu portable) chứa Electron, mã bộ cài và `cong-cu.zip` (Node.js + wrangler). Lần chạy đầu bộ cài giải nén công cụ vào thư mục dữ liệu của mình (`%APPDATA%\BoCai-HTQTNV`).
+- **Một tệp**: `Setup-HTQTNV.exe` (electron-builder, kiểu portable) chứa Electron, mã bộ cài và `cong-cu.zip` (Node.js + wrangler). Lần chạy đầu bộ cài giải nén công cụ vào thư mục dữ liệu của mình (`%APPDATA%\BoCai-HTQTNV`).
 - **Chạy lại là làm tiếp**: mỗi bước xong ghi vào `trang-thai.json`; mật khẩu cơ sở dữ liệu được cất trước khi gọi lệnh tạo dự án; dự án, trang đã có thì dùng lại, không tạo trùng.
 
 ## 5. An toàn thông tin
 
 - Bộ cài **không đọc mật khẩu**, không bấm thay nút đăng ký hay nút đồng ý. Người dùng thao tác trên trang thật của nền tảng; bộ cài chỉ mở đúng trang và điền sẵn địa chỉ thư vào ô thư.
-- Không khoá bí mật nào nằm trong mã nguồn hay trong `setup.exe`. Mã khách và khoá bí mật của ứng dụng uỷ quyền, danh sách mã kích hoạt thử là secrets của Edge Function (chủ dự án tự đặt): `BO_CAI_SUPABASE_CLIENT_ID`, `BO_CAI_SUPABASE_CLIENT_SECRET`, `BO_CAI_MA_THU`.
+- Không khoá bí mật nào nằm trong mã nguồn hay trong `Setup-HTQTNV.exe`. Mã khách và khoá bí mật của ứng dụng uỷ quyền, danh sách mã kích hoạt thử là secrets của Edge Function (chủ dự án tự đặt): `BO_CAI_SUPABASE_CLIENT_ID`, `BO_CAI_SUPABASE_CLIENT_SECRET`, `BO_CAI_MA_THU`.
 - Hàm `bo-cai-uy-quyen` không đọc, không ghi cơ sở dữ liệu của hệ thống gốc, không lưu và không ghi nhật ký mã nào; có giới hạn số lượt theo địa chỉ gọi; so mã kích hoạt qua mã băm.
 - Trên máy đơn vị: mã kích hoạt, mã truy cập Supabase, mật khẩu cơ sở dữ liệu nằm trong `bi-mat.bin`, mã hoá bằng kho khoá của Windows (chỉ tài khoản Windows đó giải được); máy không mã hoá được thì chỉ giữ trong bộ nhớ. Nhật ký `nhat-ky.txt` đi qua bộ che khoá.
 - Cửa sổ bộ cài: `contextIsolation`, `sandbox`, không `nodeIntegration`; màn hình chỉ gọi được các việc có trong danh sách của `ipc.cjs`. Khung nền tảng dùng vùng lưu riêng, từ chối mọi quyền (máy ảnh, vị trí…), không cho tải tệp.
@@ -54,7 +54,7 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
 
 - Chưa cài hệ thống thật: dự án Supabase còn trống, trang trên Cloudflare là trang thử.
 - Chỉ chạy trên Windows 10 trở lên, 64-bit. Tệp chưa ký số nên Windows SmartScreen cảnh báo ở lần chạy đầu.
-- Tệp `setup.exe` tự bung ra thư mục tạm mỗi lần mở (có màn chờ); lần đầu còn giải nén công cụ đi kèm, mất khoảng một phút.
+- Tệp `Setup-HTQTNV.exe` tự bung ra thư mục tạm mỗi lần mở (có màn chờ); lần đầu còn giải nén công cụ đi kèm, mất khoảng một phút.
 - Chưa rõ, phải đo bằng bản thử: (a) trang của Supabase và Cloudflare có chạy đủ trong khung nhúng hay không (nếu nền tảng chặn thì phải mở bằng trình duyệt của máy); (b) tài khoản Supabase mới tinh có tạo tổ chức và dự án hoàn toàn tự động sau một lần "Authorize" hay không; (c) Cloudflare có đòi xác nhận thư trước khi tạo trang hay không; (d) số thao tác thật của người cài.
 - "Đăng nhập bằng Google" không dùng được trong khung nhúng (Google chặn); hướng dẫn dùng thư và mật khẩu.
 - Phiên bản wrangler chưa ghim (lấy bản 4.x mới nhất lúc dựng); đợt 3 sẽ ghim.
@@ -69,7 +69,7 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
 
 ## 8. Dựng và kiểm thử
 
-- Nhánh làm bộ cài đặt tên `feature/bo-cai-*` hoặc `fix/bo-cai-*`: mỗi lần đẩy lên, `bo-cai.yml` chạy trên máy Windows của GitHub — giới hạn 300 dòng, ESLint, unit test (`node --test`), dựng `setup.exe`, rồi cho **chính tệp đó tự kiểm** (`setup.exe --tu-kiem=<thư mục>`). Tệp cài lưu ở mục Artifacts của lượt chạy (`setup-exe`, giữ 14 ngày).
+- Nhánh làm bộ cài đặt tên `feature/bo-cai-*` hoặc `fix/bo-cai-*`: mỗi lần đẩy lên, `bo-cai.yml` chạy trên máy Windows của GitHub — giới hạn 300 dòng, ESLint, unit test (`node --test`), dựng `Setup-HTQTNV.exe`, rồi cho **chính tệp đó tự kiểm** (`Setup-HTQTNV.exe --tu-kiem=<thư mục>`). Tệp cài lưu ở mục Artifacts của lượt chạy (`Setup-HTQTNV`, giữ 14 ngày).
 - Tự kiểm ghi `bao-cao.json`, ảnh chụp, nhật ký. Hai mục bắt buộc: màn hình tải được và có cầu nối; công cụ đi kèm giải nén và chạy được. Các mục còn lại (trang nền tảng trong khung, địa chỉ đồng ý của wrangler, mạng) chỉ ghi nhận vì phụ thuộc nền tảng.
 - `ci.yml` coi `bo-cai/` là "không ảnh hưởng app" (`.github/scripts/phan-loai.sh`): PR chỉ sửa bộ cài không chạy build giao diện, RLS, e2e.
 - Trên máy lập trình (không cần Docker): `cd bo-cai && npm install && npm test && npm run lint`; chạy thử cửa sổ bằng `npm start` (cần cài wrangler vào `bo-cai/cong-cu` bằng `npm install` ở thư mục đó).
@@ -79,4 +79,4 @@ Cập nhật: 9/12/2026 — **đợt 0, bản thử**. Tài liệu này là nơi
 
 1. Tạo ứng dụng uỷ quyền (OAuth app) trong tổ chức Supabase của mình, địa chỉ chuyển về `http://localhost:54621/uy-quyen-supabase`.
 2. Đặt ba secrets cho hàm `bo-cai-uy-quyen` trên dự án staging.
-3. Tải `setup.exe`, chạy trên máy Windows với một hộp thư mới; gửi lại báo cáo (nút "Sao chép báo cáo") và số thao tác đã làm.
+3. Tải `Setup-HTQTNV.exe`, chạy trên máy Windows với một hộp thư mới; gửi lại báo cáo (nút "Sao chép báo cáo") và số thao tác đã làm.

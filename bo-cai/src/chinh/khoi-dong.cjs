@@ -3,6 +3,7 @@
 //   --tu-kiem=<thư mục>  chế độ tự kiểm cho CI: chạy các phép thử không cần người bấm, ghi bao-cao.json và ảnh chụp vào thư mục rồi thoát
 //                         (mã thoát 0 = đạt). Dữ liệu của lượt tự kiểm nằm riêng trong thư mục đó, không đụng dữ liệu thật của bộ cài.
 'use strict';
+const fs = require('node:fs');
 const path = require('node:path');
 const electron = require('electron');
 const { taoNhatKy } = require('./nhat-ky.cjs');
@@ -21,7 +22,28 @@ const TEN_UNG_DUNG = 'BoCai-HTQTNV';
 const thuMucTuKiem = (process.argv.find((a) => a.startsWith('--tu-kiem=')) || '').slice('--tu-kiem='.length) || null;
 
 app.setName(TEN_UNG_DUNG);
-if (thuMucTuKiem) app.setPath('userData', path.join(path.resolve(thuMucTuKiem), 'du-lieu'));
+if (thuMucTuKiem) {
+  const duLieu = path.join(path.resolve(thuMucTuKiem), 'du-lieu');
+  fs.mkdirSync(duLieu, { recursive: true });
+  app.setPath('userData', duLieu);
+}
+
+// Lỗi ngoài dự kiến ở tiến trình chính: ghi ra tệp. Tự kiểm thì thoát ngay (không treo ở hộp báo lỗi mặc định của Electron); chạy thật thì báo một lần.
+let daBaoLoi = false;
+function ghiLoiKhoiDong(e) {
+  try {
+    const noi = thuMucTuKiem ? path.resolve(thuMucTuKiem) : app.getPath('userData');
+    fs.mkdirSync(noi, { recursive: true });
+    fs.appendFileSync(path.join(noi, 'loi-khoi-dong.txt'), `${new Date().toISOString()} ${e?.stack || e}\n`);
+  } catch { /* không ghi được thì thôi */ }
+}
+process.on('uncaughtException', (e) => {
+  ghiLoiKhoiDong(e);
+  if (thuMucTuKiem) { app.exit(4); return; }
+  if (daBaoLoi) return;
+  daBaoLoi = true;
+  electron.dialog.showErrorBox('Bộ cài gặp lỗi', `Bộ cài gặp lỗi ngoài dự kiến. Đồng chí đóng bộ cài rồi mở lại; việc đã làm xong không phải làm lại.\n\n${e?.message || e}`);
+});
 
 let cuaSo = null;
 
@@ -73,7 +95,7 @@ function dungUngDung() {
     const { chayTuKiem } = require('./tu-kiem.cjs');
     taiXong.then(() => chayTuKiem({ ...dv, thuMuc: path.resolve(thuMucTuKiem) }))
       .then((dat) => { nhatKy.tin('tự kiểm xong', dat ? 'đạt' : 'KHÔNG đạt'); app.exit(dat ? 0 : 1); })
-      .catch((e) => { nhatKy.loi('tự kiểm lỗi', e); app.exit(2); });
+      .catch((e) => { nhatKy.loi('tự kiểm lỗi', e); ghiLoiKhoiDong(e); app.exit(2); });
   }
 }
 
@@ -83,5 +105,5 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => { if (cuaSo) { if (cuaSo.isMinimized()) cuaSo.restore(); cuaSo.focus(); } });
   app.on('window-all-closed', () => app.quit());
   app.on('web-contents-created', (_e, wc) => { wc.on('will-attach-webview', (suKien) => suKien.preventDefault()); });
-  app.whenReady().then(dungUngDung).catch((e) => { console.error(e); app.exit(3); });
+  app.whenReady().then(dungUngDung).catch((e) => { ghiLoiKhoiDong(e); app.exit(3); });
 }
