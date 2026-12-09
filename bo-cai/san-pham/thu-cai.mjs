@@ -95,21 +95,32 @@ async function doiMatKhau(t, duoi) {
   try { await t.locator('#mainHeader').waitFor({ state: 'visible', ...CHO }); } catch {
     throw new Error(`KHÔNG ĐẠT: đổi mật khẩu lần đầu — ${(await t.locator('#changePasswordError').innerText().catch(() => '')) || 'không vào được ứng dụng'}`);
   }
-  return `${(await t.locator('#currentUserDisplay').innerText()).trim()} — ${(await t.locator('#currentRoleDisplay').innerText()).trim()}`;
+  return `${(await t.locator('#currentUserDisplay').textContent()).trim()} — ${(await t.locator('#currentRoleDisplay').textContent()).trim()}`;
+}
+
+// Chạy một đoạn dùng thử trên một trang; lỗi thì chụp màn hình lúc lỗi (bước sau của workflow in ảnh ra nhật ký) rồi ném lại.
+async function coAnhKhiLoi(trang, ten, viec) {
+  try { return await viec(); } catch (e) { await chup(trang, RA, `loi-${ten}`).catch(() => {}); throw e; }
 }
 
 // Quản trị đăng nhập lần đầu, đổi mật khẩu, tạo tài khoản cho một Trưởng phòng → { ten, matKhauTam } của tài khoản mới.
 async function quanTriDungThu(trinhDuyet, tt, quanTri, loiTrang) {
   const a = await moNguCanh(trinhDuyet, { hieu_luc: true, het_han: null }, loiTrang);
+  return coAnhKhiLoi(a.trang, 'quan-tri', () => quanTriLam(a, tt, quanTri));
+}
+async function quanTriLam(a, tt, quanTri) {
   const t = a.trang;
   await t.goto(`${TRANG}/Dang-nhap`);
   await t.locator('#loginUsername').waitFor(CHO);
   for (let i = 0; i < 60 && !a.hoi.length; i++) await cho(250);   // trang hỏi máy chủ giấy phép trước khi chạy
-  const chu = await t.locator('body').innerText();
-  dat(chu.includes(`Dành cho cán bộ ${tt.tenNgan}`) && chu.includes(`${tt.capTren} · ${tt.tenNgan}`), 'màn đăng nhập mang tên đơn vị');
-  dat((await t.title()) === `Hệ thống quản trị nhiệm vụ — ${tt.tenNgan}` && !/Tỉnh ủy|Cao Bằng|@@/.test(chu), 'không còn tên của hệ thống gốc, không còn chỗ giữ');
-  dat(a.hoi.length === 1 && a.hoi[0].hanh_dong === 'kiem-tra' && a.hoi[0].ma_cai_dat === MA_CAI && Object.keys(a.hoi[0]).length === 2, 'hỏi giấy phép một lần, chỉ gửi mã cài đặt');
   await chup(t, RA, '1-dang-nhap');
+  // Chữ NHÌN THẤY trên trang (innerText theo cả kiểu chữ in hoa của trang) → so không phân biệt hoa thường.
+  const chu = (await t.locator('body').innerText()).replace(/\s+/g, ' ');
+  const co = (x) => chu.toLowerCase().includes(x.toLowerCase());
+  if (!co(`Dành cho cán bộ ${tt.tenNgan}`) || !co(`${tt.capTren} · ${tt.tenNgan}`)) console.log(`  chữ trên trang: ${chu.slice(0, 500)}`);
+  dat(co(`Dành cho cán bộ ${tt.tenNgan}`) && co(`${tt.capTren} · ${tt.tenNgan}`), 'màn đăng nhập mang tên đơn vị');
+  dat((await t.title()) === `Hệ thống quản trị nhiệm vụ — ${tt.tenNgan}` && !/tỉnh ủy|cao bằng|@@/.test(chu.toLowerCase()), 'không còn tên của hệ thống gốc, không còn chỗ giữ');
+  dat(a.hoi.length === 1 && a.hoi[0].hanh_dong === 'kiem-tra' && a.hoi[0].ma_cai_dat === MA_CAI && Object.keys(a.hoi[0]).length === 2, 'hỏi giấy phép một lần, chỉ gửi mã cài đặt');
   await dangNhapLanDau(t, TEN_DANG_NHAP_QUAN_TRI, quanTri.matKhauTam);
   dat(await t.locator('#mainHeader').isHidden(), 'đăng nhập bằng mật khẩu tạm: buộc đổi mật khẩu trước khi vào');
   const nguoi = await doiMatKhau(t, 'x9');
@@ -117,7 +128,7 @@ async function quanTriDungThu(trinhDuyet, tt, quanTri, loiTrang) {
   await t.goto(`${TRANG}/Quan-tri/Tai-khoan`);
   await t.locator('#qtTaiKhoanBody tr').first().waitFor(CHO);
   await t.locator('#qtTabTaiKhoan').click();
-  dat((await t.locator('#qtTaiKhoanBody').innerText()).includes(tt.quanTri), 'Quản trị › Tài khoản: thấy tài khoản quản trị');
+  dat((await t.locator('#qtTaiKhoanBody').textContent()).includes(tt.quanTri), 'Quản trị › Tài khoản: thấy tài khoản quản trị');
   dat(await t.locator('#qtTabTaiKhoan').isVisible() && await t.locator('#qtTabCong').isVisible() && await t.locator('#qtTabGiayPhep').isHidden(), 'có các thẻ quản trị; thẻ Giấy phép (cấp mã) không có ở bản của đơn vị');
   // Tạo tài khoản Trưởng phòng của phòng thứ hai — đi qua Edge Function quan-tri-tai-khoan của gói sản phẩm.
   const moi = { ten: 'truongphong.thu', hoTen: 'Trần Thị Trưởng Phòng' };
@@ -134,7 +145,7 @@ async function quanTriDungThu(trinhDuyet, tt, quanTri, loiTrang) {
   try { await t.locator('#qtMkModal').waitFor({ state: 'visible', timeout: 90000 }); } catch {
     throw new Error(`KHÔNG ĐẠT: tạo tài khoản qua Edge Function — ${(await t.locator('#qtTkError').innerText().catch(() => '')) || 'không thấy hộp mật khẩu tạm'}`);
   }
-  moi.matKhauTam = (await t.locator('#qtMkGiaTri').innerText()).trim();
+  moi.matKhauTam = (await t.locator('#qtMkGiaTri').textContent()).trim();
   dat(/^[A-Za-z0-9]{10}$/.test(moi.matKhauTam), 'quản trị tạo được tài khoản cho cán bộ (Edge Function của gói sản phẩm), nhận mật khẩu tạm');
   await chup(t, RA, '2-tao-tai-khoan');
   await a.nc.close();
@@ -143,6 +154,11 @@ async function quanTriDungThu(trinhDuyet, tt, quanTri, loiTrang) {
 
 async function canBoDungThu(trinhDuyet, tt, moi, loiTrang) {
   const b = await moNguCanh(trinhDuyet, { hieu_luc: true, het_han: '2099-12-31' }, loiTrang);
+  await coAnhKhiLoi(b.trang, 'can-bo', () => canBoLam(b, tt, moi));
+  const c = await moNguCanh(trinhDuyet, { hieu_luc: false, ly_do: 'khoa' }, loiTrang);
+  await coAnhKhiLoi(c.trang, 'tam-dung', () => tamDungLam(c, tt));
+}
+async function canBoLam(b, tt, moi) {
   const t = b.trang;
   await t.goto(`${TRANG}/Dang-nhap`);
   await t.locator('#loginUsername').waitFor(CHO);
@@ -152,11 +168,12 @@ async function canBoDungThu(trinhDuyet, tt, moi, loiTrang) {
   await t.waitForTimeout(1500);   // để màn đầu vẽ xong trước khi chụp
   await chup(t, RA, '3-can-bo');
   await b.nc.close();
-  const c = await moNguCanh(trinhDuyet, { hieu_luc: false, ly_do: 'khoa' }, loiTrang);
+}
+async function tamDungLam(c, tt) {
   await c.trang.goto(`${TRANG}/`);
   await c.trang.getByText('Hệ thống tạm dừng hoạt động').waitFor(CHO);
-  const dung = await c.trang.locator('body').innerText();
-  dat(dung.includes('đang bị khoá') && dung.includes(tt.tenDonVi) && (await c.trang.locator('#loginUsername').count()) === 0, 'giấy phép bị khoá: dừng ở trang thông báo, không có màn đăng nhập');
+  const dung = (await c.trang.locator('body').innerText()).toLowerCase();
+  dat(dung.includes('đang bị khoá') && dung.includes(tt.tenDonVi.toLowerCase()) && (await c.trang.locator('#loginUsername').count()) === 0, 'giấy phép bị khoá: dừng ở trang thông báo, không có màn đăng nhập');
   await chup(c.trang, RA, '4-tam-dung');
   await c.nc.close();
 }
