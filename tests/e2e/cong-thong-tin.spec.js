@@ -105,23 +105,54 @@ test.describe('Cổng thông tin: xem không cần đăng nhập (v3.39)', () =>
     await p.goto('./');
     await expect(p.locator('#mainHeader')).toBeVisible(CHO_HAM);
     await expect(p.locator('#loginSection')).toBeHidden();
-    await expect(p.locator('#currentUserDisplay')).toHaveText('Khách');
-    await expect(p.locator('#currentRoleDisplay')).toHaveText('Xem không cần đăng nhập');
-    await expect(p.locator('#khachDangNhap')).toBeVisible(); await expect(p.locator('#chuongBtn')).toBeHidden();
+    // Khung cổng thông tin (X-7): băng nhận diện có tên hệ thống và nút Đăng nhập; không ô tên người dùng, không chuông.
+    await expect(p.locator('#mainHeader .kc-ten')).toContainText('Hệ thống quản trị nhiệm vụ theo kết quả');
+    await expect(p.locator('#khachDangNhap')).toBeVisible(); await expect(p.locator('#mainHeader .kc-vao')).toContainText('Dành cho cán bộ Văn phòng Tỉnh ủy');
+    await expect(p.locator('#currentUserDisplay')).toBeHidden(); await expect(p.locator('#chuongBtn')).toBeHidden();
     await expect(p.locator('#viewTongQuan')).toHaveAttribute('data-nap', /./, NAP);
     await expect.poll(() => duong(p)).toBe('/Tong-quan');
     await expect(p.locator('#viewTongQuan')).toContainText('xem không cần đăng nhập');
-    for (const id of ['navTongQuan', 'navKl', 'navTheoVanBan', 'navBaoCao']) await expect(p.locator(`#${id}`)).toBeVisible();
+    for (const id of ['navTongQuan', 'navKl', 'navTheoVanBan', 'navBaoCao', 'navTroGiup']) await expect(p.locator(`#${id}`)).toBeVisible();
+    // Menu nằm ngang trên một thanh: các mục cùng hàng, đứng dưới băng nhận diện; ô tìm ở cuối thanh; dòng ngày và nút Kiểu giao diện ngay trên nội dung; có chân trang.
+    const hop = async (bo) => p.locator(bo).boundingBox();
+    const [tq, kl, giup, bang, oTim] = [await hop('#navTongQuan'), await hop('#navKl'), await hop('#navTroGiup'), await hop('#mainHeader'), await hop('#timNhanhO')];
+    expect(Math.abs(tq.y - kl.y)).toBeLessThan(2); expect(Math.abs(tq.y - giup.y)).toBeLessThan(2); expect(kl.x).toBeGreaterThan(tq.x + tq.width - 1);
+    expect(tq.y).toBeGreaterThan(bang.y + bang.height - 2); expect(oTim.x).toBeGreaterThan(giup.x + giup.width);
+    await expect(p.locator('#kcTim #timNhanhForm')).toBeVisible(); await expect(p.locator('#kcTienIch #ngayVanBan')).toContainText('Cao Bằng, ngày');
+    await expect(p.locator('#kcTienIch #banhRangBtn')).toContainText('Kiểu giao diện');
+    await expect(p.locator('#kcChan')).toContainText('Văn phòng Tỉnh ủy Cao Bằng'); await expect(p.locator('#kcPhienBan')).toHaveText(/^(Bản .+)?$/);
+    // Nhóm Nhiệm vụ quý BTV thả xuống: đóng sẵn; mở ra, chọn một mục thì vào màn và nhóm đóng lại, nút nhóm sáng.
+    const nhomQuy = p.locator('#mainNav .menu-khoi-tha > .menu-nhom');
+    await expect(nhomQuy).toHaveAttribute('aria-expanded', 'false'); await expect(p.locator('#navNqTongQuan')).toBeHidden();
+    await nhomQuy.click(); await expect(p.locator('#navNqTongQuan')).toBeVisible();
+    await p.locator('#navNqTongQuan').click();
+    await expect.poll(() => duong(p)).toBe('/Tong-quan-quy');
+    await expect(nhomQuy).toHaveAttribute('aria-expanded', 'false'); await expect(nhomQuy).toHaveClass(/co-chon/); await expect(p.locator('#navNqTongQuan')).toBeHidden();
+    // Trợ giúp là một mục của thanh menu: phần viết cho khách.
+    await p.locator('#navTroGiup').click();
+    await expect.poll(() => duong(p)).toBe('/Tro-giup');
+    await expect(p.locator('#tgNoiDung')).toContainText('Xem không cần đăng nhập'); await expect(p.locator('#navTroGiup')).toHaveAttribute('aria-selected', 'true');
+    await expect(nhomQuy).not.toHaveClass(/co-chon/);
+    // Điện thoại (đang ở màn Trợ giúp): thanh đầu có tên cơ quan và nút Đăng nhập; ô tìm và nút Kiểu giao diện ngay dưới thanh; menu ngang không hiện, thanh dưới có "Khác"; không tràn ngang.
+    const coCu = p.viewportSize();
+    await p.setViewportSize({ width: 375, height: 760 });
+    await expect(p.locator('#mainHeader .ten')).toBeVisible(); await expect(p.locator('#mainHeader .kc-ten')).toBeHidden(); await expect(p.locator('#khachDangNhap')).toBeVisible();
+    await expect(p.locator('#mainNav')).toBeHidden(); await expect(p.locator('#navKhacDuoi')).toBeVisible();
+    await expect(p.locator('#kcTim #timNhanhO')).toBeVisible(); await expect(p.locator('#kcTim #banhRangBtn')).toBeVisible();
+    expect(await p.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.innerWidth)).toBeLessThanOrEqual(0);
+    await p.setViewportSize(coCu);
+    await expect(p.locator('#kcTienIch #banhRangBtn')).toBeVisible();
     for (const id of ['navDieuHanh', 'navGiaoViec', 'navDaGiao', 'navQuanTri', 'navNqCapNhat', 'navNqQuanLy']) await expect(p.locator(`#${id}`)).toHaveCount(0);
     await expect(p.locator('#viewTongQuan [data-action="openGiaoViec"]')).toHaveCount(0);
     await nav(p, 'navKl');
     await expect(p.locator('#klBody')).toHaveAttribute('data-nap', /./, NAP);
     expect(Number(await p.locator('#klBody').getAttribute('data-so-loc'))).toBeGreaterThan(0);
     await expect(p.locator('#klNutThem')).toBeHidden(); await expect(p.locator('#klToanBo')).toBeHidden();
-    // Menu bánh răng: không hồ sơ, không đổi mật khẩu, không đăng xuất; có Đăng nhập.
+    // Nút Kiểu giao diện (bánh răng của khách): chỉ kiểu màu, nền tối, cỡ chữ, chuyển động — không hồ sơ, mật khẩu, trợ giúp, đăng nhập, đăng xuất.
     await p.locator('#banhRangBtn').click();
-    await expect(p.locator('#banhRangMenu')).toContainText('Trợ giúp'); await expect(p.locator('#banhRangMenu')).toContainText('Đăng nhập');
-    await expect(p.locator('#banhRangMenu')).not.toContainText('Hồ sơ cá nhân'); await expect(p.locator('#logoutBtn')).toHaveCount(0);
+    await expect(p.locator('#banhRangMenu')).toContainText('Trang nghiêm, đỏ son'); await expect(p.locator('#banhRangMenu')).toContainText('Cỡ chữ lớn');
+    for (const chu of ['Hồ sơ cá nhân', 'Đổi mật khẩu', 'Trợ giúp', 'Đăng nhập']) await expect(p.locator('#banhRangMenu')).not.toContainText(chu);
+    await expect(p.locator('#logoutBtn')).toHaveCount(0);
     await p.keyboard.press('Escape');
     // Đường dẫn của Quản trị, hồ sơ cá nhân → về trang đầu kèm thông báo.
     for (const d of ['./Quan-tri/Tai-khoan', './Ca-nhan']) {

@@ -13,6 +13,7 @@ import { renderBanhRang } from './banh-rang.js';
 import { ngayVanBanVN } from '../../lib/kl/ngay.js';
 import { batDauRa, batDauVao } from './chuyen-trang.js';   // v3.36 (V-12): mục cũ nhòe rồi mờ, mục mới hiện lần lượt
 import { chayMoDau } from './mo-dau.js';
+import { batKhungCong } from './khung-cong.js';   // v3.39 (X-7): khung của cổng thông tin ở chế độ khách
 
 export { setActiveNav, setNavBadge } from './nav.js';
 
@@ -57,6 +58,7 @@ export function initUserInterface() {
   const user = state.user;
   const view = getView(khoaView(user));
   show('loginSection', false);
+  document.body.classList.toggle('khach', Boolean(user.khach));   // v3.39 (0147; X-7): khách của cổng thông tin — gắn trước khi hiện khung để băng nhận diện có ngay từ khung hình đầu
   show('appShell', true);
   chayMoDau();   // v3.36: bỏ màn chờ, khung ứng dụng mở ra theo hình tròn từ biểu trưng
   setText('currentUserDisplay', user.full_name);
@@ -65,10 +67,10 @@ export function initUserInterface() {
   renderAvatar(user);
   renderChucDanh(user);
   document.body.classList.toggle('ban-gon', user.role_group === 'A0' && user.tuy_chon?.ban_gon === true);
-  document.body.classList.toggle('khach', Boolean(user.khach));   // v3.39 (0147): khách của cổng thông tin — ẩn chuông, hiện nút Đăng nhập
   show('khachDangNhap', Boolean(user.khach));
   renderNav(user);
   renderBanhRang(user);
+  if (user.khach) batKhungCong();
   view?.init();
 }
 

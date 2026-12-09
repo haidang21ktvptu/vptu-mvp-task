@@ -82,6 +82,8 @@
         <img class="logo" src="/brand/bieu-trung.png" width="52" height="40" alt="Biểu trưng tỉnh Cao Bằng">
         <!-- Tên cơ quan theo thể thức văn bản Đảng; dòng ngày ghi ở shell/index.js -->
         <div class="ten"><span>Tỉnh ủy Cao Bằng</span><b>Văn phòng</b><i aria-hidden="true">*</i></div>
+        <!-- v3.39 (CAU-HOI X-7): băng nhận diện của cổng thông tin — chỉ hiện ở chế độ khách (styles/khung-cong.css) -->
+        <div class="kc-ten"><span>Tỉnh ủy Cao Bằng · Văn phòng Tỉnh ủy</span><b>Hệ thống quản trị nhiệm vụ theo kết quả</b></div>
         <span class="ngay-vb" id="ngayVanBan"></span>
         <!-- Cụm phải: Tìm → Chuông (features/thong-bao chèn trước .nguoi) → avatar + tên hai dòng → Bánh răng (shell/banh-rang.js) -->
         <div class="phai">
@@ -100,19 +102,28 @@
           <div class="banh-rang">
             <button type="button" id="banhRangBtn" class="nut-dai" data-action="toggleBanhRang" aria-haspopup="menu" aria-expanded="false" aria-controls="banhRangMenu" aria-label="Cài đặt và tài khoản">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+              <span class="br-chu">Kiểu giao diện</span><svg class="br-mui" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div id="banhRangMenu" class="br-menu hidden" role="menu" aria-label="Cài đặt và tài khoản"></div>
           </div>
-          <!-- v3.39 (0147): khách của cổng thông tin (chưa đăng nhập, chỉ xem) — nút vào màn đăng nhập, đứng cuối cụm phải (sau bánh răng) -->
-          <button type="button" id="khachDangNhap" class="nut chinh nut-khach hidden" data-action="dangNhapTuKhach">Đăng nhập</button>
+          <!-- v3.39 (0147; X-7): khách của cổng thông tin (chưa đăng nhập, chỉ xem) — nút vào màn đăng nhập kèm dòng chú thích, đứng cuối cụm phải; chỉ hiện ở chế độ khách -->
+          <div class="kc-vao">
+            <button type="button" id="khachDangNhap" class="nut chinh nut-khach hidden" data-action="dangNhapTuKhach"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>Đăng nhập</button>
+            <span>Dành cho cán bộ Văn phòng Tỉnh ủy</span>
+          </div>
         </div>
       </div>
     </header>
-    <!-- Menu dọc theo vai (shell/nav.js) + vùng nội dung; ≤ 600px menu thành ngăn kéo, .menu-nen là lớp mờ đóng ngăn kéo -->
+    <!-- Menu dọc theo vai (shell/nav.js) + vùng nội dung; ≤ 600px menu thành ngăn kéo, .menu-nen là lớp mờ đóng ngăn kéo. Chế độ khách: menu nằm ngang (.kc-thanh) -->
     <div class="than">
-      <nav id="mainNav" class="menu" aria-label="Điều hướng chính"></nav>
+      <div class="kc-thanh">
+        <nav id="mainNav" class="menu" aria-label="Điều hướng chính"></nav>
+        <div id="kcTim" class="kc-tim"></div>
+      </div>
       <div id="menuNen" class="menu-nen" data-action="toggleMenuDoc"></div>
     <main class="trang">
+      <!-- v3.39 (X-7): dòng ngày và nút Kiểu giao diện của cổng thông tin (shell/khung-cong.js chuyển hai phần tử từ dải đầu xuống đây) -->
+      <div id="kcTienIch" class="kc-tien-ich"></div>
       <section id="viewTongQuan" class="hidden" data-cd-ms="2400"></section>
       <section id="viewDieuHanh" class="hidden"></section>
       <section id="viewChiDaoDaGui" class="hidden"></section>
@@ -131,6 +142,15 @@
       <footer class="chan-in">Văn phòng Tỉnh ủy Cao Bằng · Hệ thống quản trị nhiệm vụ · Bản in từ hệ thống</footer>
     </main>
     </div>
+    <!-- v3.39 (X-7): chân trang của cổng thông tin — chỉ hiện ở chế độ khách -->
+    <footer id="kcChan" class="kc-chan">
+      <div class="kc-chan-hieu">
+        <img src="/brand/bieu-trung.png" width="60" height="46" alt="">
+        <div><b>Văn phòng Tỉnh ủy Cao Bằng</b><span>Hệ thống quản trị nhiệm vụ theo kết quả</span></div>
+      </div>
+      <p>Hỗ trợ kỹ thuật: Phòng Chuyển đổi số – Cơ yếu, Văn phòng Tỉnh ủy</p>
+      <p>Chế độ xem không cần đăng nhập: chỉ xem, không sửa được dữ liệu.<span id="kcPhienBan"></span></p>
+    </footer>
     <!-- Ngăn chi tiết dùng chung (views/shared/ngan-chi-tiet.js): danh sách → chi tiết việc, mở trên màn hình đang xem, không đổi mục -->
     <aside id="nganCT" class="ngan-ct hidden" role="dialog" aria-modal="false" aria-labelledby="nganCTTieuDe">
       <div class="nct-dau">

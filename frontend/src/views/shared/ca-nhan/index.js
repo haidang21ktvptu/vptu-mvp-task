@@ -40,7 +40,7 @@ function openCaNhan({ tab }) {
 }
 
 function openTroGiup() {
-  showSection('viewTroGiup'); setActiveNav('');
+  showSection('viewTroGiup'); setActiveNav(state.user?.khach ? 'navTroGiup' : '');   // v3.39 (X-7): khách có mục Trợ giúp trên thanh menu
   $('tgNoiDung').innerHTML = troGiupHtml(state.user?.role_group, state.user);
 }
 

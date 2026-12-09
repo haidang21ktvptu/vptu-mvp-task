@@ -12,7 +12,7 @@ export function datDauChon({ ngay = false } = {}) {
   const n = nav(); const dau = n?.querySelector('.menu-dau');
   if (!n || !dau) return;
   const muc = n.querySelector('[data-nav][aria-selected="true"]');
-  if (!muc || !muc.offsetWidth) { n.classList.remove('co-dau'); return; }
+  if (!muc || !muc.offsetWidth || muc.offsetParent !== n) { n.classList.remove('co-dau'); return; }   // v3.39: mục trong nhóm thả xuống của thanh menu ngang → không dấu
   if (theoDoi && dangXem !== muc) { if (dangXem) theoDoi.unobserve(dangXem); theoDoi.observe(muc); dangXem = muc; }
   const rong = `${muc.offsetWidth}px`; const cao = `${muc.offsetHeight}px`; const cho = `translate(${muc.offsetLeft}px, ${muc.offsetTop}px)`;
   const daCo = n.classList.contains('co-dau');
