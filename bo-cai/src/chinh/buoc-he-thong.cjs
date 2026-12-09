@@ -55,7 +55,7 @@ function buocHeThong({ supabase, cloudflare, capPhep, sanPham, luuTru, nhatKy, t
       if (k.phongHienCo.join('\n') !== tenPhongTheoMa(phong).join('\n')) {
         throw Object.assign(new Error(`Hệ thống của đơn vị đã có cán bộ hoặc nhiệm vụ nên bộ cài không đổi danh sách phòng (đổi sẽ làm lệch phòng của cán bộ). Hãy quay lại bước 1 và nhập các phòng đúng như đang có: ${k.phongHienCo.join('; ') || '(chưa có phòng nào)'}.`), { loai: 'dang-dung' });
       }
-      if (!k.soLich) nhatKy.loi('chưa đặt được lịch chạy hằng ngày (pg_cron)');
+      if (!k.soLich) nhatKy.loi('chưa đặt được lịch chạy hằng ngày (pg_cron)', k.loiLich || '');
       return { ketQua: { quanTriId: k.quanTriId, quanTriChoDoi: k.choDoiMatKhau, soLich: k.soLich, soPhong: k.soPhong },
         chiTiet: `${k.soPhong} phòng, tài khoản quản trị "${TEN_DANG_NHAP_QUAN_TRI}"${k.soLich ? ', lịch chạy hằng ngày.' : '. Chưa đặt được lịch chạy hằng ngày (ghi ở phiếu bàn giao).'}` };
     } },

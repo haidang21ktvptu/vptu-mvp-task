@@ -60,13 +60,15 @@ async function khoiTao(chaySql, tt, quanTri) {
   console.log(`  ${JSON.stringify(kt)}`);
   dat(kt.coQuanTri && kt.quanTriId === quanTri.id && kt.choDoiMatKhau, 'có tài khoản quản trị, đang chờ đổi mật khẩu');
   dat(kt.phongHienCo.join('|') === tt.phong.map((p) => p.ten).join('|'), `danh sách phòng: ${kt.phongHienCo.join('; ')}`);
-  dat(JSON.stringify(docKetQua(await chaySql(lenh))) === JSON.stringify(kt), 'chạy lại khởi tạo: cùng kết quả');
+  const kt2 = docKetQua(await chaySql(lenh));
+  if (JSON.stringify(kt2) !== JSON.stringify(kt)) console.log(`  lần hai: ${JSON.stringify(kt2)}`);
+  dat(JSON.stringify(kt2) === JSON.stringify(kt), 'chạy lại khởi tạo: cùng kết quả (mật khẩu tạm đặt lại, vẫn buộc đổi)');
   const dv = await chaySql("SELECT (SELECT ten FROM public.dm_don_vi WHERE ma = 'VAN_PHONG_TINH_UY') AS ten, (SELECT string_agg(ma, ',' ORDER BY ma) FROM public.dm_don_vi WHERE trong_van_phong AND phong IS NOT NULL) AS phong");
   dat(dv[0].ten === `1. ${tt.tenDonVi}` && dv[0].phong === tt.phong.map((p) => p.ma).join(','), `danh mục đơn vị: "${dv[0].ten}", phòng ${dv[0].phong}`);
   if (kt.soLich === LICH.length) {
     const lich = await chaySql("SELECT count(*)::int AS n FROM cron.job WHERE jobname LIKE 'htqt-%'");
     dat(lich[0].n === LICH.length, `${LICH.length} lịch chạy hằng ngày (pg_cron)`);
-  } else console.log(`::warning::Chưa đặt được lịch chạy hằng ngày trên Supabase cục bộ (so_lich = ${kt.soLich}).`);
+  } else console.log(`::warning::Chưa đặt được lịch chạy hằng ngày trên Supabase cục bộ (so_lich = ${kt.soLich}; ${kt.loiLich || 'không rõ lý do'}).`);
   const chay = await chaySql(`SELECT ${LICH.map(([, lenhLich], i) => `(${lenhLich.replace(/^SELECT /, '')})::text AS h${i}`).join(', ')}`);
   dat(chay.length === 1, `bốn hàm chạy hằng ngày gọi được bằng vai postgres: ${JSON.stringify(chay[0]).slice(0, 200)}`);
   return kt;
@@ -81,7 +83,7 @@ async function dangNhapLanDau(t, ten, matKhau) {
     await t.locator('#loginSubmitBtn').click();
     try { await t.locator('#changePasswordModal').waitFor({ state: 'visible', timeout: lan < 3 ? 8000 : 30000 }); return; } catch (e) {
       const loi = (await t.locator('#loginError').innerText().catch(() => '')).trim();
-      if (loi || lan >= 3) throw new Error(`KHÔNG ĐẠT: đăng nhập "${ten}" bằng mật khẩu tạm — ${loi || String(e.message).split('\n')[0]}`);
+      if (loi || lan >= 3) throw new Error(`KHÔNG ĐẠT: đăng nhập "${ten}" bằng mật khẩu tạm — ${loi || String(e.message).split('\n')[0]}`, { cause: e });
     }
   }
 }

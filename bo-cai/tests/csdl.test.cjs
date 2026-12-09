@@ -98,7 +98,8 @@ test('câu lệnh khởi tạo: đổi tên dòng đơn vị, thay phòng, tạo
     'hệ thống đang dùng: giữ nguyên danh sách phòng');
   assert.ok(sql.indexOf('THEN RETURN; END IF;\n  DELETE FROM public.dm_don_vi WHERE trong_van_phong AND phong IS NOT NULL;') > 0, 'chỉ xoá sau hai lần kiểm');
   assert.ok(sql.includes("('P01', 'Văn phòng Sở', 14, true, 'P01'),\n  ('P02', 'Phòng Quản lý thương mại', 15, true, 'P02');"));
-  assert.ok(sql.includes("UPDATE public.accounts SET full_name = 'Nguyễn Văn A' WHERE id = v_id AND full_name IS DISTINCT FROM 'Nguyễn Văn A';"), 'chưa đăng nhập lần nào: sửa được họ tên');
+  assert.ok(sql.includes("UPDATE public.accounts SET must_change_password = true, full_name = 'Nguyễn Văn A' WHERE id = v_id;"), 'đặt lại mật khẩu tạm thì đặt lại cả cờ buộc đổi (trigger 0004 vừa bỏ cờ)');
+  assert.ok(sql.indexOf('UPDATE auth.users SET encrypted_password') < sql.indexOf('UPDATE public.accounts SET must_change_password = true'), 'cờ đặt SAU khi đổi mật khẩu');
   assert.ok(sql.includes(`coalesce((SELECT string_agg(ten, chr(10) ORDER BY ma COLLATE "C") FROM public.dm_don_vi WHERE trong_van_phong AND phong IS NOT NULL), '') AS phong_hien_co,`));
   assert.ok(sql.includes("SELECT id INTO v_id FROM public.accounts WHERE username = 'quantri';"));
   assert.ok(sql.includes("IF v_id IS NULL AND NOT EXISTS (SELECT 1 FROM auth.users WHERE email = 'quantri@vptu.caobang.local') THEN"));
@@ -110,7 +111,8 @@ test('câu lệnh khởi tạo: đổi tên dòng đơn vị, thay phòng, tạo
   for (const [ten, lenh] of LICH) assert.ok(sql.includes(`PERFORM cron.schedule('${ten}', '30 0 * * *', '${lenh}');`), ten);
   assert.ok(sql.includes('EXCEPTION WHEN OTHERS THEN'), 'không đặt được lịch thì không làm hỏng phần còn lại');
   assert.equal(sql.split('$khoi_tao$').length, 7, 'ba khối lệnh, mỗi khối một cặp thẻ');
-  assert.match(sql.trimEnd(), /AS so_lich;$/);
+  assert.ok(sql.includes("PERFORM set_config('htqt.lich_loi', left(SQLERRM, 300), false);"), 'lý do không đặt được lịch được trả về');
+  assert.match(sql.trimEnd(), /AS so_lich,\n\s+nullif\(current_setting\('htqt\.lich_loi', true\), ''\) AS lich_loi;$/);
 });
 
 test('câu lệnh khởi tạo: từ chối dữ liệu không hợp lệ; tên có dấu nháy được viết an toàn', () => {
@@ -129,10 +131,10 @@ test('câu lệnh khởi tạo: từ chối dữ liệu không hợp lệ; tên 
 
 test('đọc kết quả khởi tạo', () => {
   assert.deepEqual(docKetQua([{ so_phong: 2, phong_hien_co: 'Văn phòng Sở\nPhòng X', quan_tri: 1, quan_tri_id: 'abc', cho_doi_mat_khau: true, so_lich: 4 }]),
-    { soPhong: 2, phongHienCo: ['Văn phòng Sở', 'Phòng X'], coQuanTri: true, quanTriId: 'abc', choDoiMatKhau: true, soLich: 4 });
-  assert.deepEqual(docKetQua([]), { soPhong: 0, phongHienCo: [], coQuanTri: false, quanTriId: null, choDoiMatKhau: false, soLich: 0 });
-  const dong = { so_phong: '3', phong_hien_co: 'A\nB\nC', quan_tri: '1', quan_tri_id: 'id', cho_doi_mat_khau: false, so_lich: '0' };
-  const mong = { soPhong: 3, phongHienCo: ['A', 'B', 'C'], coQuanTri: true, quanTriId: 'id', choDoiMatKhau: false, soLich: 0 };
+    { soPhong: 2, phongHienCo: ['Văn phòng Sở', 'Phòng X'], coQuanTri: true, quanTriId: 'abc', choDoiMatKhau: true, soLich: 4, loiLich: null });
+  assert.deepEqual(docKetQua([]), { soPhong: 0, phongHienCo: [], coQuanTri: false, quanTriId: null, choDoiMatKhau: false, soLich: 0, loiLich: null });
+  const dong = { so_phong: '3', phong_hien_co: 'A\nB\nC', quan_tri: '1', quan_tri_id: 'id', cho_doi_mat_khau: false, so_lich: '0', lich_loi: 'permission denied for schema cron' };
+  const mong = { soPhong: 3, phongHienCo: ['A', 'B', 'C'], coQuanTri: true, quanTriId: 'id', choDoiMatKhau: false, soLich: 0, loiLich: 'permission denied for schema cron' };
   assert.deepEqual(docKetQua([{ x: 1 }, dong]), mong);
   assert.deepEqual(docKetQua([[], [{ x: 1 }], [dong]]), mong, 'mảng lồng (mỗi lệnh một mảng dòng): lấy dòng cuối của mảng cuối');
 });

@@ -68,7 +68,8 @@ BEGIN
     VALUES (${c(quanTri.id)}, ${c(TEN_DANG_NHAP_QUAN_TRI)}, ${c(quanTri.hoTen)}, 'A3', 'Quản trị hệ thống', NULL, ${c(phong[0].ma)}, false, true, false, true);
   ELSIF v_id IS NOT NULL AND EXISTS (SELECT 1 FROM public.accounts WHERE id = v_id AND must_change_password) THEN
     UPDATE auth.users SET encrypted_password = extensions.crypt(${c(quanTri.matKhauTam)}, extensions.gen_salt('bf', 10)), updated_at = now() WHERE id = v_id;
-    UPDATE public.accounts SET full_name = ${c(quanTri.hoTen)} WHERE id = v_id AND full_name IS DISTINCT FROM ${c(quanTri.hoTen)};
+    -- Trigger on_auth_user_password_changed (migration 0004) bỏ cờ buộc đổi mật khẩu mỗi khi mật khẩu đổi: đặt lại cờ, vì đây vẫn là mật khẩu tạm.
+    UPDATE public.accounts SET must_change_password = true, full_name = ${c(quanTri.hoTen)} WHERE id = v_id;
   END IF;
 END ${THE};
 
@@ -76,6 +77,7 @@ END ${THE};
 DO ${THE}
 BEGIN
   PERFORM set_config('htqt.lich', '0', false);
+  PERFORM set_config('htqt.lich_loi', '', false);
   CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
   GRANT USAGE ON SCHEMA cron TO postgres;
   GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA cron TO postgres;
@@ -83,7 +85,7 @@ ${lich}
   PERFORM set_config('htqt.lich', ${c(String(LICH.length))}, false);
 EXCEPTION WHEN OTHERS THEN
   PERFORM set_config('htqt.lich', '0', false);
-  RAISE NOTICE 'Không đặt được lịch chạy hằng ngày: %', SQLERRM;
+  PERFORM set_config('htqt.lich_loi', left(SQLERRM, 300), false);   -- trả về ở cột lich_loi để bộ cài ghi nhật ký
 END ${THE};
 
 SELECT (SELECT count(*) FROM public.dm_don_vi WHERE trong_van_phong AND phong IS NOT NULL)::int AS so_phong,
@@ -91,17 +93,18 @@ SELECT (SELECT count(*) FROM public.dm_don_vi WHERE trong_van_phong AND phong IS
        (SELECT count(*) FROM public.accounts WHERE username = ${c(TEN_DANG_NHAP_QUAN_TRI)} AND quan_tri_he_thong)::int AS quan_tri,
        (SELECT id::text FROM public.accounts WHERE username = ${c(TEN_DANG_NHAP_QUAN_TRI)}) AS quan_tri_id,
        coalesce((SELECT must_change_password FROM public.accounts WHERE username = ${c(TEN_DANG_NHAP_QUAN_TRI)}), false) AS cho_doi_mat_khau,
-       coalesce(current_setting('htqt.lich', true), '0')::int AS so_lich;`;
+       coalesce(current_setting('htqt.lich', true), '0')::int AS so_lich,
+       nullif(current_setting('htqt.lich_loi', true), '') AS lich_loi;`;
 }
 
-// Đọc dòng kết quả cuối của sqlKhoiTao → { soPhong, phongHienCo, coQuanTri, quanTriId, choDoiMatKhau, soLich }. phongHienCo: tên các phòng đang có
+// Đọc dòng kết quả cuối của sqlKhoiTao → { soPhong, phongHienCo, coQuanTri, quanTriId, choDoiMatKhau, soLich, loiLich }. phongHienCo: tên các phòng đang có
 // trong cơ sở dữ liệu, theo thứ tự mã. choDoiMatKhau = true: người quản trị chưa đổi mật khẩu, mật khẩu tạm bộ cài đang giữ còn dùng được.
 // Nhận cả dạng mảng lồng (mỗi lệnh một mảng dòng): lấy dòng cuối của mảng cuối.
 function docKetQua(dong) {
   const cuoi = (x) => (Array.isArray(x) ? cuoi(x.at(-1)) : x);
   const d = cuoi(dong) || {};
   return { soPhong: Number(d.so_phong) || 0, phongHienCo: String(d.phong_hien_co || '').split('\n').filter(Boolean), coQuanTri: Number(d.quan_tri) === 1, quanTriId: d.quan_tri_id || null,
-    choDoiMatKhau: d.cho_doi_mat_khau === true, soLich: Number(d.so_lich) || 0 };
+    choDoiMatKhau: d.cho_doi_mat_khau === true, soLich: Number(d.so_lich) || 0, loiLich: d.lich_loi || null };
 }
 
 // Tên phòng theo thứ tự mã — để so với phongHienCo của docKetQua.

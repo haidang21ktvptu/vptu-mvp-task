@@ -28,6 +28,9 @@ jobs:
     name: Dựng gói sản phẩm
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash   # ghi rõ để có "-o pipefail": lệnh trước dấu | lỗi thì bước lỗi (mặc định không ghi shell thì KHÔNG có pipefail)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -58,6 +61,9 @@ jobs:
     needs: goi-san-pham
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash   # có "-o pipefail": thu-cai.mjs lỗi thì bước lỗi dù đầu ra đi qua tee
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
