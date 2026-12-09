@@ -84,9 +84,11 @@ export function menuNvq(user, { quanLy = false, phanQuyen = false } = {}) {
 // v3.38 (migration 0144 — CAU-HOI X-2): tài khoản chỉ xem — bốn màn xem toàn Văn phòng (ba mục đầu lên thanh dưới điện thoại) và các màn xem của
 // Nhiệm vụ quý. Không có Việc của tôi, Giao việc, Việc tôi đã giao, Quản trị.
 const CHI_XEM = [{ ...MENU.A1[0], duoi: true }, { ...TOAN_BO_A3.nhiemVu, ngan: 'Nhiệm vụ', duoi: true }, { ...MENU.A3[3], duoi: true }, BAO_CAO];
+// v3.39 (CAU-HOI X-7): khách của cổng thông tin — Trợ giúp là một mục của thanh menu (cuối thanh, không thuộc nhóm nào); điện thoại vào "Khác".
+export const TRO_GIUP_NAV = { id: 'navTroGiup', label: 'Trợ giúp', ngan: 'Trợ giúp', action: 'openTroGiup', section: 'viewTroGiup', nhom: '' };
 
 export function menuCuaVai(user, { xemPhong = false, xemToanBo = false, nvq = null } = {}) {
-  if (user?.chi_xem) return [...CHI_XEM, ...(nvq ? menuNvq(user, nvq) : [])];
+  if (user?.chi_xem) return [...CHI_XEM, ...(nvq ? menuNvq(user, nvq) : []), ...(user.khach ? [TRO_GIUP_NAV] : [])];
   const a3 = user?.role_group === 'A3';
   const doiTen = (it) => (xemToanBo && TEN_TOAN_BO[it.id] && !(user?.role_group === 'A0' && it.id === 'navKl') ? { ...it, label: TEN_TOAN_BO[it.id] } : it);
   const vai = (MENU[user?.role_group] || []).map(doiTen);

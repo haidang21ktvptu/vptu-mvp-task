@@ -12,7 +12,8 @@ import { openKl, chiViecCuaToi } from '../shared/kl/index.js';
 import { moNganDanhSach, moNganViec } from '../shared/ngan-chi-tiet.js';
 import { sectionDangHien } from './index.js';
 
-const luonMo = () => globalThis.matchMedia('(min-width: 601px)').matches;
+// v3.39 (X-7): ở cổng thông tin (chế độ khách) ô tìm luôn hiện, kể cả điện thoại (nằm ngay dưới thanh đầu — shell/khung-cong.js).
+const luonMo = () => document.body.classList.contains('khach') || globalThis.matchMedia('(min-width: 601px)').matches;
 
 function toggleTimNhanh() {
   if (luonMo()) { $('timNhanhO').focus(); return; }
@@ -51,6 +52,7 @@ export function mountTimNhanh() {
   const theoKhung = () => { show('timNhanhForm', luonMo()); $('timNhanhBtn').setAttribute('aria-expanded', String(luonMo())); };
   theoKhung();
   globalThis.matchMedia('(min-width: 601px)').addEventListener('change', theoKhung);
+  document.addEventListener('khung-cong', theoKhung);   // vừa vào chế độ khách: ô tìm luôn mở
   document.addEventListener('click', (e) => { if (!e.target.closest('.tim-nhanh')) dongTimNhanh(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dongTimNhanh(); });
   registerActions({ toggleTimNhanh });

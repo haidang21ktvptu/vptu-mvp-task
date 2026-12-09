@@ -13,6 +13,7 @@ import { vaoCungMuc } from './chuyen-trang.js';
 
 let items = [];
 const NHOM = ['Điều hành', 'Nhiệm vụ', 'Nhiệm vụ quý BTV', 'Quản trị'];   // v3.23: bỏ nhóm Trao đổi; v3.35: Nhiệm vụ quý BTV; v3.36: đổi tên nhóm
+const NHOM_THA = 'Nhiệm vụ quý BTV';   // v3.39 (X-7): trên thanh menu ngang của cổng thông tin, nhóm này là mục thả xuống
 const THU_MAC_DINH = { A0: ['Nhiệm vụ quý BTV'], A1: ['Nhiệm vụ quý BTV'], A2: ['Nhiệm vụ quý BTV'] };
 let nguoi = null; let nhomThu = null;   // tài khoản của lần vẽ menu gần nhất; tập nhóm đang thu
 const khoaThu = () => `vptu.menuNhomThu.${nguoi?.id || ''}`;
@@ -25,9 +26,12 @@ function docNhomThu() {
 }
 function ghiNhomThu() { try { localStorage.setItem(khoaThu(), JSON.stringify([...nhomThu])); } catch { /* trình duyệt chặn lưu: giữ trong phiên */ } }
 const MUI = '<svg class="mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+// v3.39 (CAU-HOI X-7): chế độ khách từ 601px — menu là thanh ngang (styles/khung-cong.css): các nhóm trải thẳng trên thanh, riêng nhóm Nhiệm vụ quý BTV
+// thả xuống — luôn vẽ đóng, chọn mục xong thì đóng, không lưu lựa chọn thu / mở. Điện thoại: ngăn kéo dọc như mọi tài khoản.
+const ngang = () => Boolean(nguoi?.khach) && Boolean(globalThis.matchMedia?.('(min-width: 601px)').matches);
 function nhomHtml(n, i, ds) {
-  const thu = docNhomThu().has(n);
-  return `<div class="menu-khoi" role="group" aria-labelledby="menuNhom${i}"><button type="button" class="menu-nhom" id="menuNhom${i}" data-action="doiNhomMenu" data-nhom="${escapeHtml(n)}"
+  const thu = ngang() ? n === NHOM_THA : docNhomThu().has(n);
+  return `<div class="menu-khoi${n === NHOM_THA ? ' menu-khoi-tha' : ''}" role="group" aria-labelledby="menuNhom${i}"><button type="button" class="menu-nhom" id="menuNhom${i}" data-action="doiNhomMenu" data-nhom="${escapeHtml(n)}"
     aria-expanded="${String(!thu)}" aria-controls="menuDs${i}"><span>${n}</span>${MUI}</button>
     <div class="menu-ds" id="menuDs${i}" role="tablist" aria-label="${escapeHtml(n)}"${thu ? ' hidden' : ''}>${ds.map(pillHtml).join('')}</div></div>`;
 }
@@ -36,7 +40,7 @@ function datNhom(nut, mo, luu = true) {
   const ds = nut && $(nut.getAttribute('aria-controls'));
   if (!ds) return;
   nut.setAttribute('aria-expanded', String(mo)); ds.hidden = !mo;
-  if (luu) { docNhomThu()[mo ? 'delete' : 'add'](nut.dataset.nhom); ghiNhomThu(); }
+  if (luu && !ngang()) { docNhomThu()[mo ? 'delete' : 'add'](nut.dataset.nhom); ghiNhomThu(); }
   datDauChon({ ngay: true });   // các mục bên dưới đổi chỗ: dấu chọn theo ngay, không trượt
 }
 export const doiNhomMenu = (_d, el) => datNhom(el, el.getAttribute('aria-expanded') !== 'true');
@@ -59,9 +63,11 @@ const ICON = {
   navNqCapNhat: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   navNqBaoCao: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-5M15 17v-2"/>',
   navNqQuanLy: '<path d="M4 6h10M4 12h6M4 18h10"/><circle cx="17" cy="6" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  navTroGiup: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 1.9"/><path d="M12 17h.01"/>',
   navQuanTri: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
 };
-const icon = (it) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[it.id] || '<circle cx="12" cy="12" r="4"/>'}</svg>`;
+const NHA = '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>';   // v3.39 (X-7): cổng thông tin — mục đầu thanh menu mang biểu tượng ngôi nhà như mục trang chủ của các cổng
+const icon = (it) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(nguoi?.khach && it.id === 'navTongQuan' ? NHA : ICON[it.id]) || '<circle cx="12" cy="12" r="4"/>'}</svg>`;
 const badge = (it) => (it.badgeId ? `<span id="${it.badgeId}" class="huy-hieu hidden">0</span>` : '');
 const badgeDuoi = (it) => (it.badgeId ? `<span id="${it.badgeId}Duoi" class="huy-hieu hidden">0</span>` : '');
 
@@ -79,7 +85,9 @@ export function renderNav(user) {
   datMenuDuongDan(items);
   nguoi = user; nhomThu = null;   // đọc lại lựa chọn thu nhóm của tài khoản đang đăng nhập
   $('mainNav').classList.remove('co-dau');   // menu vẽ lại: lần đặt dấu chọn kế tiếp vào thẳng chỗ, không trượt từ góc
+  const le = items.filter((it) => !it.nhom);   // mục không thuộc nhóm nào (Trợ giúp của khách): đứng sau các nhóm, không có tiêu đề nhóm
   $('mainNav').innerHTML = NHOM.map((n, i) => { const ds = items.filter((it) => it.nhom === n); return ds.length ? nhomHtml(n, i, ds) : ''; }).join('')
+    + (le.length ? `<div class="menu-khoi menu-khoi-le"><div class="menu-ds" role="tablist" aria-label="Khác">${le.map(pillHtml).join('')}</div></div>` : '')
     + '<div class="menu-chan">Hệ thống quản trị nhiệm vụ<br><span id="menuPhienBan"></span></div>' + DAU_CHON_HTML;   // dấu chọn đặt cuối: không đổi con đầu của menu (.menu-khoi:first-child)
   veChanMenu();
   const chinh = items.filter((it) => it.duoi).slice(0, 3);
@@ -101,12 +109,23 @@ export function setActiveNav(id) {
   if (id !== navDangChon) { navDangChon = id; queueMicrotask(vaoCungMuc); }
   document.querySelectorAll('#mainNav [data-nav], #thanhDuoi [data-nav], #thanhKhac [data-nav]').forEach((el) => el.setAttribute('aria-selected', String(el.dataset.nav === id)));
   const ds = $(id)?.closest('.menu-ds');
-  if (ds?.hidden) datNhom(ds.parentElement.querySelector('.menu-nhom'), true, false);   // mục đang mở nằm trong nhóm đang thu: mở nhóm, không lưu
+  if (ngang()) dongNhomTha();   // thanh menu ngang: chọn xong thì đóng nhóm thả xuống, nút nhóm sáng thay cho mục
+  else if (ds?.hidden) datNhom(ds.parentElement.querySelector('.menu-nhom'), true, false);   // mục đang mở nằm trong nhóm đang thu: mở nhóm, không lưu
   datDauChon();   // v3.36: dấu chọn trượt sang mục mới
   show('thanhKhac', false);
   $('navKhacDuoi')?.setAttribute('aria-expanded', 'false');
   if (document.body.classList.contains('menu-mo')) toggleMenuDoc();
   ghiDuongDan(id);   // v3.29: thanh địa chỉ theo màn (mọi màn đều gọi setActiveNav)
+}
+
+// Thanh menu ngang của cổng thông tin: đóng nhóm thả xuống (bấm ra ngoài, Esc, vừa chọn một mục); nút nhóm sáng khi mục đang chọn nằm trong nhóm.
+export function dongNhomTha() {
+  if (!ngang()) return;
+  const dsChon = $(navDangChon)?.closest('.menu-ds');
+  document.querySelectorAll('#mainNav .menu-khoi-tha > .menu-nhom').forEach((nut) => {
+    if (nut.getAttribute('aria-expanded') === 'true') datNhom(nut, false, false);
+    nut.classList.toggle('co-chon', Boolean(dsChon) && dsChon.id === nut.getAttribute('aria-controls'));
+  });
 }
 
 // Ngăn kéo menu dọc trên điện thoại (nút ☰ hoặc lớp mờ .menu-nen); chọn một mục (setActiveNav) thì đóng.
@@ -127,7 +146,9 @@ async function veChanMenu() {
     const sha7 = (s) => (String(s || '').match(/[0-9a-f]{40}/i) || [''])[0].slice(0, 7);
     const phienBan = (String(pb.phien_ban || '').match(/^v\d[\w.-]*/) || [''])[0];
     const sha = sha7(pb.commit) || sha7(pb.phien_ban);
-    setText('menuPhienBan', [phienBan, sha, luc && `cập nhật ${luc}`].filter(Boolean).join(' · '));
+    const chuoi = [phienBan, sha, luc && `cập nhật ${luc}`].filter(Boolean).join(' · ');
+    setText('menuPhienBan', chuoi);
+    setText('kcPhienBan', chuoi ? `Bản ${chuoi}` : '');   // v3.39 (X-7): chân trang của cổng thông tin
   } catch { return; }
 }
 

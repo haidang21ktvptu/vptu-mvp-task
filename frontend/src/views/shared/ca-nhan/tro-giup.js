@@ -1,5 +1,6 @@
 // Trang Trợ giúp: hướng dẫn ngắn theo vai (mở từ bánh răng). Nội dung tĩnh, tiếng Việt; phần chung cho mọi vai ở cuối.
 // v3.39: tài khoản chỉ xem (0144) và khách của cổng thông tin (0147) có phần riêng — không còn hiện hướng dẫn của chuyên viên.
+// v3.39 (X-7): cổng thông tin trình bày theo khung cổng (thanh menu ngang, nút Kiểu giao diện) — phần của khách viết theo khung đó.
 const CHUNG = `
   <h3>Dải nhận diện</h3>
   <ul><li><b>Tìm</b> (kính lúp): gõ mã việc (NV-…) hoặc vài từ trong nội dung, Enter để mở danh sách nhiệm vụ đã lọc.</li>
@@ -34,9 +35,9 @@ const CHI_XEM = `<h3>Tài khoản chỉ xem</h3>
 const KHACH = `<h3>Xem không cần đăng nhập</h3>
   <ul>${CAC_MAN_XEM}
     <li>Chế độ này chỉ để xem. Muốn giao việc, cập nhật tiến độ, nộp minh chứng: bấm <b>Đăng nhập</b> ở góc trên bên phải và dùng tài khoản do Văn phòng Tỉnh ủy cấp.</li></ul>
-  <h3>Dải nhận diện</h3>
-  <ul><li><b>Tìm</b> (kính lúp): gõ mã việc (NV-…) hoặc vài từ trong nội dung, Enter để mở danh sách nhiệm vụ đã lọc.</li>
-  <li><b>Bánh răng</b>: trợ giúp, kiểu giao diện (nhớ theo máy) và Đăng nhập.</li></ul>`;
+  <h3>Tìm và kiểu giao diện</h3>
+  <ul><li><b>Ô tìm</b>: gõ mã việc (NV-…) hoặc vài từ trong nội dung, Enter để mở danh sách nhiệm vụ đã lọc.</li>
+  <li><b>Kiểu giao diện</b>: kiểu màu, nền tối, cỡ chữ lớn; máy nào nhớ theo máy đó.</li></ul>`;
 
 // user: hồ sơ người đang xem — khách của cổng thông tin và tài khoản chỉ xem có phần riêng; còn lại theo vai.
 export const troGiupHtml = (roleGroup, user = null) => (user?.khach ? KHACH : (user?.chi_xem ? CHI_XEM : THEO_VAI[roleGroup] || '') + CHUNG);
