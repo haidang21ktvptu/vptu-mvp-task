@@ -17,7 +17,7 @@ Cập nhật: 9/12/2026 — **bộ cài hoàn chỉnh 1.0.0 (đợt 0 đến 3) 
 | 0 | Bản thử bộ cài: màn thông tin, kiểm tra trước, đăng ký và cấp quyền trong cửa sổ, tạo một dự án Supabase **trống** và một **trang thử** trên Cloudflare; đo số thao tác thật. Chỉ dùng staging của hệ thống gốc. | Xong (PR #238; chưa thử trên máy thật) |
 | 1 | Giấy phép trên hệ thống gốc: migration 0148, Quản trị › Giấy phép (cấp mã, khoá, mở, gia hạn, cho cài lại, hạn dùng, nhật ký), hàm kiểm mã chính thức (mục 10). Production cần câu đồng ý của chủ dự án trong phiên. | Xong ở v3.40.0 (staging); production chờ phát hành |
 | 2 | Bản sản phẩm: tên đơn vị, danh sách phòng, địa danh lấy từ cấu hình (2a, mục 11); gói gồm cơ sở dữ liệu, hàm, giao diện dựng sẵn và mã nguồn đầy đủ (2b, mục 12). | Xong (2a ở v3.40.0; 2b ở bộ cài 1.0.0) |
-| 3 | Bộ cài hoàn chỉnh: áp cơ sở dữ liệu, triển khai hàm, đưa giao diện thật lên, tạo tài khoản quản trị, kiểm mã định kỳ, phiếu bàn giao, khôi phục dự án bị tạm dừng (mục 12). | Xong ở bộ cài 1.0.0, kiểm tự động trên Supabase cục bộ; **chưa chạy trên dự án Supabase thật** |
+| 3 | Bộ cài hoàn chỉnh: áp cơ sở dữ liệu, triển khai hàm, đưa giao diện thật lên, tạo tài khoản quản trị, kiểm mã định kỳ, phiếu bàn giao, khôi phục dự án bị tạm dừng (mục 12). | Xong ở bộ cài 1.0.0 (PR #242), kiểm tự động trên Supabase cục bộ; **chưa chạy trên dự án Supabase thật** |
 | 4 | Hoàn thiện: thử trên máy sạch với tài khoản thật, cập nhật phiên bản cho đơn vị đã cài, sao lưu, ký số, thuật ngữ cho đơn vị ngoài khối đảng. | Chờ kết quả lần chạy thật đầu tiên của chủ dự án |
 
 ## 3. Người cài làm gì (số thao tác thật phải đo lại ở lần chạy trên máy thật)
