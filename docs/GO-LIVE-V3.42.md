@@ -1,0 +1,42 @@
+# Phát hành v3.42.0: hạn ban đầu (hạn thực tế), tệp Excel tổng hợp theo loại văn bản, giấy phép của bộ cài
+
+Bản phát hành **v3.42.0** (nhánh `release/v3.42.0`, migration **0148, 0149, 0150, 0151, 0152**, CHANGELOG mục 119, 121, 122; CAU-HOI nhóm Z; SPEC mục 12, DL-9, [v3.41], [v3.42]) đưa lên production ba bản đã ở staging: v3.40.0 (giấy phép của bộ cài, tên đơn vị và phòng theo cấu hình), v3.41.0 (xuất Excel tổng hợp theo loại văn bản) và v3.42.0 (hạn ban đầu). Production trước phát hành là v3.39.0, migration cuối 0147. Chủ dự án gửi câu đồng ý ngày 10/12/2026 lúc 13:51.
+
+Mỗi bước trên production do **chủ dự án** làm (hoặc làm cùng Claude trong phiên). Claude không tự thao tác trên production, không dùng mật khẩu hay khoá. Làm **lần lượt**, xong bước này mới sang bước sau.
+
+## Thay đổi khi áp lên production
+- **0148** thêm bảng `giay_phep` và các hàm `gp_*` (cấp, khoá, mở, gia hạn, cho cài lại mã kích hoạt của bộ cài; chỉ quản trị hệ thống). Bảng rỗng, không đụng dữ liệu đang có. Lượt triển khai đưa thêm hàm công khai `bo-cai-uy-quyen` lên production; hai secrets của hàm chỉ cần khi bàn giao bộ cài cho đơn vị (`docs/BO-CAI.md` mục 9).
+- **0149** thêm cột `nhiem_vu.han_goc` (hạn ban đầu) và `han_bo_sung`, trigger giữ hạn ban đầu qua các lần điều chỉnh hạn, rồi **dựng hạn ban đầu cho mọi nhiệm vụ đang có** từ lịch sử cập nhật (tắt trigger người dùng trong lúc dựng: không ghi lịch sử, không đổi giờ cập nhật cuối, không gửi tin). Không đổi hạn xử lý của nhiệm vụ nào.
+- **0150** đổi cách tính của việc **đã hoàn thành**: đúng hạn, chậm theo hạn ban đầu và ngày hoàn thành cụ thể; nhiệm vụ không có hạn ban đầu hoặc chỉ có ngày hoàn thành ước tính (đợt bổ sung 1/12/2026) thì không xét. **Số đúng hạn, trễ hạn trên Tổng quan, Báo cáo đổi ngay khi áp.** Trạng thái, cảnh báo, số ngày quá hạn của việc đang mở không đổi.
+- **0151** màn Bổ sung dữ liệu chuyển đổi nhận thêm hạn ban đầu và ngày hoàn thành; nhập Excel đánh dấu hạn tự điền.
+- **0152** nhiệm vụ được đính chính thành loại không có hạn thì không còn hạn ban đầu.
+- Giao diện: hộp "Xuất Excel tổng hợp theo loại văn bản" (màn Theo văn bản và menu Xuất, in của màn Nhiệm vụ), có ô chọn tính nhiệm vụ đã gia hạn là chậm tiến độ khi đã qua hạn ban đầu; tệp có trang Đã hoàn thành; ngăn chi tiết có dòng Hạn ban đầu; Quản trị có thẻ Giấy phép.
+- Trong vài phút giữa lúc áp migration và lúc bản giao diện mới lên, bản giao diện cũ vẫn chạy được với cơ sở dữ liệu mới (các migration chỉ thêm bảng, cột, hàm; view thêm hai cột ở cuối).
+
+## Bước 1. Kiểm bản cuối trên staging (đã làm)
+- 10/12 12:40, bản `9fffddf`, chế độ xem không đăng nhập: Tổng quan; hộp xuất tổng hợp với cả 7 loại văn bản, ô chọn tắt và bật; tệp tải về (các trang tính, khối số liệu, tiêu đề theo lựa chọn); ngăn chi tiết (dòng Hạn ban đầu, lý do không xét, nhiệm vụ đã gia hạn ghi hạn ban đầu cạnh hạn xử lý).
+- 10/12 sau 13:00, bản `c7bab31` (mã của bản phát hành): phiên bản, lời nhắc của hai nút xuất.
+- CI: đủ bộ xanh ở PR #246 (áp migration, lint schema, RLS cục bộ gồm `kl-0149-han-goc`, e2e) và PR #247; Bộ cài cài thử gói sản phẩm trên Supabase trống đạt.
+- Trước CI: bốn migration 0149–0152 chạy trên PostgreSQL 16 cục bộ với 13 tình huống dữ liệu cũ, 53 phép kiểm đạt; quy tắc dựng dữ liệu cũ chạy trên số liệu trích ngày 10/12 cho đúng 61 + 2 nhiệm vụ kết luận Ban Thường vụ không có hạn ở bản gốc như tệp rà soát chủ dự án đã nhận.
+- Chưa kiểm tay: màn Bổ sung dữ liệu chuyển đổi với hai ô mới (cần tài khoản quản trị đăng nhập staging) — có test RLS và unit; trên production màn này luôn chạy xem trước rồi mới ghi.
+
+## Bước 2. Phát hành (quy tắc 12 và `docs/kien-truc.md` mục 7)
+1. Chủ dự án gửi trong phiên: **"đồng ý áp migration 0148 đến 0152 lên production"** (10/12/2026 13:51).
+2. PR `release/v3.42.0` xanh đủ check. Chủ dự án gắn thẻ `v3.42.0` lên **đầu nhánh phát hành** và đẩy thẻ (không đứng ở `main`).
+3. GitHub, mục Actions, lượt "Deploy production" của thẻ: bấm **Review deployments**, duyệt; theo dõi tới bước smoke xanh và thẻ `production` được gắn. Các bước tự chạy: sao lưu, xem trước migration, áp migration, đưa hàm lên, dựng và đưa giao diện lên, smoke.
+4. Kiểm `https://haidang21ktvptu.github.io/vptu-mvp-task/phien-ban.json` ghi `v3.42.0`, rồi merge PR phát hành bằng **merge commit**.
+5. Sau khi đã gắn thẻ, không đẩy thêm commit lên nhánh phát hành cho tới khi xong.
+
+## Bước 3. Sau khi triển khai
+1. **Claude kiểm production, chỉ xem** (chế độ xem không đăng nhập, cổng production đang mở): số phiên bản; Tổng quan; hộp xuất tổng hợp; tải tệp kết luận Ban Thường vụ và đối chiếu hạn ban đầu của từng nhiệm vụ với tệp rà soát ngày 10/12 (113 nhiệm vụ giữ hạn lúc giao, 11 nhiệm vụ đã gia hạn, 61 nhiệm vụ hạn do quản trị hệ thống bổ sung, 2 nhiệm vụ hạn tự điền khi nhập tệp). Có khác thì thêm dòng `han_goc` vào tệp bổ sung.
+2. **Nạp tệp bổ sung** (chủ dự án, tài khoản `qt_vptu`; CAU-HOI Z-4, Z-10): Giao việc › Nhập từ Excel › Bổ sung dữ liệu chuyển đổi, chọn tệp do Claude lập (ngoài repo): ngày hoàn thành cụ thể của 68 nhiệm vụ kết luận Ban Thường vụ và đổi loại 2 văn bản của nhiệm vụ nội bộ sang Văn bản khác. Xem trước, chủ dự án xem số rồi mới ghi. Sau khi ghi, tệp tổng hợp kết luận Ban Thường vụ dự kiến: 55 đúng hạn, 21 chậm, 63 không có hạn ban đầu, 23 chưa có ngày hoàn thành cụ thể (theo số liệu trích ngày 10/12; nhiệm vụ hoàn thành sau lúc trích làm số đổi theo).
+3. **Hướng dẫn sử dụng**: dựng lại bản `.docx`, `.pdf` (nguồn đã sửa mục 3, 5.1, 5.5).
+4. **Bộ cài**: việc của chủ dự án ở `docs/BO-CAI.md` mục 9 (ứng dụng uỷ quyền, hai secrets, cấp mã kích hoạt), làm khi tiếp tục phần bộ cài.
+
+## Quay lui
+Theo `docs/kien-truc.md` mục 6 và `docs/xu-ly-su-co.md`.
+- Lỗi trước bước áp migration: production chưa đổi gì.
+- Giao diện mới có lỗi nặng: quay lui giao diện về `v3.39.0` bằng nhánh mới có commit rỗng và thẻ số mới; các migration chỉ thêm nên bản giao diện cũ vẫn chạy với cơ sở dữ liệu mới. Cách xét đúng hạn theo hạn ban đầu nằm ở cơ sở dữ liệu nên vẫn giữ; muốn trả cách tính cũ cần migration mới định nghĩa lại `trang_thai_dong` theo bản 0077.
+- Hạn ban đầu dựng sai ở một nhiệm vụ: sửa bằng tệp bổ sung (dòng `han_goc`), có xem trước và ghi lịch sử.
+- Ngày hoàn thành nạp sai: tài khoản toàn quyền sửa ngày hoàn thành ở chính nhiệm vụ đó (tệp bổ sung không ghi đè ngày đã là ngày cụ thể).
+- Bản sao lưu trước khi áp migration nằm ở artifact `prod-<ngày>-v3.42.0.tar.gz.gpg` của lượt phát hành.
