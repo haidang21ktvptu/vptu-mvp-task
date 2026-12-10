@@ -31,7 +31,7 @@ export const theoVanBanTemplate = `
     <select id="tvbSapXep" aria-label="Sắp xếp" data-khong-dem><option value="moi">Sắp xếp: mới nhập trước</option><option value="nhan">Sắp xếp: ngày nhận văn bản</option></select>
     <button type="button" class="nut nho" data-action="tvbGapTatCa" data-mo="1">Mở rộng tất cả</button>
     <button type="button" class="nut nho" data-action="tvbGapTatCa" data-mo="0">Thu gọn tất cả</button>
-    <button type="button" id="tvbXuatTongHop" class="nut nho" data-action="moXuatTongHop" title="Chọn loại văn bản và khoảng ngày ban hành rồi tải tệp Excel tổng hợp: nhiệm vụ chưa hoàn thành, chậm tiến độ; danh sách theo từng văn bản">Xuất Excel tổng hợp…</button>
+    <button type="button" id="tvbXuatTongHop" class="nut nho" data-action="moXuatTongHop" title="Chọn loại văn bản và khoảng ngày ban hành rồi tải tệp Excel tổng hợp: nhiệm vụ chưa hoàn thành, chậm tiến độ; nhiệm vụ đã hoàn thành đúng hạn, chậm; danh sách theo từng văn bản">Xuất Excel tổng hợp…</button>
     <span class="chu-phu" id="tvbTomTat"></span>
   </div>
   <p class="chu-phu tvb-ket-noi"><span id="tvbKetNoi" class="ket-noi" role="status"></span></p>

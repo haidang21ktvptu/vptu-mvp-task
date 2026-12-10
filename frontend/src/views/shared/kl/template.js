@@ -28,7 +28,7 @@ export const klTemplate = `
       <button type="button" class="nut nho" data-action="loadKl">Tải lại</button>
       ${menuThaHtml('klXuat', 'Xuất, in', `<button type="button" id="klXuatExcel" data-action="klXuatExcel" title="Xuất đúng danh sách đang hiện (sau bộ lọc) ra tệp .xlsx">Xuất Excel</button>
         <button type="button" id="klXuatKy" data-action="moXuatKy" title="Xuất theo tuần / tháng / quý / năm: tổng hợp theo đơn vị + bốn danh sách của kỳ">Xuất theo kỳ…</button>
-        <button type="button" id="klXuatTongHop" data-action="moXuatTongHop" title="Chọn loại văn bản và khoảng ngày ban hành: tệp tổng hợp nêu rõ nhiệm vụ chưa hoàn thành, chậm tiến độ; danh sách theo từng văn bản">Tổng hợp theo loại văn bản…</button>
+        <button type="button" id="klXuatTongHop" data-action="moXuatTongHop" title="Chọn loại văn bản và khoảng ngày ban hành: tệp tổng hợp nêu rõ nhiệm vụ chưa hoàn thành, chậm tiến độ; nhiệm vụ đã hoàn thành đúng hạn, chậm; danh sách theo từng văn bản">Tổng hợp theo loại văn bản…</button>
         <button type="button" id="klXuatMau" class="hidden" data-action="klXuatMau" title="Xuất danh sách đang hiện theo Mẫu nhập chuẩn — sửa trong Excel rồi nhập lại để cập nhật theo mã">Xuất theo mẫu nhập</button>
         <button type="button" id="klIn" data-action="klIn">In / lưu PDF</button>`)}
       <button type="button" id="klRaSoatMt" class="nut nho hidden" data-action="moRaSoatMucTieu" title="Ngành, lĩnh vực và mục tiêu then chốt của các việc đã giao (số liệu các khối mục tiêu then chốt, lĩnh vực trọng tâm của Tổng quan) — hệ thống tự nhận diện, đồng chí kiểm tra rồi chấp nhận; sửa hàng loạt bằng tệp Excel">Rà soát phân loại</button>
