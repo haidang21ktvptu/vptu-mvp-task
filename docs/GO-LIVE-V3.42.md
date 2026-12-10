@@ -39,6 +39,9 @@ Mỗi bước trên production do **chủ dự án** làm (hoặc làm cùng Cla
 
 **Mục 2:** tệp `bo-sung-kl-btv-10-12-2026.json` (70 dòng nhiệm vụ: 68 ngày hoàn thành cụ thể, 2 dòng không có hạn ở bản gốc; 2 văn bản đổi loại) giao chủ dự án lúc 14:20, kèm bảng kê cách chọn ngày của từng nhiệm vụ (lời ghi kết quả của bảng theo dõi: một ngày thì lấy ngày đó, nhiều ngày lấy ngày muộn nhất, bỏ ngày của văn bản được viện dẫn; 63 nhiệm vụ chuyển đổi không có ngày trong lời ghi thì không bổ sung). Chưa nạp.
 
+## Bản v3.42.1 (không migration)
+Sửa vòng "Hoàn thành đúng hạn" của Tổng quan (CAU-HOI Z-11, CHANGELOG 123): ghi tỷ lệ khi có ít nhất 5 nhiệm vụ xét được; chưa tới 70% nhiệm vụ có hạn ban đầu có ngày hoàn thành cụ thể thì chữ nhỏ trong vòng ghi "xét N/M". PR #249 merge `9b52451`, CI xanh; Claude kiểm staging 10/12 lúc 15:15 (bản `9b52451`, chế độ xem không đăng nhập): vòng ghi 69%, lời nhắc "235 trên 341 nhiệm vụ"; ma trận ghi "chưa đủ dữ liệu" khi dưới 5 việc; chữ "xét 117/311" đặt thử vừa trong vòng ở cỡ chữ thường và cỡ lớn hơn 25%. Phát hành: nhánh `release/v3.42.1`, chủ dự án gắn thẻ `v3.42.1` lên đầu nhánh, đẩy thẻ, duyệt lượt Deploy production; không có migration nên lượt triển khai chỉ sao lưu, dựng và đưa giao diện lên, smoke. Dự tính trên production: trước khi nạp tệp bổ sung vòng ghi 74%, xét 72/313; sau khi nạp ghi khoảng 71%, xét 117/311.
+
 ## Quay lui
 Theo `docs/kien-truc.md` mục 6 và `docs/xu-ly-su-co.md`.
 - Lỗi trước bước áp migration: production chưa đổi gì.
