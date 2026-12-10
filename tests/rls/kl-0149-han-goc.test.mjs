@@ -1,7 +1,7 @@
-// 0149–0151 (v3.42 — CAU-HOI Z-6, Z-8; chủ dự án chốt 10/12/2026): HẠN BAN ĐẦU (han_goc) là căn cứ xét hoàn thành đúng hạn, chậm. Kiểm (CI cục bộ):
+// 0149–0152 (v3.42 — CAU-HOI Z-6, Z-8, Z-9; chủ dự án chốt 10/12/2026): HẠN BAN ĐẦU (han_goc) là căn cứ xét hoàn thành đúng hạn, chậm. Kiểm (CI cục bộ):
 // (1) hạn lúc giao là hạn ban đầu; điều chỉnh hạn không đổi hạn ban đầu — hoàn thành trong hạn mới nhưng sau hạn ban đầu là TRE theo hạn ban đầu;
 // (2) người dùng không sửa thẳng được han_goc / han_bo_sung; lịch sử không ghi hai cột; (3) hạn đầu tiên điền sau khi giao là hạn ban đầu; sửa thẳng
-// trong cơ sở dữ liệu (đính chính) đổi theo khi chưa điều chỉnh hạn; hạn "Ký ban hành"; (4) bo_sung_chuyen_doi: hạn bổ sung mang dấu QUAN_TRI (không
+// trong cơ sở dữ liệu (đính chính) đổi theo khi chưa điều chỉnh hạn; bỏ hạn thì không còn hạn ban đầu (0152); hạn "Ký ban hành"; (4) bo_sung_chuyen_doi: hạn bổ sung mang dấu QUAN_TRI (không
 // xét), han_goc ghi ngày / KHONG, ngay_hoan_thanh thay ngày ước tính và bỏ dấu, ngày người dùng ghi thì giữ, việc đang làm bỏ qua, dòng lỗi; (5) nhập
 // tệp gửi han_tu_dien → dấu NHAP_TEP. Ngày tính theo hôm nay (giờ Việt Nam). Khoá "KL-0149"; cờ tạm của demo_e2e_tq khôi phục ở before / after; tự dọn.
 import { test, describe, before, after } from 'node:test';
@@ -41,7 +41,7 @@ const don = async () => {
   await db().from('nhat_ky_he_thong').delete().eq('hanh_dong', 'bo_sung_chuyen_doi').like('chi_tiet->>ly_do', `${KHOA}%`);
 };
 
-describe('0149–0151 — hạn ban đầu: căn cứ xét hoàn thành đúng hạn, chậm', { skip: SKIP || CHI_CUC_BO }, () => {
+describe('0149–0152 — hạn ban đầu: căn cứ xét hoàn thành đúng hạn, chậm', { skip: SKIP || CHI_CUC_BO }, () => {
   before(async () => {
     await don();
     const r = await db().from('van_ban_giao_viec').insert({ loai: 'CONG_VAN', so_ket_luan: `${KHOA} cv`, ngay_ban_hanh: BH, ngay_nhan: cong(-59) }).select('id').single();
@@ -70,7 +70,7 @@ describe('0149–0151 — hạn ban đầu: căn cứ xét hoàn thành đúng h
     assert.ok(!(await lichSu('A')).some((l) => ['han_goc', 'han_bo_sung'].includes(l.cot)), 'không có dòng lịch sử cho han_goc / han_bo_sung');
   });
 
-  test('3. Hạn đầu tiên điền sau khi giao là hạn ban đầu; sửa thẳng trong cơ sở dữ liệu là đính chính (chưa điều chỉnh hạn mới đổi theo); hạn "Ký ban hành"', async () => {
+  test('3. Hạn đầu tiên điền sau khi giao là hạn ban đầu; sửa thẳng trong cơ sở dữ liệu là đính chính (chưa điều chỉnh hạn mới đổi theo); bỏ hạn; hạn "Ký ban hành"', async () => {
     await viec('D', { han_xu_ly: null, ly_do_chua_co_han: 'Chưa có hạn' });
     assert.equal((await xem('D')).han_goc, null);
     assertOk(await sua('D', { han_xu_ly: cong(15) }), 'điền hạn lần đầu');
@@ -81,6 +81,11 @@ describe('0149–0151 — hạn ban đầu: căn cứ xét hoàn thành đúng h
     assertOk(await sua('D', { han_xu_ly: cong(45) }), 'sửa thẳng sau khi đã gia hạn');
     const d = await xem('D');
     assert.deepEqual([d.han_xu_ly, d.han_goc], [cong(45), cong(18)], 'đã điều chỉnh hạn: hạn ban đầu giữ nguyên');
+    assertOk(await sua('D', { han_xu_ly: null, loai_thoi_han_ma: 'THUONG_XUYEN' }), 'đính chính sang loại không có hạn');
+    const d2 = await xem('D');
+    assert.deepEqual([d2.han_xu_ly, d2.han_goc, d2.han_bo_sung], [null, null, null], '0152: bỏ hạn thì không còn hạn ban đầu');
+    assertOk(await sua('D', { han_xu_ly: cong(50), loai_thoi_han_ma: 'CO_HAN_CU_THE' }), 'có hạn lại');
+    assert.equal((await xem('D')).han_goc, cong(50), 'có hạn lại: hạn ấy là hạn ban đầu');
     await viec('KY', { loai_thoi_han_ma: 'KY_BAN_HANH', han_xu_ly: null });
     const ky = await xem('KY');
     assert.ok(ky.han_xu_ly && ky.han_goc === ky.han_xu_ly, 'hạn tự tính theo ngày ban hành là hạn ban đầu');
