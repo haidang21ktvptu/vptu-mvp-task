@@ -76,7 +76,8 @@ export function trangChuaXong(ds, { tenLoai, homNay }, viTri) {
   const t = taoTrang(T_CHUA, RONG_CHUA, { dongBang: 4, thuPhong: 90, in: IN_NGANG, mauThe: 'C62828' });
   const d = dem(ds); const nhom = nhomChuaXong(ds);
   const cau = d.chua ? `Đến ngày ${dmy(homNay)} còn ${d.chua} nhiệm vụ thuộc loại văn bản ${tenLoai} chưa hoàn thành, trong đó `
-    + `${d.cham ? `${d.cham} nhiệm vụ chậm tiến độ (đã quá hạn xử lý)` : 'không có nhiệm vụ chậm tiến độ (quá hạn)'}; ${nhom[1].viec.length} nhiệm vụ đã được gia hạn, hiện còn trong hạn.`
+    + `${d.cham ? `${d.cham} nhiệm vụ chậm tiến độ (đã quá hạn xử lý)` : 'không có nhiệm vụ chậm tiến độ (quá hạn)'}; `
+    + `${nhom[1].viec.length ? `${nhom[1].viec.length} nhiệm vụ đã được gia hạn, hiện còn trong hạn` : 'không có nhiệm vụ đã được gia hạn'}.`
     : `Đến ngày ${dmy(homNay)} không còn nhiệm vụ nào thuộc loại văn bản ${tenLoai} chưa hoàn thành.`;
   dauTrang(t, 9, 'NHIỆM VỤ CHƯA HOÀN THÀNH, CHẬM TIẾN ĐỘ VÀ TIẾN ĐỘ THỰC HIỆN', cau, CHU_GIAI_CHUA);
   hangDau(t, 4, DAU_CHUA);
