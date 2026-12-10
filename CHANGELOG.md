@@ -1170,3 +1170,9 @@ Yêu cầu gốc: tách rõ thông báo Nhắn tin khỏi thông báo Chỉ đ�
 - Giao diện: Tổng quan, nhãn hàng việc, ngăn chi tiết (dòng Hạn ban đầu, lý do không xét đúng hạn), xuất Excel danh sách (thêm hai cột cuối). Tệp tổng hợp theo loại văn bản thêm khối số liệu và trang tính **Đã hoàn thành** (A chậm, ghi số ngày; B đúng hạn; C không có hạn ban đầu; D chưa có ngày hoàn thành cụ thể) và ô chọn **tính nhiệm vụ đã gia hạn là chậm tiến độ khi đã qua hạn ban đầu** (mặc định không chọn: Z-3, Z-8).
 - Kiểm thử: 9 unit test mới (470 ca), RLS `kl-0149-han-goc` (5 ca) và sửa `kl-0141`, e2e `xuat-tong-hop-van-ban` thêm trang tính và ô chọn, ESLint, 300 dòng. Quy tắc dựng dữ liệu cũ chạy thử trên số liệu trích 10/12 cho đúng 61 + 2 nhiệm vụ không có hạn ở bản gốc như tệp rà soát chủ dự án đã nhận.
 - Chưa làm trên production, cần chủ dự án: áp 0148–0152; nạp tệp bổ sung (ngày hoàn thành cụ thể của 68 nhiệm vụ kết luận Ban Thường vụ, đổi loại 2 văn bản nội bộ — Z-4) ở Giao việc › Nhập từ Excel › Bổ sung dữ liệu chuyển đổi.
+
+## 123. v3.42.1 — Tổng quan: vòng tỷ lệ đúng hạn ghi trên số nhiệm vụ xét được, kèm mẫu số (10/12/2026; không migration)
+- Sau khi v3.42.0 lên production (10/12/2026 14:09), vòng "Hoàn thành đúng hạn" trống: mới 72 trên 313 nhiệm vụ có hạn ban đầu có ngày hoàn thành cụ thể, dưới ngưỡng 70% của quy tắc đủ dữ liệu (rà soát 25/11). Chủ dự án báo 14:21.
+- Nay tỷ lệ ghi khi có ít nhất 5 nhiệm vụ xét được; chưa tới 70% thì chữ nhỏ trong vòng ghi "xét N/M" thay cho "đúng hạn" và lời nhắc nêu số nhiệm vụ chưa có ngày hoàn thành cụ thể (CAU-HOI Z-11; không thêm dòng chữ phụ — V-13). Ma trận theo đơn vị: tỷ lệ kèm mẫu số như cũ, "chưa đủ dữ liệu" khi dưới 5 việc. Không dùng lại ngày ước tính.
+- `lib/kl/tong-quan-tang.js` (`tyLeDungHan`, `thieuNgay`), `views/shared/tong-quan/tang-1.js`. Unit test sửa 2 ca (470 ca), ESLint, 300 dòng.
+- Production: kết quả phát hành v3.42.0 và việc nạp tệp bổ sung ghi ở `docs/GO-LIVE-V3.42.md`.

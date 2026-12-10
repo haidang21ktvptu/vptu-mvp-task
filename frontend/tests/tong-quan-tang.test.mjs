@@ -3,7 +3,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { khoangKy, khoaNhom } from '../src/lib/kl/tong-quan.js';
-import { theTang1, tuanTruoc, soSanh, cauKetLuan, cauKetLuanGon, nhieuQuaHanNhat, tuanGanDay, xuHuongTuan, maTran, tyLeDungHan, canYKien } from '../src/lib/kl/tong-quan-tang.js';
+import { theTang1, tuanTruoc, soSanh, cauKetLuan, cauKetLuanGon, nhieuQuaHanNhat, tuanGanDay, xuHuongTuan, maTran, tyLeDungHan, thieuNgay, canYKien } from '../src/lib/kl/tong-quan-tang.js';
 import { locChiTieu } from '../src/lib/kl/tong-quan-loc.js';
 import { ghiBoSungNht } from '../src/lib/kl/nhan.js';
 
@@ -68,12 +68,13 @@ describe('theTang1 — năm thẻ, các phần cộng đủ', () => {
   });
 });
 
-describe('tyLeDungHan — chỉ ghi khi đủ dữ liệu', () => {
-  test('ít nhất 5 việc xét được và ít nhất 70% việc có hạn', () => {
-    assert.equal(tyLeDungHan(4, 4, 4), null);
-    assert.equal(tyLeDungHan(62, 48, 337), null, 'rà soát 25/11: 62/337 không đại diện');
-    assert.equal(tyLeDungHan(7, 5, 10), 71);
-    assert.equal(tyLeDungHan(6, 3, 10), null);
+describe('tyLeDungHan — ghi khi có ít nhất 5 việc xét được; chưa đủ 70% thì kèm mẫu số (v3.42.1, CAU-HOI Z-11)', () => {
+  test('tỷ lệ tính trên số việc xét được; thieuNgay báo khi chưa tới 70% việc có hạn ban đầu có ngày cụ thể', () => {
+    assert.equal(tyLeDungHan(4, 4), null, 'dưới 5 việc: chưa ghi tỷ lệ');
+    assert.equal(tyLeDungHan(62, 48), 77);
+    assert.equal(thieuNgay(62, 337), true, '62/337: tỷ lệ phải ghi kèm "xét 62 trên 337 nhiệm vụ"');
+    assert.equal(tyLeDungHan(7, 5), 71); assert.equal(thieuNgay(7, 10), false);
+    assert.equal(tyLeDungHan(6, 3), 50); assert.equal(thieuNgay(6, 10), true);
   });
 });
 

@@ -27,11 +27,17 @@ Mỗi bước trên production do **chủ dự án** làm (hoặc làm cùng Cla
 4. Kiểm `https://haidang21ktvptu.github.io/vptu-mvp-task/phien-ban.json` ghi `v3.42.0`, rồi merge PR phát hành bằng **merge commit**.
 5. Sau khi đã gắn thẻ, không đẩy thêm commit lên nhánh phát hành cho tới khi xong.
 
+**Kết quả 10/12/2026:** chủ dự án gửi câu xác nhận lúc 13:51, đẩy thẻ lúc 14:00, duyệt lúc 14:03. Lượt triển khai đạt lúc 14:09: sao lưu `prod-20261210-0703-v3.42.0`, áp đúng năm migration 0148, 0149, 0150, 0151, 0152, đưa bốn hàm lên, smoke đạt, thẻ `production` = `81529d5`, `phien-ban.json` ghi `v3.42.0`. PR phát hành #248 merge bằng merge commit `025f9d4`.
+
 ## Bước 3. Sau khi triển khai
 1. **Claude kiểm production, chỉ xem** (chế độ xem không đăng nhập, cổng production đang mở): số phiên bản; Tổng quan; hộp xuất tổng hợp; tải tệp kết luận Ban Thường vụ và đối chiếu hạn ban đầu của từng nhiệm vụ với tệp rà soát ngày 10/12 (113 nhiệm vụ giữ hạn lúc giao, 11 nhiệm vụ đã gia hạn, 61 nhiệm vụ hạn do quản trị hệ thống bổ sung, 2 nhiệm vụ hạn tự điền khi nhập tệp). Có khác thì thêm dòng `han_goc` vào tệp bổ sung.
 2. **Nạp tệp bổ sung** (chủ dự án, tài khoản `qt_vptu`; CAU-HOI Z-4, Z-10): Giao việc › Nhập từ Excel › Bổ sung dữ liệu chuyển đổi, chọn tệp do Claude lập (ngoài repo): ngày hoàn thành cụ thể của 68 nhiệm vụ kết luận Ban Thường vụ và đổi loại 2 văn bản của nhiệm vụ nội bộ sang Văn bản khác. Xem trước, chủ dự án xem số rồi mới ghi. Sau khi ghi, tệp tổng hợp kết luận Ban Thường vụ dự kiến: 55 đúng hạn, 21 chậm, 63 không có hạn ban đầu, 23 chưa có ngày hoàn thành cụ thể (theo số liệu trích ngày 10/12; nhiệm vụ hoàn thành sau lúc trích làm số đổi theo).
 3. **Hướng dẫn sử dụng**: dựng lại bản `.docx`, `.pdf` (nguồn đã sửa mục 3, 5.1, 5.5).
 4. **Bộ cài**: việc của chủ dự án ở `docs/BO-CAI.md` mục 9 (ứng dụng uỷ quyền, hai secrets, cấp mã kích hoạt), làm khi tiếp tục phần bộ cài.
+
+**Kết quả mục 1 (10/12, 14:10–14:25, chế độ xem không đăng nhập; đã đóng thẻ):** phiên bản `v3.42.0`; hộp xuất tổng hợp chạy với mọi loại văn bản; kết luận Ban Thường vụ 187 nhiệm vụ, 163 đã hoàn thành, 24 chưa hoàn thành, 2 chậm tiến độ (chọn ô tính theo hạn ban đầu: 12, gồm 10 nhiệm vụ đã gia hạn) — đúng dự tính từ số liệu trích sáng 10/12. Hạn ban đầu của 185 trên 187 nhiệm vụ khớp tệp rà soát. Hai nhiệm vụ lệch: **NV-1054, NV-1059** — tạo ngày 21/10/2026 khi quản trị hệ thống hoàn thiện dòng 6 và dòng 11 của lô LO-0003 ở biểu mẫu, hạn 21/11/2026 (ngày nhập cộng 1 tháng); hệ thống coi hạn nhập ở biểu mẫu là hạn ban đầu (CAU-HOI Z-9 điểm 3), còn tệp rà soát chủ dự án đã nhận ghi hai nhiệm vụ này không có hạn ở bản gốc → thêm hai dòng `han_goc: KHONG` vào tệp bổ sung. Tổng quan: vòng "Hoàn thành đúng hạn" trống (72 trên 313 nhiệm vụ có ngày hoàn thành cụ thể, dưới ngưỡng 70%); chủ dự án báo lúc 14:21 → sửa ở v3.42.1 (CAU-HOI Z-11).
+
+**Mục 2:** tệp `bo-sung-kl-btv-10-12-2026.json` (70 dòng nhiệm vụ: 68 ngày hoàn thành cụ thể, 2 dòng không có hạn ở bản gốc; 2 văn bản đổi loại) giao chủ dự án lúc 14:20, kèm bảng kê cách chọn ngày của từng nhiệm vụ (lời ghi kết quả của bảng theo dõi: một ngày thì lấy ngày đó, nhiều ngày lấy ngày muộn nhất, bỏ ngày của văn bản được viện dẫn; 63 nhiệm vụ chuyển đổi không có ngày trong lời ghi thì không bổ sung). Chưa nạp.
 
 ## Quay lui
 Theo `docs/kien-truc.md` mục 6 và `docs/xu-ly-su-co.md`.
