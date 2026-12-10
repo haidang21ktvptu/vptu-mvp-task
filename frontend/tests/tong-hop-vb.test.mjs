@@ -167,3 +167,14 @@ test('loại văn bản chỉ có một nhóm: một trang danh sách, không c�
   assert.equal(t.trang['Danh sách nhiệm vụ'].A5, 'Văn bản 5-CV/VP, ngày 01/03/2026: tổng số 1 nhiệm vụ; đã hoàn thành 0; chưa hoàn thành 1.');
   assert.equal(t.trang['Chưa hoàn thành'].A5, 'A. NHIỆM VỤ CHẬM TIẾN ĐỘ (ĐÃ QUÁ HẠN XỬ LÝ): không có');
 });
+
+test('loại văn bản không còn nhiệm vụ chưa hoàn thành: trang "Chưa hoàn thành" ghi rõ không còn, ba nhóm đều "không có"', () => {
+  const p = { ...THAM_SO, den: '2026-04-30' };   // chỉ còn văn bản 10-KL/TU, cả 4 nhiệm vụ đã hoàn thành
+  const kq = tao({ ...p, rows: locTheoLoai(ROWS, p) }); const t = docTep(kq.bytes);
+  assert.deepEqual(kq.so, { tong: 4, xong: 4, chua: 0, cham: 0, han: 0 });
+  const ch = t.trang['Chưa hoàn thành'];
+  assert.equal(ch.A2, 'Đến ngày 10/12/2026 không còn nhiệm vụ nào thuộc loại văn bản Kết luận Hội nghị Ban Thường vụ chưa hoàn thành.');
+  assert.deepEqual([ch.A5, ch.A6, ch.A7], ['A. NHIỆM VỤ CHẬM TIẾN ĐỘ (ĐÃ QUÁ HẠN XỬ LÝ): không có', 'B. NHIỆM VỤ ĐÃ ĐƯỢC GIA HẠN, HIỆN CÒN TRONG HẠN: không có', 'C. NHIỆM VỤ CÒN TRONG HẠN, CHƯA GIA HẠN: không có']);
+  assert.ok(Object.values(t.trang['Tổng hợp']).includes('Không có nhiệm vụ chậm tiến độ (quá hạn).'));
+  for (const [ten, x] of Object.entries(t.z)) assert.ok(canDoi(chu(t.z, ten)) && crc32(x.du) === x.crc, ten);
+});
