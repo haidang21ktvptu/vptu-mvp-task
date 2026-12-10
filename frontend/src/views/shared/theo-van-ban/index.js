@@ -24,6 +24,7 @@ import { oSoHtml, giuTieuDiem, veChuGiai } from '../bang/khung.js';
 import { theoVanBanTemplate, nhanPhamViTvb } from './template.js';
 import { demLoc } from '../../../components/loc-gap.js';
 import { nhanhHtml, vanBanHtml } from './dong.js';
+import { mountXuatTongHop } from './xuat-tong-hop.js';
 
 const DO_SAU_TOI_DA = 10;
 const tvb = { loc: 'tat', moHet: false, moVb: new Map(), gap: new Set() };   // ô số; văn bản mở / gập (khoá van_ban_id); nhánh việc đang gập ('nv-<id>')
@@ -130,6 +131,7 @@ function tvbGapTatCa({ mo }) {
 
 export function registerTheoVanBan() {
   $('viewTheoVanBan').innerHTML = theoVanBanTemplate;
+  mountXuatTongHop();   // v3.41: hộp xuất Excel tổng hợp theo loại văn bản (mở từ màn này và từ menu Xuất, in của màn Nhiệm vụ)
   $('tvbTim').addEventListener('input', render);
   ['tvbLoai', 'tvbSapXep'].forEach((id) => $(id).addEventListener('change', render));
   const tvbToanBo = ({ tb }) => { toanBo = tb === '1'; datRows(); render(); };
