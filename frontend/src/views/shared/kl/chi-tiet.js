@@ -8,7 +8,7 @@ import { state, findAccount } from '../../../lib/state.js';
 import { notifyError } from '../../../components/toast.js';
 import { loadLichSu, loadDinhChinhCho, tenTrongDanhMuc, danhMucKl, coMucTieu } from '../../../lib/kl/du-lieu.js';
 import { formatNgay, ngayTruoc } from '../../../lib/kl/ngay.js';
-import { nhanTrangThai, TEN_NGUON, tenCot, boSoThuTu, nhomCua, laBenNop, lopQuaHan, ghiBoSungNht } from '../../../lib/kl/nhan.js';
+import { nhanTrangThai, TEN_NGUON, tenCot, boSoThuTu, nhomCua, laBenNop, lopQuaHan, ghiBoSungNht, ghiHanGoc, lyDoKhongXet } from '../../../lib/kl/nhan.js';
 import { nhanPhuHtml } from '../../../lib/kl/do-khan.js';
 import { napDienBien } from '../dien-bien.js';
 import { timKlRow } from './danh-sach.js';
@@ -102,7 +102,7 @@ export function chiTietHtml(r, ls, dc) {
         <p class="ma">${r.so_ket_luan ? `${escapeHtml(r.so_ket_luan)} · ` : ''}ban hành ${formatNgay(r.ngay_ban_hanh)}${r.ngay_nhan_van_ban ? ` · giao ${formatNgay(r.ngay_nhan_van_ban)}` : ''} · ${nguonDong.toLowerCase()}${nguoiNhap ? ` bởi ${escapeHtml(nguoiNhap)}` : ''}</p></div>
       <dl class="ct-luoi">${o('Chủ trì theo dõi', `${escapeHtml(chuTriText(r))}${r.da_xac_nhan_nhan ? ' · đã nhận việc' : laBenTrong(r) && nhomCua(r.nhom_dem).mo ? ' · <span class="chu-canh-bao">chưa xác nhận nhận việc</span>' : ''}`)}
         ${o('Sản phẩm đầu ra', escapeHtml(sanPhamText(r) || 'chưa định nghĩa'), 'san_pham_loai')}
-        ${o('Hạn xử lý', `<span${hanLop}>${r.han_xu_ly ? formatNgay(r.han_xu_ly) : 'chưa có'}${r.nhom_dem === 'QUA_HAN' ? `, trễ ${r.so_ngay_qua} ngày` : ''}</span>${r.so_lan_gia_han ? ` <span class="chu-phu" data-truong="so-lan-gia-han">· đã gia hạn ${r.so_lan_gia_han} lần</span>` : ''}${r.ly_do_chua_co_han ? ` — ${escapeHtml(r.ly_do_chua_co_han)}` : ''}`)}
+        ${o('Hạn xử lý', `<span${hanLop}>${r.han_xu_ly ? formatNgay(r.han_xu_ly) : 'chưa có'}${r.nhom_dem === 'QUA_HAN' ? `, trễ ${r.so_ngay_qua} ngày` : ''}</span>${r.so_lan_gia_han ? ` <span class="chu-phu" data-truong="so-lan-gia-han">· đã gia hạn ${r.so_lan_gia_han} lần</span>` : ''}${ghiHanGoc(r) ? ` <span class="chu-phu" data-truong="han-goc">· ${ghiHanGoc(r)}</span>` : ''}${r.ly_do_chua_co_han ? ` — ${escapeHtml(r.ly_do_chua_co_han)}` : ''}`)}
         ${o('Cấp quyết', capQuyetHtml(r))}
         ${o('Cấp nhận sản phẩm', escapeHtml(r.cap_nhan_san_pham_ten || '(trống)'), 'cap_nhan_san_pham')}
         ${oLuoiPr3Html(r, o)}${oLuoiNguonHtml(r, o)}${oMucTieuHtml(r)}</dl>
@@ -122,9 +122,10 @@ export function chiTietHtml(r, ls, dc) {
           ${hang('Sản phẩm đầu ra', sanPhamText(r) || '(chưa định nghĩa sản phẩm — dữ liệu chuyển đổi)', canCu('san_pham_loai', ls))}
           ${hang('Ngày giao nhiệm vụ', `${hienGiaTri('ngay_nhan_van_ban', r.ngay_nhan_van_ban)}${r.ngay_nhan_uoc_tinh ? ' (ước tính = ngày ban hành)' : ''}`, canCu('ngay_nhan_van_ban', ls))}
           ${hang('Hạn xử lý', hienGiaTri('han_xu_ly', r.han_xu_ly), r.loai_thoi_han_ma === 'KY_BAN_HANH' ? '<span class="chu-phu">tự tính = ngày ban hành + 10</span>' : canCu('han_xu_ly', ls))}
+          ${hang('Hạn ban đầu', r.han_goc ? hienGiaTri('han_xu_ly', r.han_goc) : `(không có${r.han_bo_sung ? ` — ${ghiHanGoc(r)}` : ''})`, '<span class="chu-phu">hạn ghi lúc giao việc hoặc ở tệp gốc; căn cứ xét hoàn thành đúng hạn, chậm</span>')}
           ${hang('Loại thời hạn', r.loai_thoi_han_ten, canCu('loai_thoi_han_ma', ls))}
           ${hang('Tiến độ', tenTrongDanhMuc('tienDo', r.tien_do_ma), `${canCu('tien_do_ma', ls)}<br><span class="chu-phu">cập nhật lần cuối ${formatDateTime(r.cap_nhat_luc)}${capNhat !== null ? ` (${capNhat} ngày trước)` : ''}</span>`)}
-          ${hang('Ngày hoàn thành', `${hienGiaTri('ngay_hoan_thanh', r.ngay_hoan_thanh)}${ghiBoSungNht(r, false)}${r.lead_time_ngay !== null && r.lead_time_ngay !== undefined && r.ngay_hoan_thanh_bo_sung !== 'UOC_TINH' ? ` · lead time ${r.lead_time_ngay} ngày (từ ngày giao nhiệm vụ)` : ''}`, canCu('ngay_hoan_thanh', ls))}
+          ${hang('Ngày hoàn thành', `${hienGiaTri('ngay_hoan_thanh', r.ngay_hoan_thanh)}${ghiBoSungNht(r, false)}${r.lead_time_ngay !== null && r.lead_time_ngay !== undefined && r.ngay_hoan_thanh_bo_sung !== 'UOC_TINH' ? ` · lead time ${r.lead_time_ngay} ngày (từ ngày giao nhiệm vụ)` : ''}${lyDoKhongXet(r) ? ` · ${lyDoKhongXet(r)}` : ''}`, canCu('ngay_hoan_thanh', ls))}
           ${r.minh_chung ? hang('Minh chứng dạng chữ (dữ liệu cũ)', hienGiaTri('minh_chung', r.minh_chung), canCu('minh_chung', ls)) : ''}
           ${hang('Xác nhận đã nhận việc', nhanViec.length ? nhanViec.map((l) => `${tenNguoi(l)} ${l.gia_tri_moi}`).join('; ') : 'chưa', '')}
           ${hang('Ngành/lĩnh vực', boSoThuTu(r.nganh_ten) || '(chưa có ngành/lĩnh vực)', canCu('nganh_ma', ls))}

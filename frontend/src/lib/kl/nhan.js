@@ -1,7 +1,7 @@
 // Nhãn, màu và thứ tự của các nhóm trạng thái (nhom_dem, muc_canh_bao từ hàm trang_thai — DB tính, frontend chỉ đặt tên) và
 // bốn khâu nghẽn (v_ngoai_le.khau, 0033). Màu là thông tin (mockup): đỏ = phải can thiệp, vàng = sắp/chưa rõ, lục = xong, lam = cấu trúc.
 // Tên lớp khai báo NGUYÊN VĂN (Tailwind cắt lớp ghép chuỗi khỏi bản build).
-import { soNgay } from './ngay.js';
+import { soNgay, formatNgay } from './ngay.js';
 // Ngưỡng ngày của nhãn (v3.29 — đặt theo kl_cau_hinh khi nạp, datNguongCanhBao bên dưới; mặc định như DB).
 const NGUONG = { vang: 3, khan: 5, ddb: 3, sap: 7 };
 
@@ -134,11 +134,25 @@ export const tenChatLuong = (ma) => CHAT_LUONG.find(([m]) => m === ma)?.[1] || '
 const LOP_CHAT_LUONG = { KHONG_DAT: 'tt-qua', DAT: 'tt-xam', DAT_TOT: 'tt-xong', DAT_XUAT_SAC: 'tt-xong' };
 export const nhanChatLuongHtml = (ma) => (ma ? `<span class="trang-thai ${LOP_CHAT_LUONG[ma] || 'tt-xam'}" data-truong="chat-luong">${tenChatLuong(ma)}</span>` : '');
 // "Trước hạn 3 ngày" / "Đúng hạn" / "Trễ 2 ngày" theo tien_do_hoan_thanh (DB); số ngày lấy từ hai cột ngày của chính dòng (soNgay, UTC).
+// v3.42 (0150, CAU-HOI Z-6): so với HẠN BAN ĐẦU (han_goc), không phải hạn sau điều chỉnh.
 export function tenTienDoHoanThanh(r) {
-  if (r.tien_do_hoan_thanh === 'TRUOC_HAN') return `Trước hạn ${soNgay(r.ngay_hoan_thanh, r.han_xu_ly)} ngày`;
+  const han = r.han_goc || r.han_xu_ly;
+  if (r.tien_do_hoan_thanh === 'TRUOC_HAN') return `Trước hạn ${soNgay(r.ngay_hoan_thanh, han)} ngày`;
   if (r.tien_do_hoan_thanh === 'DUNG_HAN') return 'Đúng hạn';
-  if (r.tien_do_hoan_thanh === 'TRE') return `Trễ ${soNgay(r.han_xu_ly, r.ngay_hoan_thanh)} ngày`;
+  if (r.tien_do_hoan_thanh === 'TRE') return `Trễ ${soNgay(han, r.ngay_hoan_thanh)} ngày`;
   return '';
+}
+// v3.42 (0149): hạn hiện tại không có ở bản gốc — do quản trị hệ thống bổ sung hoặc do quy tắc mặc định khi nhập tệp điền.
+export const TEN_HAN_BO_SUNG = { QUAN_TRI: 'hạn do quản trị hệ thống bổ sung, bản gốc không có hạn',
+  NHAP_TEP: 'hạn tự điền khi nhập tệp (1 tháng kể từ ngày nhập), bản gốc không có hạn' };
+// Chữ ghi cạnh ô Hạn xử lý: hạn không có ở bản gốc, hoặc hạn hiện tại khác hạn ban đầu (đã điều chỉnh). '' = hạn hiện tại là hạn ban đầu.
+export const ghiHanGoc = (r) => (r?.han_bo_sung ? TEN_HAN_BO_SUNG[r.han_bo_sung] || 'hạn bổ sung, bản gốc không có hạn'
+  : r?.han_goc && r.han_xu_ly && r.han_goc !== r.han_xu_ly ? `hạn ban đầu ${formatNgay(r.han_goc)}` : '');
+// Lý do một việc ĐÃ HOÀN THÀNH không xét đúng hạn, chậm ('' = xét được, hoặc việc chưa hoàn thành).
+export function lyDoKhongXet(r) {
+  if (!r || r.tien_do_ma !== 'HOAN_THANH' || r.ket_qua === 'DUNG_HAN' || r.ket_qua === 'TRE') return '';
+  if (!r.han_goc) return r.han_bo_sung ? 'không xét đúng hạn: bản gốc không có hạn' : 'không xét đúng hạn: nhiệm vụ không có hạn';
+  return r.ngay_hoan_thanh ? 'không xét đúng hạn: ngày hoàn thành là ngày ước tính' : 'không xét đúng hạn: chưa ghi ngày hoàn thành';
 }
 
 // 0141 (v3.36, CAU-HOI V-2): ngày hoàn thành do hệ thống bổ sung (việc đã hoàn thành chưa ghi ngày) — luôn ghi kèm để người đọc biết đây không phải

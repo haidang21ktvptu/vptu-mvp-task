@@ -1,10 +1,12 @@
-// Tổng hợp nhiệm vụ theo loại văn bản (v3.41): trang "Tổng hợp" (thẻ số, cơ cấu và biểu đồ vành, chia theo nhóm văn bản, khối NHIỆM VỤ CHẬM TIẾN ĐỘ, ghi chú,
-// chi tiết theo từng văn bản) và trang "Theo cơ quan trình". Mọi số là số tĩnh tính từ danh sách đã chuẩn bị (chuan-bi.js). Thuần.
+// Tổng hợp nhiệm vụ theo loại văn bản (v3.41): trang "Tổng hợp" (thẻ số, cơ cấu và biểu đồ vành, chia theo nhóm văn bản, khối NHIỆM VỤ CHẬM TIẾN ĐỘ, khối
+// NHIỆM VỤ ĐÃ HOÀN THÀNH: ĐÚNG HẠN, CHẬM — v3.42, xét theo hạn ban đầu; ghi chú, chi tiết theo từng văn bản) và trang "Theo cơ quan trình". Mọi số là số
+// tĩnh tính từ danh sách đã chuẩn bị (chuan-bi.js). Thuần.
 import { taoTrang, datO, gopO, datCao, themLienKet, tenTrongCongThuc } from '../../xlsx-kieu.js';
 import { soNgay } from '../ngay.js';
-import { CHUA_GHI, dem, dmy, nhomChuaXong, trichDau } from './chuan-bi.js';
+import { CHUA_GHI, dem, demXong, dmy, nhomChuaXong, trichDau } from './chuan-bi.js';
 import { soDong, caoHang } from './do-chu.js';
-import { MAU, NEN, T_HOP, T_CHUA, T_CQ, DAU_SO, SO_0, k, GIUA, TRAI, tong, tyLe, hangDau, vung } from './kieu.js';
+import { MAU, NEN, T_HOP, T_CHUA, T_XONG, T_CQ, DAU_SO, SO_0, k, GIUA, TRAI, tong, tyLe, hangDau, vung } from './kieu.js';
+import { chuDungCham } from './trang-da-xong.js';
 import { tenNhomHoa, tinhTrangChua } from './trang-danh-sach.js';
 
 const RONG = [5, 17, 12, 10, 12, 12, 12, 12, 20];
@@ -20,22 +22,19 @@ function oSo(t, h, c0, d, { dam = false, nen, mau, dangTyLe = '0.0%', noi = fals
 }
 
 // Ghi chú cuối phần tổng hợp (chữ tĩnh, số tính từ danh sách).
-function ghiChu({ nhom, ds }, { tenLoai, homNay, phamVi }) {
-  const d = dem(ds); const b = nhomChuaXong(ds)[1].viec.length;
+function ghiChu({ nhom, ds }, { tenLoai, homNay, phamVi, chamTheoHanGoc = false }) {
+  const d = dem(ds); const b = nhomChuaXong(ds, chamTheoHanGoc)[1].viec.length; const goc = ds.filter((r) => r.cham_goc).length;
   const sap = ds.filter((r) => r.tt === 'han' && r.han && soNgay(homNay, r.han) <= 7).length;
-  const boSung = ds.filter((r) => r.bo_sung).length; const that = ds.filter((r) => r.tt === 'xong' && r.ngay_ht);
-  const sau = that.filter((r) => r.han && r.ngay_ht > r.han).length;
   // Số bằng 0 thì viết "không có …" (không viết "0 nhiệm vụ"); không còn việc trong hạn / chưa có việc hoàn thành thì bỏ câu tương ứng.
-  const giaHan = b ? `có ${b} nhiệm vụ đã được gia hạn (hạn ban đầu ghi ở trang tính ${T_CHUA})` : 'không có nhiệm vụ nào đã được gia hạn';
+  const giaHan = b ? `có ${b} nhiệm vụ đã được gia hạn${chamTheoHanGoc ? ', chưa qua hạn ban đầu' : ''} (hạn ban đầu ghi ở trang tính ${T_CHUA})`
+    : chamTheoHanGoc ? 'không có nhiệm vụ nào đã gia hạn mà chưa qua hạn ban đầu' : 'không có nhiệm vụ nào đã được gia hạn';
   const sapHan = sap ? `${sap} nhiệm vụ đến hạn trong 7 ngày tới` : 'không có nhiệm vụ nào đến hạn trong 7 ngày tới';
-  const dungSau = `${that.length - sau ? `có ${that.length - sau} nhiệm vụ hoàn thành đúng hạn` : 'không có nhiệm vụ hoàn thành đúng hạn'}, `
-    + `${sau ? `${sau} nhiệm vụ hoàn thành sau hạn` : 'không có nhiệm vụ hoàn thành sau hạn'}.`;
-  const gc = ['Chậm tiến độ (quá hạn) là nhiệm vụ đã qua hạn xử lý mà chưa hoàn thành, tính đến ngày trích số liệu.'
-    + (d.han ? ` Trong số nhiệm vụ chưa hoàn thành còn trong hạn ${giaHan}${b && sap ? ' và ' : `; ${sap ? 'có ' : ''}`}${sapHan}.` : ''),
+  const cham = chamTheoHanGoc ? 'Chậm tiến độ là nhiệm vụ chưa hoàn thành đã quá hạn, tính đến ngày trích số liệu; nhiệm vụ đã được gia hạn tính theo hạn ban đầu (lựa chọn khi xuất tệp)'
+    + `${goc ? `, có ${goc} nhiệm vụ như vậy` : ''}.` : 'Chậm tiến độ (quá hạn) là nhiệm vụ đã qua hạn xử lý mà chưa hoàn thành, tính đến ngày trích số liệu.';
+  const gc = [cham + (d.han ? ` Trong số nhiệm vụ chưa hoàn thành còn trong hạn ${giaHan}${b && sap ? ' và ' : `; ${sap ? 'có ' : ''}`}${sapHan}.` : ''),
   !d.xong ? 'Chưa có nhiệm vụ nào hoàn thành.'
-    : boSung ? `Trong số nhiệm vụ đã hoàn thành có ${boSung} nhiệm vụ không có ngày hoàn thành gốc trên hệ thống (ngày do hệ thống bổ sung) nên không thống kê đúng hạn, sau hạn.`
-      + (that.length ? ` Trong ${that.length} nhiệm vụ còn lại ${dungSau}` : '')
-      : `Trong ${d.xong} nhiệm vụ đã hoàn thành ${dungSau}`,
+    : 'Nhiệm vụ đã hoàn thành xét đúng hạn, chậm theo hạn ban đầu (hạn ghi lúc giao việc hoặc ở tệp gốc; không tính hạn sau gia hạn và hạn do quản trị hệ thống bổ sung) và ngày hoàn thành '
+      + `cụ thể. Trong ${d.xong} nhiệm vụ đã hoàn thành: ${chuDungCham(demXong(ds))}. Danh sách ở trang tính "${T_XONG}".`,
   `Danh sách nhiệm vụ chưa hoàn thành, chậm tiến độ và tiến độ thực hiện của từng nhiệm vụ ở trang tính "${T_CHUA}". Toàn bộ nhiệm vụ xếp theo từng văn bản ở trang tính `
     + `${nhom.map((g) => `"${g.trang}"${g.kyHieu ? ` (văn bản số ${g.kyHieu})` : ''}`).join(', ')}; số liệu theo cơ quan, đơn vị trình ở trang tính "${T_CQ}".`];
   const khac = nhom.find((g) => g.khac);
@@ -51,7 +50,7 @@ function ghiChu({ nhom, ds }, { tenLoai, homNay, phamVi }) {
 export function trangTongHop(sl, tc, viTri) {
   const { nhom, ds } = sl; const { tenLoai, khoang, homNay, gioPhut, tenDonVi } = tc;
   const t = taoTrang(T_HOP, RONG, { mauThe: MAU.navy });
-  const d = dem(ds); const soVb = tong(nhom.map((g) => g.vanBan.length)); const qua = nhomChuaXong(ds)[0].viec;
+  const d = dem(ds); const soVb = tong(nhom.map((g) => g.vanBan.length)); const qua = nhomChuaXong(ds, tc.chamTheoHanGoc)[0].viec;
   gopO(t, 0, 1, 8, 1, `TỔNG HỢP NHIỆM VỤ THEO ${tenLoai.toUpperCase()}`, k(15, { dam: true, mau: MAU.navy, ...GIUA }));
   gopO(t, 0, 2, 8, 2, `Văn bản ban hành ${khoang}`, k(12, { dam: true, ...GIUA }));
   gopO(t, 0, 3, 8, 3, `Số liệu trích từ Hệ thống quản trị nhiệm vụ của ${tenDonVi} lúc ${gioPhut} ngày ${dmy(homNay)}`, k(11, { nghieng: true, mau: MAU.xam, ...GIUA }));
@@ -86,7 +85,7 @@ export function trangTongHop(sl, tc, viTri) {
     datCao(t, h + 1, 9); h += 2;
   }
   // Khối "Nhiệm vụ chậm tiến độ": từng nhiệm vụ đã quá hạn xử lý mà chưa hoàn thành, ngay trên trang đầu
-  tieuDeKhoi('Nhiệm vụ chậm tiến độ (đã quá hạn xử lý, chưa hoàn thành)', MAU.do);
+  tieuDeKhoi(tc.chamTheoHanGoc ? 'Nhiệm vụ chậm tiến độ (chưa hoàn thành, đã quá hạn; nhiệm vụ đã gia hạn tính theo hạn ban đầu)' : 'Nhiệm vụ chậm tiến độ (đã quá hạn xử lý, chưa hoàn thành)', MAU.do);
   hangDau(t, h, ['TT', 'Mã nhiệm vụ', 'Văn bản', 'Nội dung nhiệm vụ (trích phần đầu)', 'Chủ trì theo dõi', 'Hạn xử lý', 'Tình trạng'], { gop: { 3: 5 } }); h += 1;
   if (!qua.length) { gopO(t, 0, h, 8, h, 'Không có nhiệm vụ chậm tiến độ (quá hạn).', k(11, { nghieng: true, mau: MAU.xam, khung: true, ...TRAI, thut: 1 })); datCao(t, h, 18); h += 1; }
   qua.forEach((r, i) => {
@@ -96,6 +95,18 @@ export function trangTongHop(sl, tc, viTri) {
     o(7, r.han, { dang: 'dd/mm/yyyy' }); o(8, tinhTrangChua(r, homNay)[0], { dam: true, mau: MAU.do, nen: NEN.do });
     datCao(t, h, caoHang(Math.max(soDong(ngan, RONG[3] + RONG[4] + RONG[5], 11), soDong(r.can_bo, RONG[6], 11)), 11)); h += 1;
   });
+  datCao(t, h, 9); h += 1;
+  // v3.42 — Khối "Nhiệm vụ đã hoàn thành: đúng hạn, chậm": xét theo hạn ban đầu và ngày hoàn thành cụ thể (danh sách ở trang "Đã hoàn thành")
+  tieuDeKhoi('Nhiệm vụ đã hoàn thành: đúng hạn, chậm (xét theo hạn ban đầu)', MAU.xanh);
+  hangDau(t, h, ['Kết quả', 'Số nhiệm vụ', 'Tỷ lệ trong số xét được'], { gop: { 0: 5, 7: 8 } }); h += 1;
+  const dx = demXong(ds);
+  for (const [nhan, so, mau, xet] of [['Hoàn thành đúng hạn', dx.dung, MAU.xanh, true], ['Hoàn thành chậm so với hạn ban đầu', dx.cham, MAU.do, true],
+    ['Không có hạn ban đầu (không xét đúng hạn, chậm)', dx.khongHan, MAU.xam, false], ['Chưa có ngày hoàn thành cụ thể (không xét đúng hạn, chậm)', dx.khongNgay, MAU.xam, false]]) {
+    gopO(t, 0, h, 5, h, nhan, k(11, { khung: true, ...TRAI, thut: 1 })); datO(t, 6, h, so, k(11, { dam: true, mau, khung: true, ...GIUA, dang: SO_0 }));
+    gopO(t, 7, h, 8, h, xet && dx.xet ? tyLe(so, dx.xet) : null, k(11, { khung: true, ...GIUA, dang: '0.0%' })); datCao(t, h, 17); h += 1;
+  }
+  gopO(t, 0, h, 5, h, 'Cộng (đã hoàn thành)', k(11, { dam: true, nen: NEN.dau, khung: true, ...GIUA }));
+  datO(t, 6, h, d.xong, k(11, { dam: true, nen: NEN.dau, khung: true, ...GIUA, dang: '0' })); gopO(t, 7, h, 8, h, null, k(11, { nen: NEN.dau, khung: true })); datCao(t, h, 18); h += 1;
   datCao(t, h, 9); h += 1;
   // Ghi chú, ngày trích số liệu (cùng trang in với phần tổng hợp)
   gopO(t, 0, h, 8, h, 'Ghi chú', k(11, { dam: true, ...TRAI })); h += 1;

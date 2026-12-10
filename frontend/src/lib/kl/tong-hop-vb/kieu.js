@@ -4,10 +4,13 @@ import { soDong, caoHang } from './do-chu.js';
 
 export const MAU = { xanh: '1E7B34', vang: 'B45309', do: 'C00000', navy: '1F3864', xam: '595959', lienKet: '0563C1' };
 export const NEN = { dau: 'DCE6F2', xanh: 'E2F0D9', vang: 'FFF2CC', do: 'FBE5D6', tong: 'EEF2F8', nhom: 'EAF0F8', hangHan: 'FFF8E1', hangCham: 'FDE9E1' };
-export const T_HOP = 'Tổng hợp'; export const T_CHUA = 'Chưa hoàn thành'; export const T_CQ = 'Theo cơ quan trình';
-// Nhãn tình trạng ghi trong tệp (cột Tình trạng lọc được) và màu chữ tương ứng.
+export const T_HOP = 'Tổng hợp'; export const T_CHUA = 'Chưa hoàn thành'; export const T_XONG = 'Đã hoàn thành'; export const T_CQ = 'Theo cơ quan trình';
+// Nhãn tình trạng ghi trong tệp (cột Tình trạng lọc được) và màu chữ tương ứng. v3.42: việc đã hoàn thành ghi thêm đúng hạn / chậm (xét theo hạn ban
+// đầu); việc không xét được (không có hạn ở bản gốc, chưa có ngày hoàn thành cụ thể) chỉ ghi "Đã hoàn thành".
 export const NHAN_TT = { xong: 'Đã hoàn thành', han: 'Chưa hoàn thành, còn trong hạn', cham: 'Chưa hoàn thành, chậm tiến độ (quá hạn)' };
 export const MAU_TT = { xong: MAU.xanh, han: MAU.vang, cham: MAU.do };
+export const nhanTinhTrang = (r) => (r.tt !== 'xong' ? NHAN_TT[r.tt] : r.kq === 'dung' ? 'Đã hoàn thành, đúng hạn' : r.kq === 'cham' ? 'Đã hoàn thành, chậm' : NHAN_TT.xong);
+export const mauTinhTrang = (r) => (r.tt === 'xong' && r.kq === 'cham' ? MAU.vang : MAU_TT[r.tt]);
 export const DAU_SO = ['Tổng số nhiệm vụ', 'Đã hoàn thành', 'Chưa hoàn thành', 'Trong đó chậm tiến độ (quá hạn)', 'Tỷ lệ hoàn thành'];
 export const SO_0 = '0;-0;"-"';   // số 0 hiện dấu gạch
 

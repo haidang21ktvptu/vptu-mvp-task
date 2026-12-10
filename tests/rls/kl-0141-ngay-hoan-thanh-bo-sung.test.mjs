@@ -64,13 +64,13 @@ describe('0141 — ngày hoàn thành bổ sung: quyền gọi, xem trước, c�
       'NV-T155': ['2026-08-20', 'LICH_SU'] }, 'NV-T155: không trước ngày giao nhiệm vụ (lead time không âm)');
   });
 
-  test('4. thực hiện: ngày + dấu, đúng hạn theo ngày mới, không đổi người / giờ cập nhật cuối', async () => {
+  test('4. thực hiện: ngày + dấu; ngày theo lịch sử xét đúng hạn, ngày ước tính không xét (0150); không đổi người / giờ cập nhật cuối', async () => {
     const truoc = await dong('NV-T150');
     const r = await db().rpc('kl_bo_sung_ngay_hoan_thanh', { p_thuc_hien: true, p_ids: ids() });
     assertOk(r, 'thực hiện');
     assert.deepEqual([r.data.ghi, r.data.loi, r.data.khong_con, r.data.thuc_hien], [4, 0, 0, true], JSON.stringify(r.data.mau_loi));
     const [a, b, c] = await Promise.all(['NV-T150', 'NV-T151', 'NV-T152'].map(dong));
-    assert.deepEqual([a.ngay_hoan_thanh, a.ngay_hoan_thanh_bo_sung, a.ket_qua], ['2026-09-04', 'UOC_TINH', 'DUNG_HAN']);
+    assert.deepEqual([a.ngay_hoan_thanh, a.ngay_hoan_thanh_bo_sung, a.ket_qua], ['2026-09-04', 'UOC_TINH', 'KHONG_DANH_GIA'], 'v3.42 (0150): ngày ước tính không dùng để xét đúng hạn, chậm');
     assert.deepEqual([b.ngay_hoan_thanh, b.ngay_hoan_thanh_bo_sung, b.ket_qua], ['2026-08-12', 'LICH_SU', 'TRE']);
     assert.deepEqual([c.ngay_hoan_thanh_bo_sung, c.ket_qua], ['UOC_TINH', 'KHONG_DANH_GIA']);
     assert.deepEqual(Object.values(await dong('NV-T155')).slice(0, 2), ['2026-08-20', 'LICH_SU'], 'không trước ngày giao nhiệm vụ');

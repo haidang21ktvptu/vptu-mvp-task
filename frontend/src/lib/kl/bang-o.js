@@ -14,8 +14,8 @@ export const ngayNgan = (s) => (s ? `${Number(s.slice(8, 10))}/${Number(s.slice(
 export function hanO(r, homNay) {
   if (r.nhom_dem === 'HOAN_THANH') {
     const xong = r.ngay_hoan_thanh ? `xong ${ngayNgan(r.ngay_hoan_thanh)}${ghiBoSungNht(r)}` : 'không có ngày hoàn thành';
-    const td = thuong(tenTienDoHoanThanh(r));
-    return { ngay: r.han_xu_ly ? formatNgay(r.han_xu_ly) : 'Không có hạn', chu: td ? `${xong} · ${td}` : xong };
+    const td = thuong(tenTienDoHoanThanh(r)); const han = r.han_goc || r.han_xu_ly;   // v3.42: việc đã hoàn thành ghi hạn ban đầu (căn cứ xét đúng hạn, chậm)
+    return { ngay: han ? formatNgay(han) : 'Không có hạn', chu: td ? `${xong} · ${td}` : r.han_bo_sung ? `${xong} · bản gốc không có hạn` : xong };
   }
   if (!r.han_xu_ly) return { ngay: 'Chưa có hạn', chu: r.nhom_dem === 'CAN_DIEN_HAN' ? 'cần điền hạn' : thuong(boSoThuTu(r.loai_thoi_han_ten)) };
   if (MOC_RA_SOAT[r.nhom_dem]) return { ngay: formatNgay(r.han_xu_ly), chu: `${MOC_RA_SOAT[r.nhom_dem]} · mốc rà soát` };

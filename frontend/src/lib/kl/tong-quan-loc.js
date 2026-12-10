@@ -16,7 +16,7 @@ import { laQuaHan, canYKien, chiDaoChoViec } from './tong-quan-tang.js';
 export const TEN_MUC = { trongHan: 'Đang thực hiện, trong hạn', nt: 'Chờ xác nhận minh chứng (nộp trước v3.20)', get vang() { return `Nhiệm vụ ${tenMuc('vang')}`; },
   get do() { return `Nhiệm vụ ${tenMuc('do')}`; }, get ddb() { return `Nhiệm vụ ${tenMuc('ddb')}`; },
   khac: 'Không áp dụng cảnh báo (thường xuyên, cần điền hạn, chờ điều kiện, đang đính chính)' };
-const TEN_DG = { DUNG_HAN: 'Hoàn thành đúng hạn', TRE: 'Hoàn thành trễ hạn', chua: 'Hoàn thành, chưa xét được đúng hạn (thiếu hạn hoặc ngày hoàn thành)' };
+const TEN_DG = { DUNG_HAN: 'Hoàn thành đúng hạn', TRE: 'Hoàn thành trễ hạn', chua: 'Hoàn thành, không xét đúng hạn (không có hạn ban đầu hoặc chưa có ngày hoàn thành cụ thể)' };
 const TEN_CL = { DAT_XUAT_SAC: 'Xuất sắc', DAT_TOT: 'Đạt tốt', DAT: 'Đạt', KHONG_DAT: 'Không đạt' };
 const TEN_CD = { banHanh: 'Việc có ý kiến chỉ đạo', daPhanHoi: 'Việc có chỉ đạo đã phản hồi', dangCho: 'Việc có chỉ đạo đang chờ phản hồi',
   quaHan: 'Việc có chỉ đạo quá hạn phản hồi' };

@@ -1,5 +1,6 @@
 // v3.41: màn Theo văn bản → "Xuất Excel tổng hợp…" → hộp chọn loại văn bản và khoảng ngày ban hành (bộ lọc), xem trước số đếm, tải tệp
-// tong-hop-nhiem-vu-<loại>-den-<ngày>.xlsx gồm các trang Tổng hợp | Chưa hoàn thành | danh sách theo từng văn bản | Theo cơ quan trình. Cũng mở được từ
+// tong-hop-nhiem-vu-<loại>-den-<ngày>.xlsx gồm các trang Tổng hợp | Chưa hoàn thành | Đã hoàn thành (v3.42: đúng hạn, chậm theo hạn ban đầu) | danh sách
+// theo từng văn bản | Theo cơ quan trình; v3.42: ô chọn tính nhiệm vụ đã gia hạn là chậm tiến độ khi đã qua hạn ban đầu. Cũng mở được từ
 // menu "Xuất, in" của màn Nhiệm vụ. Dữ liệu riêng: Chánh Văn phòng giao (RPC giao_viec, token vai) hai việc từ một công văn có khoá riêng; tự dọn.
 // Phần xuất chỉ đọc; đọc lại tệp tải về để kiểm tên các trang tính và có đúng văn bản vừa tạo.
 import { test, expect } from '@playwright/test';
@@ -56,15 +57,22 @@ test.describe.serial('Xuất Excel tổng hợp theo loại văn bản', () => {
     const so = (await page.locator('#thvbXemTruoc').innerText()).match(/\d+/g).map(Number);
     expect(so[0]).toBeGreaterThanOrEqual(1); expect(so[1]).toBeGreaterThanOrEqual(2); expect(so[3]).toBeGreaterThanOrEqual(2);
     await expect(page.locator('#thvbXuat')).toBeEnabled();
+    // v3.42: mặc định không chọn; chọn thì số xem trước tính lại và tệp ghi rõ cách tính
+    await expect(page.locator('#thvbHanGoc')).not.toBeChecked();
+    await page.locator('#thvbHanGoc').check();
+    await expect(page.locator('#thvbXemTruoc')).toContainText(/trong đó \d+ chậm tiến độ/);
     const [tai] = await Promise.all([page.waitForEvent('download', { timeout: 90_000 }), page.locator('#thvbXuat').click()]);
     await expect(page.locator('#toastContainer')).toContainText('Đã xuất');
     expect(tai.suggestedFilename()).toBe(`tong-hop-nhiem-vu-cong-van-den-${den.slice(8, 10)}-${den.slice(5, 7)}-${den.slice(0, 4)}.xlsx`);
     const tep = new TextDecoder().decode(readFileSync(await tai.path()));   // ZIP kiểu STORE: các phần XML nằm nguyên văn trong tệp
     const wb = tep.slice(tep.indexOf('<workbook '), tep.indexOf('</workbook>'));
-    expect([...wb.matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1])).toEqual(['Tổng hợp', 'Chưa hoàn thành', 'Danh sách nhiệm vụ', 'Theo cơ quan trình']);
+    expect([...wb.matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1])).toEqual(['Tổng hợp', 'Chưa hoàn thành', 'Đã hoàn thành', 'Danh sách nhiệm vụ', 'Theo cơ quan trình']);
     expect(tep).toContain(khoa);
     expect(tep).toContain('TỔNG HỢP NHIỆM VỤ THEO CÔNG VĂN');
     expect(tep).toContain('C. NHIỆM VỤ CÒN TRONG HẠN, CHƯA GIA HẠN: ');
+    expect(tep).toContain('A. NHIỆM VỤ CHẬM TIẾN ĐỘ (ĐÃ QUÁ HẠN; NHIỆM VỤ ĐÃ GIA HẠN TÍNH THEO HẠN BAN ĐẦU): ');   // theo ô đã chọn
+    expect(tep).toContain('B. HOÀN THÀNH ĐÚNG HẠN: ');   // trang "Đã hoàn thành"
+    expect(tep).toContain('Nhiệm vụ đã hoàn thành: đúng hạn, chậm (xét theo hạn ban đầu)');
     expect(tep).toContain(`THVB việc hai ${testInfo.project.name}`);
     await expect(page.locator('#thvbModal')).toBeHidden();
     // Đang lọc một loại ở màn Theo văn bản → hộp xuất lấy sẵn loại đó

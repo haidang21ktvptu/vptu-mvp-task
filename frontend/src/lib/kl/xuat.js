@@ -4,7 +4,7 @@
 import { taoXlsx, taiXuong } from '../xlsx.js';
 import { DEPT_NAMES } from '../constants.js';
 import { homNayVN, formatNgay } from './ngay.js';
-import { tenNhom, tenChatLuong, tenTienDoHoanThanh, boSoThuTu } from './nhan.js';
+import { tenNhom, tenChatLuong, tenTienDoHoanThanh, boSoThuTu, TEN_HAN_BO_SUNG, lyDoKhongXet } from './nhan.js';
 import { ngayGiao } from './tong-quan.js';
 import { phanLoaiTheoKy, tongHopTheoKy } from './ky.js';
 import { maTheoNguon } from './ma-nguon.js';
@@ -35,6 +35,9 @@ export const COT_NHIEM_VU = [
   { nhan: 'Mức quan trọng', rong: 12, gt: (r) => r.muc_quan_trong || '' },
   { nhan: 'Cơ quan/đơn vị trình', rong: 28, gt: (r) => boSoThuTu(r.co_quan_trinh_ten) || '' },
   { nhan: 'Thường trực chỉ đạo', rong: 24, gt: (r) => r.thuong_truc_chi_dao_ten || '' },
+  // v3.42 (0149–0150): thêm cuối — hạn ban đầu (căn cứ của cột Tiến độ hoàn thành) và ghi chú khi hạn không có ở bản gốc / việc không xét đúng hạn
+  { nhan: 'Hạn ban đầu', rong: 13, kieu: 'ngay', gt: (r) => r.han_goc || '' },
+  { nhan: 'Ghi chú về hạn', rong: 36, gt: (r) => (r.han_bo_sung ? TEN_HAN_BO_SUNG[r.han_bo_sung] || '' : lyDoKhongXet(r)) },
 ];
 const bang = (ten, cot, rows) => ({ ten, cot, dong: rows.map((r) => cot.map((c) => c.gt(r))) });
 
