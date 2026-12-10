@@ -38,6 +38,7 @@ const DB = [
   { nhiem_vu_id: 'NV-6', loai: 'giao_viec', luc: '2026-05-02T02:00:00+00:00', noi_dung: 'không liên quan' },
 ];
 const THAM_SO = { loai: 'KL_BTV', tu: '2026-01-01', den: HOM_NAY };
+const ghiChuCua = (th) => Object.entries(th).filter(([o, x]) => /^A\d+$/.test(o) && typeof x === 'string' && /^\d\. /.test(x)).map(([, x]) => x);
 const tao = (them = {}) => taoTongHopVanBan({ ...THAM_SO, rows: locTheoLoai(ROWS, THAM_SO), minhChung: MC, dienBien: DB, tenLoai: 'Kết luận Hội nghị Ban Thường vụ', homNay: HOM_NAY,
   gioPhut: '08 giờ 06 phút', tenDonVi: 'Đơn vị thử', phamVi: '', ...them });
 
@@ -133,7 +134,7 @@ test('tệp .xlsx: tên trang, số liệu trang Tổng hợp, khối chậm ti�
   const hCham = hang('Nhiệm vụ chậm tiến độ (đã quá hạn xử lý, chưa hoàn thành)') + 2;
   assert.deepEqual(['A', 'B', 'C', 'D', 'G', 'I'].map((c) => th[`${c}${hCham}`]), [1, 'NV-7', '20-TB/TU', '1. Nội dung thử', 'Cán bộ Một', 'Quá hạn 5 ngày']);
   assert.match(t.xml['Tổng hợp'], new RegExp(`<hyperlink ref="B${hCham}" location="&apos;Thông báo kết luận&apos;!D\\d+"/>`));
-  const gc = Object.entries(th).filter(([o, x]) => /^A\d+$/.test(o) && typeof x === 'string' && /^\d\. /.test(x)).map(([, x]) => x);   // ghi chú nằm ở cột A
+  const gc = ghiChuCua(th);   // ghi chú nằm ở cột A
   assert.match(gc[0], /còn trong hạn có 1 nhiệm vụ đã được gia hạn .* và 1 nhiệm vụ đến hạn trong 7 ngày tới\./);
   assert.match(gc[1], /có 2 nhiệm vụ không có ngày hoàn thành gốc .* Trong 2 nhiệm vụ còn lại có 1 nhiệm vụ hoàn thành đúng hạn, 1 nhiệm vụ hoàn thành sau hạn\./);
   assert.match(gc[3], /^4\. Có 1 nhiệm vụ thuộc 1 văn bản .* không ghi đúng số ký hiệu \(NV-8\), xếp ở trang tính "Văn bản khác"/);
@@ -166,6 +167,11 @@ test('loại văn bản chỉ có một nhóm: một trang danh sách, không c�
   assert.equal(t.trang['Danh sách nhiệm vụ'].A1, 'NHIỆM VỤ THEO CÔNG VĂN');
   assert.equal(t.trang['Danh sách nhiệm vụ'].A5, 'Văn bản 5-CV/VP, ngày 01/03/2026: tổng số 1 nhiệm vụ; đã hoàn thành 0; chưa hoàn thành 1.');
   assert.equal(t.trang['Chưa hoàn thành'].A5, 'A. NHIỆM VỤ CHẬM TIẾN ĐỘ (ĐÃ QUÁ HẠN XỬ LÝ): không có');
+  assert.equal(t.trang['Chưa hoàn thành'].A2, 'Đến ngày 10/12/2026 còn 1 nhiệm vụ thuộc loại văn bản Công văn chưa hoàn thành, trong đó không có nhiệm vụ chậm tiến độ (quá hạn); không có nhiệm vụ đã được gia hạn.');
+  const gc = ghiChuCua(th);
+  assert.ok(gc[0].endsWith('Trong số nhiệm vụ chưa hoàn thành còn trong hạn không có nhiệm vụ nào đã được gia hạn; không có nhiệm vụ nào đến hạn trong 7 ngày tới.'), gc[0]);
+  assert.equal(gc[1], '2. Chưa có nhiệm vụ nào hoàn thành.');
+  assert.ok(!Object.values(th).concat(Object.values(t.trang['Chưa hoàn thành'])).some((x) => typeof x === 'string' && /(^|\D)0 nhiệm vụ/.test(x)), 'không viết "0 nhiệm vụ"');
 });
 
 test('loại văn bản không còn nhiệm vụ chưa hoàn thành: trang "Chưa hoàn thành" ghi rõ không còn, ba nhóm đều "không có"', () => {
@@ -176,5 +182,24 @@ test('loại văn bản không còn nhiệm vụ chưa hoàn thành: trang "Chư
   assert.equal(ch.A2, 'Đến ngày 10/12/2026 không còn nhiệm vụ nào thuộc loại văn bản Kết luận Hội nghị Ban Thường vụ chưa hoàn thành.');
   assert.deepEqual([ch.A5, ch.A6, ch.A7], ['A. NHIỆM VỤ CHẬM TIẾN ĐỘ (ĐÃ QUÁ HẠN XỬ LÝ): không có', 'B. NHIỆM VỤ ĐÃ ĐƯỢC GIA HẠN, HIỆN CÒN TRONG HẠN: không có', 'C. NHIỆM VỤ CÒN TRONG HẠN, CHƯA GIA HẠN: không có']);
   assert.ok(Object.values(t.trang['Tổng hợp']).includes('Không có nhiệm vụ chậm tiến độ (quá hạn).'));
+  const gc = ghiChuCua(t.trang['Tổng hợp']);
+  assert.equal(gc[0], '1. Chậm tiến độ (quá hạn) là nhiệm vụ đã qua hạn xử lý mà chưa hoàn thành, tính đến ngày trích số liệu.', 'không còn việc trong hạn thì bỏ câu về gia hạn, sắp đến hạn');
+  assert.match(gc[1], /Trong 2 nhiệm vụ còn lại có 1 nhiệm vụ hoàn thành đúng hạn, 1 nhiệm vụ hoàn thành sau hạn\.$/);
   for (const [ten, x] of Object.entries(t.z)) assert.ok(canDoi(chu(t.z, ten)) && crc32(x.du) === x.crc, ten);
+});
+
+test('ghi chú khi một vế bằng 0: không có việc gia hạn nhưng có việc sắp đến hạn; mọi việc hoàn thành đều đúng hạn; việc hoàn thành chỉ có ngày bổ sung', () => {
+  const p = { loai: 'NQ_BCH', tu: '', den: HOM_NAY };
+  const rows = [xong({ ma: 'NV-21', van_ban_loai: 'NQ_BCH', so_ket_luan: '3-NQ/TU', han_xu_ly: '2026-04-10', ngay_hoan_thanh: '2026-04-01' }),
+    v({ ma: 'NV-22', van_ban_loai: 'NQ_BCH', so_ket_luan: '3-NQ/TU', han_xu_ly: '2026-12-15', stt_van_ban: 2 })];
+  const mot = (r) => ghiChuCua(docTep(taoTongHopVanBan({ ...p, rows: r, minhChung: [], dienBien: [], tenLoai: 'Nghị quyết', homNay: HOM_NAY, gioPhut: '09 giờ 00 phút', tenDonVi: 'Đơn vị thử', phamVi: '' }).bytes).trang['Tổng hợp']);
+  let gc = mot(rows);
+  assert.ok(gc[0].endsWith('còn trong hạn không có nhiệm vụ nào đã được gia hạn; có 1 nhiệm vụ đến hạn trong 7 ngày tới.'), gc[0]);
+  assert.equal(gc[1], '2. Trong 1 nhiệm vụ đã hoàn thành có 1 nhiệm vụ hoàn thành đúng hạn, không có nhiệm vụ hoàn thành sau hạn.');
+  gc = mot([xong({ ma: 'NV-23', van_ban_loai: 'NQ_BCH', so_ket_luan: '3-NQ/TU', han_xu_ly: '2026-04-10', ngay_hoan_thanh: '2026-04-20' }),
+    v({ ma: 'NV-24', van_ban_loai: 'NQ_BCH', so_ket_luan: '3-NQ/TU', han_xu_ly: '2026-12-30', so_lan_gia_han: 1, stt_van_ban: 2 })]);
+  assert.ok(gc[0].endsWith('còn trong hạn có 1 nhiệm vụ đã được gia hạn (hạn ban đầu ghi ở trang tính Chưa hoàn thành); không có nhiệm vụ nào đến hạn trong 7 ngày tới.'), gc[0]);
+  assert.equal(gc[1], '2. Trong 1 nhiệm vụ đã hoàn thành không có nhiệm vụ hoàn thành đúng hạn, 1 nhiệm vụ hoàn thành sau hạn.');
+  gc = mot([xong({ ma: 'NV-25', van_ban_loai: 'NQ_BCH', so_ket_luan: '3-NQ/TU', ngay_hoan_thanh: '2026-04-20', ngay_hoan_thanh_bo_sung: 'UOC_TINH' })]);
+  assert.equal(gc[1], '2. Trong số nhiệm vụ đã hoàn thành có 1 nhiệm vụ không có ngày hoàn thành gốc trên hệ thống (ngày do hệ thống bổ sung) nên không thống kê đúng hạn, sau hạn.');
 });

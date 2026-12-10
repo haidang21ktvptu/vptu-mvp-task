@@ -25,10 +25,17 @@ function ghiChu({ nhom, ds }, { tenLoai, homNay, phamVi }) {
   const sap = ds.filter((r) => r.tt === 'han' && r.han && soNgay(homNay, r.han) <= 7).length;
   const boSung = ds.filter((r) => r.bo_sung).length; const that = ds.filter((r) => r.tt === 'xong' && r.ngay_ht);
   const sau = that.filter((r) => r.han && r.ngay_ht > r.han).length;
-  const gc = [`Chậm tiến độ (quá hạn) là nhiệm vụ đã qua hạn xử lý mà chưa hoàn thành, tính đến ngày trích số liệu. Trong số nhiệm vụ chưa hoàn thành còn trong hạn có ${b} nhiệm vụ đã được gia hạn `
-    + `(hạn ban đầu ghi ở trang tính ${T_CHUA}) và ${sap} nhiệm vụ đến hạn trong 7 ngày tới.`,
-  boSung ? `Trong số nhiệm vụ đã hoàn thành có ${boSung} nhiệm vụ không có ngày hoàn thành gốc trên hệ thống (ngày do hệ thống bổ sung) nên không thống kê đúng hạn, sau hạn. Trong ${that.length} nhiệm vụ còn lại `
-    + `có ${that.length - sau} nhiệm vụ hoàn thành đúng hạn, ${sau} nhiệm vụ hoàn thành sau hạn.` : `Trong ${d.xong} nhiệm vụ đã hoàn thành có ${that.length - sau} nhiệm vụ hoàn thành đúng hạn, ${sau} nhiệm vụ hoàn thành sau hạn.`,
+  // Số bằng 0 thì viết "không có …" (không viết "0 nhiệm vụ"); không còn việc trong hạn / chưa có việc hoàn thành thì bỏ câu tương ứng.
+  const giaHan = b ? `có ${b} nhiệm vụ đã được gia hạn (hạn ban đầu ghi ở trang tính ${T_CHUA})` : 'không có nhiệm vụ nào đã được gia hạn';
+  const sapHan = sap ? `${sap} nhiệm vụ đến hạn trong 7 ngày tới` : 'không có nhiệm vụ nào đến hạn trong 7 ngày tới';
+  const dungSau = `${that.length - sau ? `có ${that.length - sau} nhiệm vụ hoàn thành đúng hạn` : 'không có nhiệm vụ hoàn thành đúng hạn'}, `
+    + `${sau ? `${sau} nhiệm vụ hoàn thành sau hạn` : 'không có nhiệm vụ hoàn thành sau hạn'}.`;
+  const gc = ['Chậm tiến độ (quá hạn) là nhiệm vụ đã qua hạn xử lý mà chưa hoàn thành, tính đến ngày trích số liệu.'
+    + (d.han ? ` Trong số nhiệm vụ chưa hoàn thành còn trong hạn ${giaHan}${b && sap ? ' và ' : `; ${sap ? 'có ' : ''}`}${sapHan}.` : ''),
+  !d.xong ? 'Chưa có nhiệm vụ nào hoàn thành.'
+    : boSung ? `Trong số nhiệm vụ đã hoàn thành có ${boSung} nhiệm vụ không có ngày hoàn thành gốc trên hệ thống (ngày do hệ thống bổ sung) nên không thống kê đúng hạn, sau hạn.`
+      + (that.length ? ` Trong ${that.length} nhiệm vụ còn lại ${dungSau}` : '')
+      : `Trong ${d.xong} nhiệm vụ đã hoàn thành ${dungSau}`,
   `Danh sách nhiệm vụ chưa hoàn thành, chậm tiến độ và tiến độ thực hiện của từng nhiệm vụ ở trang tính "${T_CHUA}". Toàn bộ nhiệm vụ xếp theo từng văn bản ở trang tính `
     + `${nhom.map((g) => `"${g.trang}"${g.kyHieu ? ` (văn bản số ${g.kyHieu})` : ''}`).join(', ')}; số liệu theo cơ quan, đơn vị trình ở trang tính "${T_CQ}".`];
   const khac = nhom.find((g) => g.khac);
