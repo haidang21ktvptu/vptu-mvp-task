@@ -2,6 +2,7 @@
 // + ô số đếm văn bản (#tvbSo) + thanh lọc (phạm vi, tìm, loại văn bản, sắp xếp, mở / thu gọn tất cả, tóm tắt) + chú giải + bảng văn bản #tvbCay
 // (data-nap đặt khi nạp xong — e2e chờ). Dòng và bảng con do dong.js vẽ. Lớp viết nguyên văn (Tailwind giữ lớp). v3.36 (CAU-HOI V-13): điện thoại
 // (≤ 600px) — ô chọn loại văn bản, sắp xếp, hai nút mở / thu gọn tất cả và chú giải màu gập sau nút "Lọc, sắp xếp" (components/loc-gap.js).
+// v3.41: nút "Xuất Excel tổng hợp…" cạnh bộ lọc (xuat-tong-hop.js — tệp tổng hợp theo loại văn bản, nêu rõ nhiệm vụ chưa hoàn thành, chậm tiến độ).
 import { LOAI_VAN_BAN } from '../kl/them-owner.js';
 import { dauBangHtml, CHU_GIAI_VB } from '../bang/khung.js';
 import { nutGoi } from '../../../components/goi.js';
@@ -30,6 +31,7 @@ export const theoVanBanTemplate = `
     <select id="tvbSapXep" aria-label="Sắp xếp" data-khong-dem><option value="moi">Sắp xếp: mới nhập trước</option><option value="nhan">Sắp xếp: ngày nhận văn bản</option></select>
     <button type="button" class="nut nho" data-action="tvbGapTatCa" data-mo="1">Mở rộng tất cả</button>
     <button type="button" class="nut nho" data-action="tvbGapTatCa" data-mo="0">Thu gọn tất cả</button>
+    <button type="button" id="tvbXuatTongHop" class="nut nho" data-action="moXuatTongHop" title="Chọn loại văn bản và khoảng ngày ban hành rồi tải tệp Excel tổng hợp: nhiệm vụ chưa hoàn thành, chậm tiến độ; danh sách theo từng văn bản">Xuất Excel tổng hợp…</button>
     <span class="chu-phu" id="tvbTomTat"></span>
   </div>
   <p class="chu-phu tvb-ket-noi"><span id="tvbKetNoi" class="ket-noi" role="status"></span></p>

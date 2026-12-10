@@ -19,7 +19,7 @@
     .loc-nut { display: inline-flex; flex: 0 0 auto; }
     .loc-nut[aria-expanded="true"] { background: var(--navy-nhat); border-color: var(--navy); }
     .kl-loc.co-gap > .kl-tim { flex: 1 1 10rem; width: auto; min-width: 0; }
-    .kl-loc.co-gap:not([data-mo="1"]) > select, .kl-loc.co-gap:not([data-mo="1"]) > .kl-them, .kl-loc.co-gap:not([data-mo="1"]) > [data-action="tvbGapTatCa"],
+    .kl-loc.co-gap:not([data-mo="1"]) > select, .kl-loc.co-gap:not([data-mo="1"]) > .kl-them, .kl-loc.co-gap:not([data-mo="1"]) > [data-action="tvbGapTatCa"], .kl-loc.co-gap:not([data-mo="1"]) > [data-action="moXuatTongHop"],
     .kl-loc.co-gap:not([data-mo="1"]) > .bnv-chon, .kl-loc.co-gap:not([data-mo="1"]) > .bnv-gat,
     .kl-loc.co-gap:not([data-mo="1"]) ~ .bnv-chu-giai, .kl-loc.co-gap:not([data-mo="1"]) ~ .md .kl-sap { display: none; }
     .kl-loc.co-gap[data-mo="1"] > select { flex: 1 1 100%; max-width: 100%; }
