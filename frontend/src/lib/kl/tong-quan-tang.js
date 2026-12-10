@@ -15,10 +15,12 @@ const coDanhGia = (r) => r.ket_qua === 'DUNG_HAN' || r.ket_qua === 'TRE';
 // "đúng hạn 48/62" dễ đọc thành tỷ lệ của cả 337 việc đã hoàn thành). v3.42 (0150, CAU-HOI Z-6): DB xét đúng hạn theo HẠN BAN ĐẦU và ngày hoàn thành
 // cụ thể nên "việc cần xét" là việc có hạn ban đầu (việc không có hạn ở bản gốc không phải dữ liệu thiếu).
 const coHanXet = (r) => Boolean(r.han_goc !== undefined ? r.han_goc : r.han_xu_ly);
+// v3.42.1 (CAU-HOI Z-11, 10/12/2026): sau 0150 phần lớn việc chuyển đổi chỉ có ngày hoàn thành ước tính nên ngưỡng 70% làm vòng tỷ lệ của Tổng quan
+// trống. Nay tỷ lệ ghi khi có ít nhất 5 việc xét được; chưa tới 70% số việc có hạn ban đầu có ngày cụ thể (thieuNgay) thì mẫu số "xét N/M" ghi ngay
+// trong vòng, dưới tỷ lệ (không chỉ ở lời nhắc) — tránh đọc tỷ lệ của N việc thành tỷ lệ của cả M việc.
 export const DU_LIEU_TOI_THIEU = { viec: 5, phan: 0.7 };
-export function tyLeDungHan(xet, dung, canXet) {
-  return xet >= DU_LIEU_TOI_THIEU.viec && xet >= DU_LIEU_TOI_THIEU.phan * canXet ? Math.round((dung / xet) * 100) : null;
-}
+export const tyLeDungHan = (xet, dung) => (xet >= DU_LIEU_TOI_THIEU.viec ? Math.round((dung / xet) * 100) : null);
+export const thieuNgay = (xet, canXet) => xet < DU_LIEU_TOI_THIEU.phan * canXet;
 const TU_DAU = '2000-01-01';
 const ngayVN = (ts) => (ts ? homNayVN(new Date(ts)) : null);
 const trongKhoang = (d, w) => Boolean(d) && d >= w.tu && d <= w.den;
@@ -47,7 +49,7 @@ export function theTang1(rows, k, { cds = [], ctxCd = {}, homNay = homNayVN() } 
     quyet: { so: quyet.length, vm: quyet.filter((r) => r.vuong_mac).length, cq: quyet.filter((r) => !r.vuong_mac).length },
     cd: { so: cd.quaHan.length + cd.trongHan.length, quaHan: cd.quaHan.length, trongHan: cd.trongHan.length, yKien: cd.yKien },
     th: { so: th.length, trongHan: dem(th, ['trongHan', 'nt']), vang: dem(th, ['vang']), khac: dem(th, ['khac']) },
-    xong: { so: xong.length, dung, tre: dg.length - dung, chuaXet: xong.length - dg.length, xet: dg.length, canXet, tyLe: tyLeDungHan(dg.length, dung, canXet),
+    xong: { so: xong.length, dung, tre: dg.length - dung, chuaXet: xong.length - dg.length, xet: dg.length, canXet, tyLe: tyLeDungHan(dg.length, dung), thieu: thieuNgay(dg.length, canXet),
       boSung: dg.filter((r) => r.ngay_hoan_thanh_bo_sung).length,   // 0141: việc xét đúng hạn có ngày hoàn thành do hệ thống bổ sung
       tuan: rows.filter((r) => laXong(r) && r.ngay_hoan_thanh && !r.ngay_hoan_thanh_bo_sung && r.ngay_hoan_thanh > d7 && r.ngay_hoan_thanh <= homNay).length },   // 0141: chỉ ngày thật
   };
@@ -129,7 +131,7 @@ function demMaTran(ma, ten, rows, k) {
   const mo = rows.filter(laMo); const dem = (muc) => mo.filter((r) => muc.includes(mucMo(r))).length;
   const xong = rows.filter((r) => xongTrongKy(r, k)); const dg = xong.filter(coDanhGia); const dung = dg.filter((r) => r.ket_qua === 'DUNG_HAN').length;
   return { ma, ten, ddb: dem(['ddb']), do: dem(['do']), vang: dem(['vang']), th: dem(['trongHan', 'nt']), ch: dem(['khac']), mo: mo.length, xong: xong.length,
-    dung, xet: dg.length, tyLe: tyLeDungHan(dg.length, dung, xong.filter(coHanXet).length) };
+    dung, xet: dg.length, tyLe: tyLeDungHan(dg.length, dung) };
 }
 export function maTran(rows, k, khoa) {
   const m = new Map();

@@ -51,10 +51,10 @@ test('Tổng quan: việc cần xét đúng hạn là việc có hạn ban đầ
   const co = Array.from({ length: 6 }, (_, i) => xong({ id: i + 1, han_xu_ly: '2026-06-30', han_goc: '2026-06-30', ngay_hoan_thanh: '2026-06-15', ket_qua: i < 5 ? 'DUNG_HAN' : 'TRE' }));
   const boSung = Array.from({ length: 10 }, (_, i) => xong({ id: 20 + i, han_xu_ly: '2026-07-31', han_goc: null, han_bo_sung: 'QUAN_TRI', ngay_hoan_thanh: '2026-06-20', ket_qua: 'KHONG_DANH_GIA' }));
   const t = theTang1([...co, ...boSung], k, { homNay: HOM_NAY });
-  assert.deepEqual([t.xong.so, t.xong.xet, t.xong.canXet, t.xong.tyLe, t.xong.chuaXet], [16, 6, 6, 83, 10]);
+  assert.deepEqual([t.xong.so, t.xong.xet, t.xong.canXet, t.xong.tyLe, t.xong.chuaXet, t.xong.thieu], [16, 6, 6, 83, 10, false]);
   const boCot = (r) => { const c = { ...r }; delete c.han_goc; delete c.han_bo_sung; return c; };
   const cu = theTang1([...co, ...boSung].map(boCot), k, { homNay: HOM_NAY });
-  assert.deepEqual([cu.xong.canXet, cu.xong.tyLe], [16, null], 'cơ sở dữ liệu chưa có han_goc: như trước (mọi việc có hạn đều cần xét)');
+  assert.deepEqual([cu.xong.canXet, cu.xong.tyLe, cu.xong.thieu], [16, 83, true], 'cơ sở dữ liệu chưa có han_goc: mọi việc có hạn đều cần xét — v3.42.1: vẫn ghi tỷ lệ, kèm mẫu số 6 trên 16');
   const mt = maTran([...co, ...boSung].map((r) => ({ ...r, owner_don_vi_ma: 'A', owner_don_vi_ten: 'Đơn vị A' })), k, (r) => [r.owner_don_vi_ma, r.owner_don_vi_ten, null]);
   assert.equal(mt.tong.tyLe, 83);
 });

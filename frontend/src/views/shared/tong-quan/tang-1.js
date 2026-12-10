@@ -57,7 +57,8 @@ function chuChiTieu(t, k) {
     quyet: t.quyet.so ? phan([[t.quyet.vm, 'có vướng mắc hoặc đề xuất', true], [t.quyet.cq, 'quá hạn đã ghi cấp cần quyết định', true]]) : 'Không có vướng mắc, đề xuất chờ ý kiến',
     cd: t.cd.so ? phan([[t.cd.quaHan, 'quá hạn phản hồi', true], [t.cd.trongHan, 'trong hạn phản hồi', true]]) : 'Không có chỉ đạo chờ phản hồi',
     th: phan([[t.th.trongHan, 'trong hạn', true], [t.th.vang, tenMuc('vang'), true], [t.th.khac, 'chưa có hạn hoặc thường xuyên']]),
-    dh: x.tyLe !== null ? `${x.dung} trên ${x.xet} nhiệm vụ có hạn ban đầu và ngày hoàn thành cụ thể${x.boSung ? `, trong đó ${x.boSung} nhiệm vụ lấy ngày theo lịch sử cập nhật` : ''}`
+    dh: x.tyLe !== null ? `${x.dung} trên ${x.xet} nhiệm vụ có hạn ban đầu và ngày hoàn thành cụ thể${x.boSung ? `, trong đó ${x.boSung} nhiệm vụ lấy ngày theo lịch sử cập nhật` : ''}${
+      x.thieu ? `; còn ${x.canXet - x.xet} nhiệm vụ có hạn ban đầu chưa có ngày hoàn thành cụ thể, chưa xét` : ''}`
       : x.so ? `Chưa tính tỷ lệ: ${x.xet}/${x.canXet} nhiệm vụ có hạn ban đầu đã có ngày hoàn thành cụ thể` : `Chưa có nhiệm vụ hoàn thành ${k.trong}`,
     tuan: `${x.tuan} nhiệm vụ hoàn thành trong 7 ngày qua`,
   };
@@ -73,7 +74,8 @@ export function theSoHtml(t, cu, k) {
     thanh: thanhNho([[t.th.trongHan, 'p-lam'], [t.th.vang, 'p-vang'], [t.th.khac, 'p-xam']]), ss: coCu ? dongSoSanh(t.th.so, cu.th, false) : null })}</div>`;
 }
 
-// Vòng tỷ lệ hoàn thành đúng hạn (chỉ vẽ phần vòng khi đủ dữ liệu — tyLeDungHan) và ba số tổng của dải. v3.36 (CAU-HOI V-12): số lăn, vòng quét từ 0
+// Vòng tỷ lệ hoàn thành đúng hạn (vẽ khi có ít nhất 5 việc xét được — tyLeDungHan; v3.42.1: chưa tới 70% việc có hạn ban đầu có ngày cụ thể thì chữ nhỏ
+// trong vòng ghi mẫu số "xét N/M" thay cho "đúng hạn" — V-13: không thêm dòng chữ phụ dưới nhãn) và ba số tổng của dải. v3.36 (CAU-HOI V-12): số lăn, vòng quét từ 0
 // (--cung = độ dài cung), đường xu hướng nhỏ 12 tuần cạnh số giao mới / hoàn thành (tuan: xuHuongTuan), thanh trong hạn – quá hạn dưới số đang thực hiện.
 const BK = 50.5; const CHU_VI = 2 * Math.PI * BK;
 const duongNho = (ds, chu) => { const svg1 = duongNhoSvg(ds); return svg1 ? `<span class="dn-bao" data-goi="${escapeHtml(chu)}">${svg1}</span>` : ''; };
@@ -82,7 +84,7 @@ function soDaiHtml(t, k, tuan = []) {
   const cung = x.tyLe === null ? 0 : (CHU_VI * x.tyLe) / 100;
   const vong = `<span class="vong-dai"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="vd-ranh" cx="56" cy="56" r="${BK}"/>${x.tyLe === null ? ''
     : `<circle class="vd-gia" cx="56" cy="56" r="${BK}" stroke-dasharray="${cung.toFixed(1)} ${CHU_VI.toFixed(1)}" style="--cung:${cung.toFixed(1)}" transform="rotate(-90 56 56)"/>`}</svg>
-    <span class="vd-chu"><b>${x.tyLe === null ? '—' : soLanHtml(`${x.tyLe}%`)}</b><small>đúng hạn</small></span></span>`;
+    <span class="vd-chu"><b>${x.tyLe === null ? '—' : soLanHtml(`${x.tyLe}%`)}</b><small>${x.tyLe !== null && x.thieu ? `xét ${x.xet}/${x.canXet}` : 'đúng hạn'}</small></span></span>`;
   const so = (khoa, n, ten, phu, ct, nhan, them = '', duoi = '') => `<button type="button" class="so-dai" data-so="${khoa}" ${mo(ct)}${goi(phu)} aria-label="${escapeHtml(`${nhan}, xem danh sách`)}">
     <span class="so-hang"><span class="gia">${soLanHtml(n)}</span>${them}</span><span class="nhan-so">${escapeHtml(ten)}</span>${duoi}</button>`;
   const thanhMo = dangMo ? `<span class="thanh-nho tren-dai" aria-hidden="true">${t.th.so ? `<i class="p-sang" style="flex-grow:${t.th.so}"></i>` : ''}${t.qh.so ? `<i class="p-do" style="flex-grow:${t.qh.so}"></i>` : ''}</span>` : '';
