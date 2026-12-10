@@ -2,7 +2,11 @@
 // frontend/tests/tong-hop-vb.test.mjs. Đầu vào: dòng v_nhiem_vu của một loại văn bản (RLS đã giới hạn theo người xem), minh chứng của các việc đã hoàn
 // thành và diễn biến điều chỉnh hạn của các việc chưa hoàn thành. Đầu ra: nhiệm vụ xếp theo nhóm văn bản → văn bản → số mục, kèm tình trạng (xong | han:
 // chưa hoàn thành, còn trong hạn | cham: chậm tiến độ — đã quá hạn), kết quả hoặc tiến độ (nguyên văn theo hệ thống), số lần gia hạn và hạn ban đầu.
+// v3.42 (0149–0150, CAU-HOI Z-6): việc ĐÃ HOÀN THÀNH xét đúng hạn, chậm theo HẠN BAN ĐẦU (han_goc — không tính hạn sau gia hạn, hạn do quản trị hệ thống
+// bổ sung) và ngày hoàn thành cụ thể (không tính ngày ước tính) — cùng quy tắc với cột ket_qua của v_nhiem_vu: kq = dung | cham | khong_han | khong_ngay.
+// Lựa chọn chamTheoHanGoc (đề xuất b): việc chưa hoàn thành đã gia hạn mà đã qua hạn ban đầu tính là chậm tiến độ (mặc định: để riêng nhóm B — Z-3).
 import { boSoThuTu } from '../nhan.js';
+import { soNgay } from '../ngay.js';
 
 export const CHUA_GHI = '(Chưa ghi cơ quan trình)';
 export const dmy = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '');
@@ -110,21 +114,37 @@ const NHOM_KL_BTV = [{ ma: 'KL', rx: /-KL\/([^\s/]+)$/i, trang: 'Kết luận', 
 export const nhomCuaLoai = (loai, tenLoai) => (loai === 'KL_BTV' ? [...NHOM_KL_BTV, { ma: 'KHAC', trang: 'Văn bản khác', ten: 'Văn bản khác', khac: true }]
   : [{ ma: 'TAT', trang: 'Danh sách nhiệm vụ', ten: tenLoai }]);
 const CHAM = ['QUA_HAN', 'QUA_HAN_NGHIEM_THU', 'DANG_DINH_CHINH'];
+const KHONG_TINH_HAN = ['THUONG_XUYEN', 'CHO_DIEU_KIEN', 'CAN_DIEN_HAN'];
+// Hạn ban đầu của một dòng v_nhiem_vu (cơ sở dữ liệu chưa có cột han_goc thì coi hạn hiện tại là hạn ban đầu).
+export const hanGocCua = (x) => (x.han_goc !== undefined ? x.han_goc : x.han_xu_ly) || null;
+// Tình trạng của một dòng: 'xong' | 'han' | 'cham'; chamGoc = chậm vì đã qua hạn ban đầu dù đã được gia hạn (chỉ khi bật lựa chọn chamTheoHanGoc).
+export function tinhTrangDong(x, { homNay = '', chamTheoHanGoc = false } = {}) {
+  if (x.trang_thai === 'HOAN_THANH') return { tt: 'xong', chamGoc: false };
+  const nhom = x.nhom_dem || x.trang_thai;
+  if (CHAM.includes(nhom)) return { tt: 'cham', chamGoc: false };
+  const goc = hanGocCua(x);
+  const chamGoc = Boolean(chamTheoHanGoc && homNay && goc && x.han_xu_ly && x.han_xu_ly > goc && goc < homNay && !KHONG_TINH_HAN.includes(nhom));
+  return { tt: chamGoc ? 'cham' : 'han', chamGoc };
+}
 
 // rows: dòng v_nhiem_vu đã lọc theo loại văn bản và khoảng ngày ban hành; minhChung, dienBien: mọi dòng của các việc đó. → { nhom, ds }.
 // nhom: [{ ma, trang, ten, kyHieu, khac?, vanBan: [{ khoa, so_kl, ngay_bh, hoi_nghi, viec }], viec }] — chỉ nhóm có việc; ds: mọi việc theo thứ tự trình bày.
-export function chuanBi({ rows, minhChung = [], dienBien = [], loai, tenLoai }) {
+export function chuanBi({ rows, minhChung = [], dienBien = [], loai, tenLoai, homNay = '', chamTheoHanGoc = false }) {
   const theoViec = (ds) => { const m = new Map(); ds.forEach((d) => { if (!m.has(d.nhiem_vu_id)) m.set(d.nhiem_vu_id, []); m.get(d.nhiem_vu_id).push(d); }); return m; };
   const mc = theoViec(minhChung); const db = theoViec(dienBien); const dsNhom = nhomCuaLoai(loai, tenLoai);
   const viec = rows.map((x) => {
     const xong = x.trang_thai === 'HOAN_THANH'; const so = String(x.so_ket_luan || '').trim();
     const g = dsNhom.find((n) => !n.rx || n.rx.test(so));
-    const [trich, daCat] = trichDau(x.noi_dung); const boSung = Boolean(x.ngay_hoan_thanh_bo_sung); const giaHan = x.so_lan_gia_han || 0;
+    const [trich, daCat] = trichDau(x.noi_dung); const giaHan = x.so_lan_gia_han || 0; const hanGoc = hanGocCua(x);
+    const { tt, chamGoc } = tinhTrangDong(x, { homNay, chamTheoHanGoc });
+    const ngayHt = xong && x.ngay_hoan_thanh && x.ngay_hoan_thanh_bo_sung !== 'UOC_TINH' ? x.ngay_hoan_thanh : null;   // ngày hoàn thành cụ thể
+    const kq = !xong ? null : !hanGoc ? 'khong_han' : !ngayHt ? 'khong_ngay' : ngayHt <= hanGoc ? 'dung' : 'cham';
+    const hanDau = xong || x.han_bo_sung ? null : hanGoc && x.han_xu_ly && hanGoc !== x.han_xu_ly ? hanGoc : giaHan ? hanBanDau(db.get(x.id)) : null;
     return { id: x.id, ma: x.ma, nhom: g.ma, vb: x.van_ban_id, so_kl: so, ngay_bh: x.ngay_ban_hanh || '', hoi_nghi: x.so_hoi_nghi ?? null, stt: x.stt_van_ban || 0,
       noi_dung: sach(x.noi_dung), trich, da_cat: daCat, co_quan: coQuan(x.co_quan_trinh_ten), can_bo: x.owner_tai_khoan_ten || x.nguoi_theo_doi_ten || boSoThuTu(x.owner_don_vi_ten) || '',
-      han: x.han_xu_ly || null, tt: xong ? 'xong' : CHAM.includes(x.nhom_dem || x.trang_thai) ? 'cham' : 'han', nhom_dem: x.nhom_dem || x.trang_thai,
-      ngay_ht: !xong || boSung ? null : x.ngay_hoan_thanh || null, bo_sung: xong && boSung, so_ngay_qua: x.so_ngay_qua ?? null,
-      ket_qua: xong ? ketQua(mc.get(x.id) || []) : tienDo(x, db.get(x.id)), gia_han: giaHan, han_dau: !xong && giaHan ? hanBanDau(db.get(x.id)) : null };
+      han: x.han_xu_ly || null, tt, cham_goc: chamGoc, nhom_dem: x.nhom_dem || x.trang_thai, han_goc: hanGoc, han_bs: x.han_bo_sung || null,
+      ngay_ht: ngayHt, kq, so_ngay_cham: kq === 'cham' ? soNgay(hanGoc, ngayHt) : null, so_ngay_qua: chamGoc ? soNgay(hanGoc, homNay) : x.so_ngay_qua ?? null,
+      ket_qua: xong ? ketQua(mc.get(x.id) || []) : tienDo(x, db.get(x.id)), gia_han: giaHan, han_dau: hanDau };
   });
   const nhom = dsNhom.map((g) => {
     const cua = viec.filter((r) => r.nhom === g.ma); const theoVb = new Map();
@@ -144,10 +164,26 @@ export function dem(ds) {
   return { tong: ds.length, xong, chua: ds.length - xong, cham, han: ds.length - xong - cham };
 }
 // Ba nhóm việc chưa hoàn thành theo mức chậm (mỗi nhóm: hạn sớm trước, cùng hạn thì theo thứ tự trình bày): A chậm tiến độ | B đã gia hạn | C còn trong hạn.
-export function nhomChuaXong(ds) {
+// theoHanGoc (lựa chọn khi xuất): nhóm A gồm cả việc đã gia hạn mà đã qua hạn ban đầu — tên nhóm ghi rõ cách tính.
+export function nhomChuaXong(ds, theoHanGoc = false) {
   const thuTu = new Map(ds.map((r, i) => [r.ma, i]));
   const xep = (d) => [...d].sort((a, b) => theoChuoi(a.han || '9999', b.han || '9999') || thuTu.get(a.ma) - thuTu.get(b.ma));
-  return [{ ky: 'A', ten: 'NHIỆM VỤ CHẬM TIẾN ĐỘ (ĐÃ QUÁ HẠN XỬ LÝ)', viec: xep(ds.filter((r) => r.tt === 'cham')) },
-    { ky: 'B', ten: 'NHIỆM VỤ ĐÃ ĐƯỢC GIA HẠN, HIỆN CÒN TRONG HẠN', viec: xep(ds.filter((r) => r.tt === 'han' && r.gia_han)) },
-    { ky: 'C', ten: 'NHIỆM VỤ CÒN TRONG HẠN, CHƯA GIA HẠN', viec: xep(ds.filter((r) => r.tt === 'han' && !r.gia_han)) }];
+  return [{ ky: 'A', ten: theoHanGoc ? 'NHIỆM VỤ CHẬM TIẾN ĐỘ (ĐÃ QUÁ HẠN; NHIỆM VỤ ĐÃ GIA HẠN TÍNH THEO HẠN BAN ĐẦU)' : 'NHIỆM VỤ CHẬM TIẾN ĐỘ (ĐÃ QUÁ HẠN XỬ LÝ)',
+    viec: xep(ds.filter((r) => r.tt === 'cham')) },
+  { ky: 'B', ten: theoHanGoc ? 'NHIỆM VỤ ĐÃ ĐƯỢC GIA HẠN, CHƯA QUA HẠN BAN ĐẦU' : 'NHIỆM VỤ ĐÃ ĐƯỢC GIA HẠN, HIỆN CÒN TRONG HẠN', viec: xep(ds.filter((r) => r.tt === 'han' && r.gia_han)) },
+  { ky: 'C', ten: 'NHIỆM VỤ CÒN TRONG HẠN, CHƯA GIA HẠN', viec: xep(ds.filter((r) => r.tt === 'han' && !r.gia_han)) }];
+}
+// Việc đã hoàn thành theo kết quả xét hạn ban đầu: { dung, cham, khongHan, khongNgay, xet (= dung + cham) }.
+export function demXong(ds) {
+  const n = (kq) => ds.filter((r) => r.kq === kq).length;
+  return { dung: n('dung'), cham: n('cham'), khongHan: n('khong_han'), khongNgay: n('khong_ngay'), xet: n('dung') + n('cham') };
+}
+// Bốn nhóm việc đã hoàn thành: A chậm so với hạn ban đầu (chậm nhiều trước) | B đúng hạn | C không có hạn ban đầu | D chưa có ngày hoàn thành cụ thể.
+export function nhomDaXong(ds) {
+  const thuTu = new Map(ds.map((r, i) => [r.ma, i])); const theoTt = (a, b) => thuTu.get(a.ma) - thuTu.get(b.ma);
+  const cua = (kq, xep = theoTt) => ds.filter((r) => r.kq === kq).sort(xep);
+  return [{ ky: 'A', ten: 'HOÀN THÀNH CHẬM SO VỚI HẠN BAN ĐẦU', viec: cua('cham', (a, b) => b.so_ngay_cham - a.so_ngay_cham || theoTt(a, b)) },
+    { ky: 'B', ten: 'HOÀN THÀNH ĐÚNG HẠN', viec: cua('dung') },
+    { ky: 'C', ten: 'KHÔNG CÓ HẠN BAN ĐẦU (KHÔNG XÉT ĐÚNG HẠN, CHẬM)', viec: cua('khong_han') },
+    { ky: 'D', ten: 'CHƯA CÓ NGÀY HOÀN THÀNH CỤ THỂ (KHÔNG XÉT ĐÚNG HẠN, CHẬM)', viec: cua('khong_ngay') }];
 }

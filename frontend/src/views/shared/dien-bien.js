@@ -37,7 +37,7 @@ function noiDung(d) {
 // đổi riêng — rà soát bằng tệp, sửa lĩnh vực chi tiết — vẫn hiện); hạn, số lần gia hạn khi "Điều chỉnh hạn"; chủ trì, phòng khi "Đổi chủ trì
 // theo dõi"; tiến độ, ngày hoàn thành (cả dấu ngày bổ sung — 0141) khi "Mở lại nhiệm vụ" (dòng tóm tắt có cũ → mới và lý do).
 const AN_CUNG_LAN = { nganh_ma: ['linh_vuc_ma'], dieu_chinh_han: ['han_xu_ly', 'so_lan_gia_han'], doi_chu_tri: ['owner_tai_khoan', 'owner_don_vi_ma'],
-  mo_lai: ['tien_do_ma', 'ngay_hoan_thanh', 'ngay_hoan_thanh_bo_sung'] };
+  mo_lai: ['tien_do_ma', 'ngay_hoan_thanh', 'ngay_hoan_thanh_bo_sung'], bo_sung_chuyen_doi: ['ngay_hoan_thanh_bo_sung'] };   // v3.42 (0151): ghi ngày hoàn thành cụ thể thì dấu "ngày bổ sung" tự bỏ
 export function dienBienHtml(tatCa) {
   const ls = tatCa.filter((d) => d.nguon === 'lich_su');
   const an = new Set(ls.flatMap((d) => (AN_CUNG_LAN[d.loai] || []).map((c) => `${c}|${d.luc}`)));

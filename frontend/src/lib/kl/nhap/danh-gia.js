@@ -136,7 +136,7 @@ export function danhGia(dong, ctx) {
   // v3.24: mục tiêu then chốt — khớp gần đúng / bỏ bớt thì ghi rõ đã nhận gì; dòng cập nhật theo mã không đổi mục tiêu (sửa ở ngăn chi tiết). v3.27: tạm ẩn.
   if (HIEN_MUC_TIEU && capNhat && gt.muc_tieu) canhBao.push('mục tiêu then chốt chỉ gắn khi tạo việc mới — việc đã có sửa ở ngăn chi tiết');
   else if (HIEN_MUC_TIEU && dong.o.muc_tieu?.gan === 'gan_dung') canhBao.push(`mục tiêu then chốt nhận: ${dong.o.muc_tieu.hien}`);
-  return { ket_qua: ketQua, thieu, loi, macDinh, dienHL, canhBao, gt, du_lieu: duLieuGui(dong, gt, ketQua, thieu, me) };
+  return { ket_qua: ketQua, thieu, loi, macDinh, dienHL, canhBao, gt, du_lieu: duLieuGui(dong, gt, ketQua, thieu, me, macDinh.has('han_xu_ly')) };
 }
 
 // v3.27 — dòng đi qua giao_viec (việc mới đang làm, hoặc Hoàn thành theo "Ghi minh chứng"): giao_viec chỉ nhận "Có hạn cụ thể" / "Ký ban hành" có
@@ -157,7 +157,9 @@ function macDinhGiao(gt, { dm, ctx, macDinh, canhBao, loi }) {
 }
 
 // Dòng gửi DB (nhap_excel_dong): tên khoá theo cột nhiem_vu / tham số giao_viec; dữ liệu gốc = mọi cột của tệp; cap_nhat = xem trước nhận ra mã có sẵn.
-function duLieuGui(dong, g, ketQua, thieu, me) {
+// v3.42 (0151, CAU-HOI Z-6): han_tu_dien = ô hạn của tệp trống, hạn do quy tắc mặc định điền (1 tháng kể từ hôm nay) → DB đánh dấu việc không có hạn
+// ban đầu (không xét đúng hạn, chậm theo hạn tự điền).
+function duLieuGui(dong, g, ketQua, thieu, me, hanTuDien = false) {
   const d = { so_dong: dong.soDong, ma: g.ma || null, loai_van_ban: g.loai_van_ban, so_hoi_nghi: g.so_hoi_nghi, so_ket_luan: g.so_ket_luan, ngay_ban_hanh: g.ngay_ban_hanh,
     noi_dung: g.noi_dung, owner_don_vi_ma: g.don_vi, owner_tai_khoan: g.can_bo, nguoi_theo_doi: g.theo_doi, ...tachThayMat(me?.role_group === 'A3' ? g.lanh_dao_giao : null),
     loai_thoi_han_ma: g.loai_thoi_han, han_xu_ly: g.han_xu_ly, san_pham_loai: g.san_pham, cap_nhan_san_pham: g.cap_nhan,
@@ -166,7 +168,8 @@ function duLieuGui(dong, g, ketQua, thieu, me) {
     kq_so_hieu: g.kq_so_hieu, kq_ngay: g.kq_ngay, kq_trich_yeu: g.kq_trich_yeu, kq_mo_ta: g.kq_mo_ta, chat_luong: g.chat_luong,
     muc_quan_trong: g.muc_quan_trong, co_quan_trinh: g.co_quan_trinh, thuong_truc_chi_dao: g.thuong_truc_chi_dao,   // 0093
     muc_tieu_ma: Array.isArray(g.muc_tieu) && g.muc_tieu.length ? g.muc_tieu : null,   // 0106: trigger gắn vào việc do lô tạo
-    thieu: ketQua === 'CHO_HOAN_THIEN' ? thieu : [], du_lieu_goc: dong.goc, cap_nhat: ketQua === 'CAP_NHAT' };   // cap_nhat: DB chỉ cập nhật việc có sẵn khi xem trước cũng thấy mã
+    thieu: ketQua === 'CHO_HOAN_THIEN' ? thieu : [], du_lieu_goc: dong.goc, cap_nhat: ketQua === 'CAP_NHAT',
+    han_tu_dien: hanTuDien && ketQua !== 'CAP_NHAT' && Boolean(g.han_xu_ly) ? true : null };   // cap_nhat: DB chỉ cập nhật việc có sẵn khi xem trước cũng thấy mã
   Object.keys(d).forEach((k) => { if (d[k] === undefined || d[k] === '') d[k] = null; });
   return d;
 }

@@ -12,7 +12,9 @@ export const laTrongHan = (r) => laMo(r) && !laQuaHan(r);
 export const canYKien = (r) => laMo(r) && (Boolean(r.vuong_mac) || (laQuaHan(r) && Boolean(r.cap_quyet_dinh)));
 const coDanhGia = (r) => r.ket_qua === 'DUNG_HAN' || r.ket_qua === 'TRE';
 // Tỷ lệ đúng hạn chỉ ghi khi đủ dữ liệu: ít nhất 5 việc xét được và ít nhất 70% số việc có hạn đã có ngày hoàn thành (rà soát 25/11/2026: trước đây
-// "đúng hạn 48/62" dễ đọc thành tỷ lệ của cả 337 việc đã hoàn thành).
+// "đúng hạn 48/62" dễ đọc thành tỷ lệ của cả 337 việc đã hoàn thành). v3.42 (0150, CAU-HOI Z-6): DB xét đúng hạn theo HẠN BAN ĐẦU và ngày hoàn thành
+// cụ thể nên "việc cần xét" là việc có hạn ban đầu (việc không có hạn ở bản gốc không phải dữ liệu thiếu).
+const coHanXet = (r) => Boolean(r.han_goc !== undefined ? r.han_goc : r.han_xu_ly);
 export const DU_LIEU_TOI_THIEU = { viec: 5, phan: 0.7 };
 export function tyLeDungHan(xet, dung, canXet) {
   return xet >= DU_LIEU_TOI_THIEU.viec && xet >= DU_LIEU_TOI_THIEU.phan * canXet ? Math.round((dung / xet) * 100) : null;
@@ -38,7 +40,7 @@ export function theTang1(rows, k, { cds = [], ctxCd = {}, homNay = homNayVN() } 
   const mo = rows.filter(laMo); const qh = mo.filter(laQuaHan); const th = mo.filter((r) => !laQuaHan(r)); const quyet = mo.filter(canYKien);
   const cd = chiDaoChoViec(rows, cds, ctxCd, homNay);
   const xong = rows.filter((r) => xongTrongKy(r, k)); const dg = xong.filter(coDanhGia); const dung = dg.filter((r) => r.ket_qua === 'DUNG_HAN').length;
-  const canXet = xong.filter((r) => r.han_xu_ly).length; const d7 = congNgay(homNay, -7);
+  const canXet = xong.filter(coHanXet).length; const d7 = congNgay(homNay, -7);
   const dem = (ds, muc) => ds.filter((r) => muc.includes(mucMo(r))).length;
   return {
     qh: { so: qh.length, do: dem(qh, ['do']), ddb: dem(qh, ['ddb']) },
@@ -127,7 +129,7 @@ function demMaTran(ma, ten, rows, k) {
   const mo = rows.filter(laMo); const dem = (muc) => mo.filter((r) => muc.includes(mucMo(r))).length;
   const xong = rows.filter((r) => xongTrongKy(r, k)); const dg = xong.filter(coDanhGia); const dung = dg.filter((r) => r.ket_qua === 'DUNG_HAN').length;
   return { ma, ten, ddb: dem(['ddb']), do: dem(['do']), vang: dem(['vang']), th: dem(['trongHan', 'nt']), ch: dem(['khac']), mo: mo.length, xong: xong.length,
-    dung, xet: dg.length, tyLe: tyLeDungHan(dg.length, dung, xong.filter((r) => r.han_xu_ly).length) };
+    dung, xet: dg.length, tyLe: tyLeDungHan(dg.length, dung, xong.filter(coHanXet).length) };
 }
 export function maTran(rows, k, khoa) {
   const m = new Map();

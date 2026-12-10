@@ -1,6 +1,8 @@
 // Bổ sung dữ liệu chuyển đổi (v3.27 — hàm DB bo_sung_chuyen_doi của 0118, CHỈ tài khoản toàn quyền; chủ dự án 20/10/2026: chỉ cho hai tệp chủ dự án gửi,
 // giai đoạn chuyển đổi). Tệp JSON { viec: [{ ma, co_quan_trinh?, linh_vuc_chi_tiet?, han_xu_ly?, van_ban_trien_khai?, ghi_chu?, ket_qua?, owner_tai_khoan?,
-// ghi_de? }], van_ban: [{ so_ket_luan, ngay_ban_hanh, so_hoi_nghi?, loai }] } do Claude dựng từ tệp đã được chủ dự án duyệt bản xem trước.
+// ghi_de?, han_goc?, ngay_hoan_thanh? }], van_ban: [{ so_ket_luan, ngay_ban_hanh, so_hoi_nghi?, loai }] } do Claude dựng từ tệp đã được chủ dự án duyệt bản
+// xem trước. v3.42 (0151, CAU-HOI Z-6): han_goc = hạn ban đầu theo tệp gốc ('năm-tháng-ngày', hoặc 'KHONG' = bản gốc không có hạn); ngay_hoan_thanh = ngày
+// hoàn thành cụ thể (ngày văn bản kết quả) của việc đã hoàn thành chưa ghi ngày / chỉ có ngày do hệ thống bổ sung.
 // Kiểm dạng tệp, chia lượt (mỗi lượt một giao dịch ngắn — như nhập Excel gửi từng phần), gộp kết quả, chữ "ô: cũ → mới". Thuần (không DOM, không mạng).
 import { chuanGiaTri } from './chuan-hoa.js';
 export const LUOT = 50;   // việc mỗi lần gọi (DB nhận tối đa 300) — tránh quá giờ chạy câu lệnh; chạy lại an toàn (ô đã điền → giữ nguyên)
@@ -44,12 +46,14 @@ export function chuanHoaChuTri(d, ctx) {
 }
 
 export const TEN_O = { co_quan_trinh: 'Cơ quan/đơn vị trình', linh_vuc_chi_tiet: 'Lĩnh vực chi tiết', han_xu_ly: 'Hạn xử lý', van_ban_trien_khai: 'Văn bản triển khai',
-  ghi_chu: 'Ghi chú', ket_qua: 'Kết quả thực hiện / Minh chứng', owner_tai_khoan: 'Chủ trì theo dõi', owner_don_vi_ma: 'Đơn vị chủ trì theo dõi' };
+  ghi_chu: 'Ghi chú', ket_qua: 'Kết quả thực hiện / Minh chứng', owner_tai_khoan: 'Chủ trì theo dõi', owner_don_vi_ma: 'Đơn vị chủ trì theo dõi',
+  han_goc: 'Hạn ban đầu', ngay_hoan_thanh: 'Ngày hoàn thành' };
 const rut = (t, n = 140) => (String(t).length > n ? `${String(t).slice(0, n - 1)}…` : String(t));
 // x: một việc trong kết quả; ten(k, v): tên hiển thị của giá trị (đơn vị, cán bộ, ngày). → ['Cơ quan trình: (trống) → 6. Đảng ủy …', …]. v3.31 (0128):
 // nguoi_theo_doi là trường nội bộ — không hiện.
 export function chuDoi(x, ten = (k, v) => v) {
   const cu = x.cu || {}; const moi = x.moi || {};
-  const hien = (k, v) => (v === null || v === undefined || v === '' ? '(trống)' : rut(ten(k, v)));
+  const trong = (k) => (k === 'han_goc' ? '(không có ở bản gốc)' : '(trống)');   // v3.42: hạn ban đầu trống = bản gốc không có hạn
+  const hien = (k, v) => (v === null || v === undefined || v === '' ? trong(k) : rut(ten(k, v)));
   return Object.keys(moi).filter((k) => k !== 'nguoi_theo_doi').map((k) => `${TEN_O[k] || k}: ${k === 'ket_qua' ? '' : `${hien(k, cu[k])} → `}${hien(k, moi[k])}`);
 }

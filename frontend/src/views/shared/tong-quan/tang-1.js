@@ -57,8 +57,8 @@ function chuChiTieu(t, k) {
     quyet: t.quyet.so ? phan([[t.quyet.vm, 'có vướng mắc hoặc đề xuất', true], [t.quyet.cq, 'quá hạn đã ghi cấp cần quyết định', true]]) : 'Không có vướng mắc, đề xuất chờ ý kiến',
     cd: t.cd.so ? phan([[t.cd.quaHan, 'quá hạn phản hồi', true], [t.cd.trongHan, 'trong hạn phản hồi', true]]) : 'Không có chỉ đạo chờ phản hồi',
     th: phan([[t.th.trongHan, 'trong hạn', true], [t.th.vang, tenMuc('vang'), true], [t.th.khac, 'chưa có hạn hoặc thường xuyên']]),
-    dh: x.tyLe !== null ? `${x.dung} trên ${x.xet} nhiệm vụ có đủ hạn và ngày hoàn thành${x.boSung ? `, trong đó ${x.boSung} nhiệm vụ có ngày hoàn thành bổ sung` : ''}`
-      : x.so ? `Chưa tính tỷ lệ: ${x.xet}/${x.canXet} nhiệm vụ có hạn đã ghi ngày hoàn thành` : `Chưa có nhiệm vụ hoàn thành ${k.trong}`,
+    dh: x.tyLe !== null ? `${x.dung} trên ${x.xet} nhiệm vụ có hạn ban đầu và ngày hoàn thành cụ thể${x.boSung ? `, trong đó ${x.boSung} nhiệm vụ lấy ngày theo lịch sử cập nhật` : ''}`
+      : x.so ? `Chưa tính tỷ lệ: ${x.xet}/${x.canXet} nhiệm vụ có hạn ban đầu đã có ngày hoàn thành cụ thể` : `Chưa có nhiệm vụ hoàn thành ${k.trong}`,
     tuan: `${x.tuan} nhiệm vụ hoàn thành trong 7 ngày qua`,
   };
 }

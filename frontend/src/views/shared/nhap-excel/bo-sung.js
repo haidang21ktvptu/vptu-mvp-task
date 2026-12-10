@@ -21,7 +21,8 @@ const LY_DO = 'Bổ sung dữ liệu chuyển đổi theo tệp chủ dự án g
 const boSungHtml = () => `<details class="tam nx-phan nx-bo-sung hidden" id="nxBoSung"><summary><b>Bổ sung dữ liệu chuyển đổi</b> <span class="chu-phu">— chỉ tài khoản toàn quyền</span></summary>
   <p class="chu-phu">Điền ô còn trống của các việc đã có trên hệ thống (cơ quan/đơn vị trình, lĩnh vực chi tiết, hạn xử lý, văn bản triển khai, ghi chú; kết quả thành minh chứng chữ
     cho việc đã hoàn thành chưa có minh chứng), đổi loại văn bản, đổi chủ trì theo dõi khi tệp ghi rõ. Ô đã có giá trị giữ nguyên; không gửi tin cho cán bộ; mỗi việc ghi diễn biến
-    kèm lý do. Chỉ dùng cho tệp chuyển đổi đã duyệt.</p>
+    kèm lý do. Tệp cũng ghi được hạn ban đầu theo tệp gốc và ngày hoàn thành cụ thể của nhiệm vụ đã hoàn thành chưa có ngày (căn cứ xét đúng hạn, chậm). Chỉ dùng cho tệp
+    chuyển đổi đã duyệt.</p>
   <div class="nx-hang"><label class="nut" for="nxBsTep">Chọn tệp bổ sung (.json)</label><input type="file" id="nxBsTep" class="sr-only" accept=".json,application/json">
     <span id="nxBsTen" class="chu-phu" aria-live="polite"></span></div>
   <div class="nx-hang"><label class="nhan" for="nxBsLyDo">Lý do <b class="gv-bb" aria-hidden="true">*</b></label>
@@ -32,7 +33,7 @@ const boSungHtml = () => `<details class="tam nx-phan nx-bo-sung hidden" id="nxB
 
 const tenLoai = (m) => LOAI_VB.find(([x]) => x === m)?.[1] || m || '';
 const tenGt = (k, v) => (['co_quan_trinh', 'owner_don_vi_ma'].includes(k) ? (danhMucKl().donVi || []).find((d) => d.ma === v)?.ten || v
-  : k === 'owner_tai_khoan' ? findAccount(v)?.full_name || v : k === 'han_xu_ly' ? formatNgay(v) : v);
+  : k === 'owner_tai_khoan' ? findAccount(v)?.full_name || v : ['han_xu_ly', 'han_goc', 'ngay_hoan_thanh'].includes(k) ? formatNgay(v) : v);
 function ketQuaHtml(kq) {
   const doi = kq.viec.filter((x) => x.ket_qua === 'DOI'); const loi = kq.viec.filter((x) => x.ket_qua === 'LOI');
   const vb = kq.van_ban.map((v) => `<li>Văn bản ${esc(v.so_ket_luan || '')} ngày ${esc(formatNgay(v.ngay_ban_hanh) || '')}: ${v.ket_qua === 'LOI' ? `<b>lỗi</b> — ${esc(v.loi || '')}`
