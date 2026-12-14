@@ -56,6 +56,7 @@ Sửa hộp Cập nhật báo "Không lưu được: Chưa lưu được do lỗ
 - Sau khi sửa, Claude kiểm tay staging 14/12 lúc 10:40–10:44 (bản `1d187b4`, phiên `demo_qtht`): cập nhật thường; cập nhật kèm minh chứng nhanh; ghi rồi xoá vướng mắc; cập nhật từ ngăn chi tiết trên màn Việc của tôi — mỗi lần chỉ một thông báo thành công, ngăn chi tiết đổi ngay, không lỗi trang.
 - Trong lúc phát hành phát hiện `SUPABASE_ACCESS_TOKEN` hết hạn (Deploy staging lỗi "Invalid access token"; Backup định kỳ 13/12 đỏ). Chủ dự án thay token lúc 10:36 (loại toàn quyền, 90 ngày, hết hạn khoảng 14/3/2027); Deploy staging chạy lại đạt; Backup chạy tay đạt (`prod-20261214-0336-dinh-ky`).
 - Phát hành: nhánh `release/v3.42.2` → CI xanh → chủ dự án đẩy thẻ `v3.42.2`, duyệt → Claude kiểm production chỉ xem (bản đang chạy; lưu ở hộp Cập nhật do chủ dự án thử, chỉ còn một thông báo) → merge PR phát hành bằng merge commit. Kết quả ghi bổ sung sau khi triển khai.
+- **Kết quả phát hành v3.42.2 (14/12/2026):** chủ dự án đẩy thẻ lúc 10:48, duyệt lúc 10:50; lượt triển khai đạt lúc 10:57 (sao lưu `prod-20261214-0350-v3.42.2`, số dòng khớp; không có migration; bốn Edge Function triển khai lại; thẻ `production` = `310733e`). Claude kiểm production lúc 10:59 ở chế độ xem không đăng nhập: bản v3.42.2, commit `310733e`, ngăn chi tiết mở được, không lỗi trang. PR phát hành #255 merge `7976f33`. Ứng dụng không tự báo có bản mới: người đang mở sẵn cần tải lại trang.
 - Quay lui riêng bản này: phát hành lại thẻ `v3.42.1` (không có migration để lo); lỗi cũ chỉ là câu thông báo sai, không mất dữ liệu.
 
 ## Quay lui
