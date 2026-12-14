@@ -124,6 +124,11 @@ function minhChungNhanh() {
 
 async function luuKlCapNhat() {
   if (!row) return;
+  // v3.42.2: giữ việc đang sửa ở biến riêng và đọc hết các ô trước lệnh ghi đầu tiên. closeKlCapNhat() đặt row = null, người dùng cũng có thể
+  // đóng hộp hoặc mở việc khác trong lúc đang lưu — sau lệnh ghi đầu không đọc row hay các ô nữa. Lỗi cũ (từ giao diện v9 đợt 2): gọi
+  // afterSave(row.id) sau khi đã đóng hộp → báo "Không lưu được" dù đã lưu xong, và danh sách chỉ nạp lại nhờ realtime.
+  const viec = row;
+  const conMo = () => row === viec;   // hộp còn đang mở đúng việc này
   // Ô "chưa xác định được hạn" chỉ có nghĩa khi đang hiện (Có hạn cụ thể, chưa Hoàn thành); khi ẩn thì KHÔNG gửi
   // ly_do_chua_co_han — giữ giá trị DB (việc "Cần điền hạn" hoàn thành mà không có hạn vẫn thoả CHECK 0014;
   // có hạn thì trigger 0015 tự xoá lý do).
@@ -133,46 +138,50 @@ async function luuKlCapNhat() {
     tien_do_ma: $('klCnTienDo').value,
     ...(oChuaCoHanHien ? { ly_do_chua_co_han: chuaCoHan ? $('klCnLyDo').value.trim() || null : null } : {}),
     ngay_hoan_thanh: laHT() ? $('klCnNgayHT').value || null : null,
-    ...(row.theo_1400 ? {} : { minh_chung: $('klCnMinhChung').value.trim() || null }), // việc 1400: minh chứng ở bảng minh_chung, không gửi cột chữ
+    ...(viec.theo_1400 ? {} : { minh_chung: $('klCnMinhChung').value.trim() || null }), // việc 1400: minh chứng ở bảng minh_chung, không gửi cột chữ
     van_ban_trien_khai: $('klCnVanBan').value.trim() || null,
     ghi_chu: $('klCnGhiChu').value.trim() || null,
   };
   // 0103: vướng mắc + người nhận ghi qua dat_vuong_mac (kiểm người nhận, gửi tin đúng người) — chỉ khi đổi.
-  const vm = duocSuaVuongMac(row) && { nd: $('klCnVuongMac').value.trim(), guiCho: $('klCnVmGuiCho').value };
-  const doiVm = vm && (vm.nd !== (row.vuong_mac || '') || (vm.nd && vm.guiCho !== (row.vuong_mac_gui_cho || '')));
-  if (row.loai_thoi_han_ma !== 'KY_BAN_HANH' && !khoaHan()) p.han_xu_ly = chuaCoHan ? null : $('klCnHan').value || null;   // Q7: hạn đã chốt thì không gửi
+  const vm = duocSuaVuongMac(viec) && { nd: $('klCnVuongMac').value.trim(), guiCho: $('klCnVmGuiCho').value };
+  const doiVm = vm && (vm.nd !== (viec.vuong_mac || '') || (vm.nd && vm.guiCho !== (viec.vuong_mac_gui_cho || '')));
+  const giao = !$('klCnGiaoWrap').classList.contains('hidden') && { nguon: $('klCnNguon').value, phoiHop: $('klCnPhoiHop').value.trim() };
+  const doiGiao = giao && (giao.nguon !== (viec.nguon_nhiem_vu_ma || '') || giao.phoiHop !== (viec.don_vi_phoi_hop || ''));
+  if (viec.loai_thoi_han_ma !== 'KY_BAN_HANH' && !khoaHan()) p.han_xu_ly = chuaCoHan ? null : $('klCnHan').value || null;   // Q7: hạn đã chốt thì không gửi
   const loi = kiemTra(p); const mc = minhChungNhanh();
   if (loi || typeof mc === 'string') { notifyError(loi || mc); return; }
+  const tep = mc ? tepDangChon('klCn') : null;
   $('klCnLuu').disabled = true;
+  const moLaiNut = () => { if (conMo()) $('klCnLuu').disabled = false; };
+  const dongHop = () => { if (conMo()) closeKlCapNhat(); };
   try {
-    await capNhatNhiemVu(row.id, p);
+    await capNhatNhiemVu(viec.id, p);
     if (mc) {
-      const tep = tepDangChon('klCn'); let path = null;
+      let path = null;
       try {
-        if (tep) { path = await taiLenTep(row.id, tep); Object.assign(mc, { tep_path: path, tep_ten: tep.name }); }
+        if (tep) { path = await taiLenTep(viec.id, tep); Object.assign(mc, { tep_path: path, tep_ten: tep.name }); }
         await nopMinhChung(mc);
       } catch (e) {   // cập nhật đã lưu — giữ hộp mở để sửa minh chứng rồi Lưu lại (cập nhật lưu lại là vô hại)
         await xoaTepChuaGan(path);
-        notifyError(`Đã cập nhật ${row.ma} nhưng chưa nộp được minh chứng: ${e.message}`); $('klCnLuu').disabled = false; afterSave(row.id); return;
+        notifyError(`Đã cập nhật ${viec.ma} nhưng chưa nộp được minh chứng: ${e.message}`); moLaiNut(); afterSave(viec.id); return;
       }
     }
     if (doiVm) {
-      try { await datVuongMac(row.id, vm.nd, vm.guiCho); } catch (e) {   // cập nhật chính đã lưu — báo đúng phần chưa lưu
-        notifyError(`Đã cập nhật ${row.ma} nhưng chưa lưu được vướng mắc: ${loiDeHieu(e)}`); closeKlCapNhat(); afterSave(row.id); return;
+      try { await datVuongMac(viec.id, vm.nd, vm.guiCho); } catch (e) {   // cập nhật chính đã lưu — báo đúng phần chưa lưu
+        notifyError(`Đã cập nhật ${viec.ma} nhưng chưa lưu được vướng mắc: ${loiDeHieu(e)}`); dongHop(); afterSave(viec.id); return;
       }
     }
-    const giao = !$('klCnGiaoWrap').classList.contains('hidden') && { nguon: $('klCnNguon').value, phoiHop: $('klCnPhoiHop').value.trim() };
-    if (giao && (giao.nguon !== (row.nguon_nhiem_vu_ma || '') || giao.phoiHop !== (row.don_vi_phoi_hop || ''))) {
-      try { await datThongTinGiao(row.id, giao.nguon, giao.phoiHop); } catch (e) {   // cập nhật chính đã lưu — báo đúng phần chưa lưu, không để người dùng gửi lại cả hộp
-        notifyError(`Đã cập nhật ${row.ma} nhưng chưa lưu được nguồn / đơn vị phối hợp: ${loiDeHieu(e)}`); closeKlCapNhat(); afterSave(row.id); return;
+    if (doiGiao) {
+      try { await datThongTinGiao(viec.id, giao.nguon, giao.phoiHop); } catch (e) {   // cập nhật chính đã lưu — báo đúng phần chưa lưu, không để người dùng gửi lại cả hộp
+        notifyError(`Đã cập nhật ${viec.ma} nhưng chưa lưu được nguồn / đơn vị phối hợp: ${loiDeHieu(e)}`); dongHop(); afterSave(viec.id); return;
       }
     }
-    notifySuccess(mc ? `Đã cập nhật ${row.ma} và nộp minh chứng số ${mc.so_hieu} — nhiệm vụ hoàn thành.` : `Đã cập nhật ${row.ma}.`);
-    closeKlCapNhat();
-    afterSave(row.id);
+    notifySuccess(mc ? `Đã cập nhật ${viec.ma} và nộp minh chứng số ${mc.so_hieu} — nhiệm vụ hoàn thành.` : `Đã cập nhật ${viec.ma}.`);
+    dongHop();
+    afterSave(viec.id);
   } catch (e) {
     notifyError('Không lưu được: ' + loiDeHieu(e));
-    $('klCnLuu').disabled = false;
+    moLaiNut();
   }
 }
 

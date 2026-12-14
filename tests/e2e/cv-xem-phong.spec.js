@@ -3,7 +3,7 @@
 // tiết không có Cập nhật / Nộp minh chứng), Tổng quan phòng có thanh lọc + khối Theo loại văn bản; việc P2 của mình: một hộp "Cập nhật" gộp
 // "Nộp minh chứng nhanh" (số hiệu + ngày; cấp nhận mặc định theo việc) → Lưu → nhiệm vụ hoàn thành (Đợt D, 0090). Một phiên mỗi lúc; dữ liệu theo khoá; tự dọn.
 import { test, expect } from '@playwright/test';
-import { NAP, nav } from './lib/app.js';
+import { NAP, nav, khongBaoLoiLuu } from './lib/app.js';
 import { khoaRieng, taoVanBanRieng, donVanBan, kiemThayViec } from './lib/du-lieu.mjs';
 import { ID, dbAdmin, homNay, cong, taoViec, voiPhien } from './lib/pr2b.mjs';
 
@@ -92,6 +92,7 @@ test.describe.serial('Chuyên viên xem cả phòng và cập nhật kèm minh c
       await p.locator('#klCnMcNgay').fill(homNay());
       await p.locator('#klCnLuu').click();
       await expect(p.locator('#toastContainer')).toContainText('nộp minh chứng số 21/BC-E2E — nhiệm vụ hoàn thành', NAP);
+      await khongBaoLoiLuu(p);   // v3.42.2: đã lưu thì không kèm "Không lưu được"
       await expect(p.locator('#klCapNhatModal')).toBeHidden();
       await expect(p.locator(`#klMinhChung-${p2.id}`)).toContainText('21/BC-E2E', NAP);
     });

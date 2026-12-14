@@ -3,7 +3,7 @@
 // thì lưu, dòng đổi nhóm, ô số đổi theo; ngăn chi tiết ghi "nhập bởi" chính chuyên viên. Nhiệm vụ mẫu ở hội nghị 997 (E2E), tự dọn.
 import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
-import { pageAs, nav, soDongKl, NAP } from './lib/app.js';
+import { pageAs, nav, soDongKl, NAP, khongBaoLoiLuu } from './lib/app.js';
 import { getKeys } from './lib/keys.mjs';
 import { E2E_TAG } from './global-setup.mjs';
 import { khoaRieng, taoVanBanRieng, donVanBan, kiemThayViec } from './lib/du-lieu.mjs';
@@ -95,6 +95,7 @@ test.describe.serial('Nhiệm vụ — màn hình chuyên viên', () => {
     await page.locator('#klCnLuu').click();
     await expect(page.locator('#klCapNhatModal')).toBeHidden();
     await expect(page.locator('#toastContainer')).toContainText('Đã cập nhật');
+    await khongBaoLoiLuu(page);   // v3.42.2: đã lưu thì không kèm "Không lưu được"
     const row = page.locator(`#klRow-${nvId}`);
     await expect(row).toHaveAttribute('data-nhom', 'HOAN_THANH', NAP);
     await expect(row).toHaveClass(/\bluc\b/);
