@@ -68,7 +68,8 @@ Mọi lệnh dưới đây gõ trong **Git Bash** tại thư mục repo: `cd "/d
 ## 7. Mọi workflow đỏ với lỗi xác thực Supabase
 - **Dấu hiệu:** deploy-staging, deploy-prod, backup định kỳ đều đỏ ở bước gọi `supabase …` với `401`, `Unauthorized`, `access token` hoặc `Initialising login role` rồi lỗi.
 - **Nguyên nhân:** `SUPABASE_ACCESS_TOKEN` (token cá nhân, 90 ngày) đã hết hạn — dự kiến ~13/12/2026. Phòng ngừa: #11.
-- **Xử lý:** supabase.com → ảnh đại diện → **Account → Access Tokens → Generate new token** (tên có ngày) → sao chép → GitHub repo → **Settings → Secrets and variables → Actions → `SUPABASE_ACCESS_TOKEN` → Update** → mở run đỏ → **Re-run failed jobs**. Xoá token cũ ở supabase.com.
+- **Xử lý:** mở https://supabase.com/dashboard/account/tokens (ảnh đại diện → Account → Access Tokens). Từ 10/2026 nút tạo token của trang này mặc định tạo loại **giới hạn quyền**; dây chuyền gọi `supabase link`, `supabase db query --linked`, `supabase functions deploy` trên cả hai dự án nên hiện dùng token **toàn quyền** như token cũ: chọn **Create legacy token** (token mang nhãn Legacy), tên có ngày; ô hạn dùng **không để mức mặc định ngắn**, chọn mức dài nhất có ngày hết hạn và ghi ngày đó vào `docs/TRANG-THAI.md` mục 5 → sao chép (chỉ hiện một lần) → GitHub repo → **Settings → Secrets and variables → Actions → `SUPABASE_ACCESS_TOKEN` → Update** → mở run đỏ → **Re-run failed jobs**; chạy lại *Backup định kỳ production* nếu lượt gần nhất đỏ. Xoá token cũ ở supabase.com.
+- **Đã gặp 14/12/2026:** Deploy staging lỗi `Invalid access token` ở `supabase link`; lượt Backup định kỳ 13/12 đỏ ở bước "Đếm dòng trước khi dump" (nhật ký không in lý do). Việc nhắc trước hạn chỉ nằm trong tài liệu nên đã bị lỡ.
 - **Khôi phục từ backup?** Không.
 
 ## 8. Phát hành production đỏ giữa chừng
@@ -91,7 +92,7 @@ Mọi lệnh dưới đây gõ trong **Git Bash** tại thư mục repo: `cd "/d
 ## 11. `SUPABASE_ACCESS_TOKEN` sắp hết hạn (phòng ngừa — làm đầu tháng 12/2026)
 - **Dấu hiệu:** chưa có gì hỏng; lịch ở `docs/TRANG-THAI.md` mục 5 nhắc (token tạo 14/9/2026, hạn 90 ngày ~13/12/2026).
 - **Nguyên nhân:** token cá nhân Supabase luôn có hạn; hết hạn thì thành #7 đúng lúc bận.
-- **Xử lý:** supabase.com → **Account → Access Tokens → Generate new token** (tên ghi ngày, ví dụ `github-actions-2026-12`) → GitHub → **Settings → Secrets → `SUPABASE_ACCESS_TOKEN` → Update** → Actions → *Backup định kỳ production* → **Run workflow** → xanh → xoá token cũ → ghi ngày hết hạn mới vào `docs/TRANG-THAI.md` mục 5 (qua PR).
+- **Xử lý:** https://supabase.com/dashboard/account/tokens → **Create legacy token** (lý do và ô hạn dùng: xem #7; tên ghi ngày, ví dụ `github-actions-2026-12`) → GitHub → **Settings → Secrets → `SUPABASE_ACCESS_TOKEN` → Update** → Actions → *Backup định kỳ production* → **Run workflow** → xanh → xoá token cũ → ghi ngày hết hạn mới vào `docs/TRANG-THAI.md` mục 5 (qua PR).
 - **Khôi phục từ backup?** Không.
 
 ## 12. Thêm lĩnh vực mới vào một ngành đang có PCVP kiêm nhiệm (vận hành module KL)
