@@ -5,7 +5,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { getKeys } from './lib/keys.mjs';
-import { pageAs, moViec, NAP } from './lib/app.js';
+import { pageAs, moViec, NAP, khongBaoLoiLuu } from './lib/app.js';
 import { khoaRieng, taoVanBanRieng, donVanBan, kiemThayViec } from './lib/du-lieu.mjs';
 import { homNay, cong, dd } from './lib/pr2b.mjs';
 
@@ -43,6 +43,8 @@ test.describe.serial('Cập nhật nhanh: khoá hạn khi việc đã có hạn 
     await expect(page.locator('#klCnHanKhoa')).toContainText('Điều chỉnh hạn');
     await page.locator('#klCnGhiChu').fill(`${khoa} ghi chú`);
     await page.locator('#klCnLuu').click();
+    await expect(page.locator('#toastContainer')).toContainText(`Đã cập nhật ${v.coHan.ma}.`, NAP);
+    await khongBaoLoiLuu(page);   // v3.42.2: đã lưu thì không kèm "Không lưu được"
     await expect(page.locator('#klCapNhatModal')).toBeHidden(NAP);
     const r = await db.from('nhiem_vu').select('han_xu_ly, ghi_chu').eq('id', v.coHan.id).single();
     expect(r.data).toEqual({ han_xu_ly: HAN, ghi_chu: `${khoa} ghi chú` });
@@ -56,6 +58,8 @@ test.describe.serial('Cập nhật nhanh: khoá hạn khi việc đã có hạn 
     await page.locator('#klCnChuaCoHan').uncheck();
     await page.locator('#klCnHan').fill(HAN_DIEN);
     await page.locator('#klCnLuu').click();
+    await expect(page.locator('#toastContainer')).toContainText(`Đã cập nhật ${v.canDien.ma}.`, NAP);
+    await khongBaoLoiLuu(page);
     await expect(page.locator('#klCapNhatModal')).toBeHidden(NAP);
     await expect.poll(async () => (await db.from('nhiem_vu').select('han_xu_ly').eq('id', v.canDien.id).single()).data.han_xu_ly).toBe(HAN_DIEN);
   });

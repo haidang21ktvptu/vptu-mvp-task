@@ -3,7 +3,7 @@
 // cáo liệt kê ở "Việc cần lãnh đạo quyết định" → Chánh VP xoá trống tại ngăn chi tiết (= đã giải quyết) → thẻ và bảng không còn. Tuần tự, mỗi lúc
 // một phiên (docs/KIEM-THU.md). Việc mẫu chèn bằng service_role theo khoá riêng; tự dọn.
 import { test, expect } from '@playwright/test';
-import { NAP, nav, moViec } from './lib/app.js';
+import { NAP, nav, moViec, khongBaoLoiLuu } from './lib/app.js';
 import { khoaRieng, taoVanBanRieng, donVanBan, donNhiemVuTheoNoiDung } from './lib/du-lieu.mjs';
 import { ID, dbAdmin, homNay, cong, taoViec, voiPhien } from './lib/pr2b.mjs';
 
@@ -29,6 +29,7 @@ test.describe.serial('PR-3 — vướng mắc: Cập nhật nhanh → thẻ Đ�
       await p.locator('#klCnVuongMac').fill(VM);
       await p.locator('#klCnLuu').click();
       await expect(p.locator('#toastContainer')).toContainText(`Đã cập nhật ${V.ma}`, NAP);
+      await khongBaoLoiLuu(p);   // v3.42.2: đã lưu thì không kèm "Không lưu được"
     });
     expect((await db.from('nhiem_vu').select('vuong_mac').eq('id', V.id).single()).data.vuong_mac).toBe(VM);
     const tin = (await db.from('direct_messages').select('receiver_id').eq('nhiem_vu_id', V.id).like('content', 'Vướng mắc%')).data.map((x) => x.receiver_id);

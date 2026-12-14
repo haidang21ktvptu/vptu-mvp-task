@@ -188,6 +188,13 @@ export async function moViec(page, id, ma, { boCuaToi = false } = {}) {
 }
 
 // v3.25 (bảng theo cột): màn Nhiệm vụ 50 dòng mỗi trang — n việc đang lọc ⇒ #klBody ghi data-so-loc = n, trang 1 hiện min(n, 50) dòng.
+// Sau một lần lưu thành công không được kèm thông báo "Không lưu được" (v3.42.2: hộp Cập nhật báo lỗi ngay sau câu "Đã cập nhật…" dù đã lưu
+// xong). Gọi NGAY sau khi thấy thông báo thành công; đọc một lần, không chờ — thông báo tự đóng sau 4 giây nên phép thử phủ định có chờ sẽ đạt giả.
+export async function khongBaoLoiLuu(page) {
+  const loi = (await page.locator('#toastContainer .toast-loi').allInnerTexts()).filter((t) => t.includes('Không lưu được'));
+  expect(loi, 'Thông báo lỗi hiện kèm thông báo đã lưu').toEqual([]);
+}
+
 export async function soDongKl(page, n) {
   await expect(page.locator('#klBody')).toHaveAttribute('data-so-loc', String(n));
   await expect(page.locator('#klBody [id^="klRow-"]')).toHaveCount(Math.min(n, 50));

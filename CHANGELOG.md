@@ -1176,3 +1176,10 @@ Yêu cầu gốc: tách rõ thông báo Nhắn tin khỏi thông báo Chỉ đ�
 - Nay tỷ lệ ghi khi có ít nhất 5 nhiệm vụ xét được; chưa tới 70% thì chữ nhỏ trong vòng ghi "xét N/M" thay cho "đúng hạn" và lời nhắc nêu số nhiệm vụ chưa có ngày hoàn thành cụ thể (CAU-HOI Z-11; không thêm dòng chữ phụ — V-13). Ma trận theo đơn vị: tỷ lệ kèm mẫu số như cũ, "chưa đủ dữ liệu" khi dưới 5 việc. Không dùng lại ngày ước tính.
 - `lib/kl/tong-quan-tang.js` (`tyLeDungHan`, `thieuNgay`), `views/shared/tong-quan/tang-1.js`. Unit test sửa 2 ca (470 ca), ESLint, 300 dòng.
 - Production: kết quả phát hành v3.42.0 và việc nạp tệp bổ sung ghi ở `docs/GO-LIVE-V3.42.md`.
+
+## 124. v3.42.2 — Hộp Cập nhật: không còn báo "Không lưu được" sau khi đã lưu xong (14/12/2026; không migration)
+- Chủ dự án báo 14/12/2026 trên production: cập nhật tiến độ một nhiệm vụ kèm nộp minh chứng, hệ thống báo "Đã cập nhật … và nộp minh chứng … — nhiệm vụ hoàn thành" rồi báo tiếp "Không lưu được: Chưa lưu được do lỗi hệ thống". Dữ liệu đã lưu đủ; câu báo lỗi là sai.
+- Nguyên nhân, có từ giao diện v9 đợt 2 (02/10/2026): `luuKlCapNhat` đóng hộp (`closeKlCapNhat` đặt `row = null`) rồi mới gọi `afterSave(row.id)`, nên lỗi đọc thuộc tính của `null` rơi vào nhánh báo "Không lưu được" và lệnh nạp lại sau khi ghi không chạy (danh sách chỉ đổi nhờ realtime). Gặp ở mọi lần lưu thành công bằng hộp Cập nhật, có hay không kèm minh chứng; e2e cũ chỉ kiểm câu báo thành công nên không bắt được.
+- Sửa `views/shared/kl/cap-nhat-modal.js`: giữ việc đang sửa ở biến riêng và đọc hết các ô (cả tệp, nguồn, đơn vị phối hợp) trước lệnh ghi đầu tiên; sau đó không đọc `row` nữa, nên đóng hộp hoặc mở việc khác trong lúc đang lưu không làm các lệnh ghi kế tiếp nhằm sang việc khác; chỉ đóng hộp, mở lại nút Lưu khi hộp còn mở đúng việc đó.
+- Rà 310 tệp giao diện tìm cùng kiểu lỗi (đọc biến của tệp sau khi hàm đóng đã đặt về null): chỉ có ba chỗ, đều trong tệp này.
+- Kiểm thử: e2e thêm `khongBaoLoiLuu` (đọc ngay các thông báo lỗi sau câu "Đã cập nhật…", không chờ vì thông báo tự đóng sau 4 giây) ở `cv-xem-phong`, `cap-nhat-nhanh-han`, `pr3-vuong-mac`, `kl-chuyen-vien`; unit 470 ca, ESLint, 300 dòng.
