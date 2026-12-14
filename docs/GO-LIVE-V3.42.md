@@ -48,6 +48,16 @@ Sửa vòng "Hoàn thành đúng hạn" của Tổng quan (CAU-HOI Z-11, CHANGEL
 
 **Tệp bổ sung — ĐÃ GHI ngày 14/12/2026 lúc 09:13:** chủ dự án yêu cầu "hoàn thành web app" và đăng nhập `qt_vptu` lúc 09:08; Claude chọn tệp (bản có `so_hoi_nghi`), ghi lý do, xem trước lại (70 việc, 70 bổ sung, 0 lỗi; 68 ngày khớp tệp từng dòng) rồi bấm "Ghi vào hệ thống"; hộp xác nhận của ứng dụng được bấm đồng ý trên thẻ của chủ dự án. Kết quả: "Đã ghi: 70 việc · 70 việc bổ sung · 0 giữ nguyên · 0 lỗi"; hai văn bản nội bộ đổi sang Văn bản khác (mỗi văn bản 1 việc). Số liệu production sau khi ghi (đọc ở tệp tổng hợp và Tổng quan, 09:15): kết luận Ban Thường vụ 32 văn bản, 185 nhiệm vụ, 163 đã hoàn thành — 55 đúng hạn, 22 chậm so với hạn ban đầu, 63 không có hạn ban đầu, 23 chưa có ngày hoàn thành cụ thể — và 22 chưa hoàn thành (1 chậm tiến độ); so với dự tính ngày 10/12 (55, 21, 63, 23) chỉ khác một nhiệm vụ hoàn thành chậm sau ngày trích số liệu. Văn bản khác: 8 văn bản, 14 nhiệm vụ. Vòng "Hoàn thành đúng hạn": 71%, xét 121/315 (còn 194 nhiệm vụ chưa có ngày hoàn thành cụ thể, phần lớn thuộc thông báo của Thường trực).
 
+## Bản v3.42.2 (không migration)
+Sửa hộp Cập nhật báo "Không lưu được: Chưa lưu được do lỗi hệ thống" ngay sau câu "Đã cập nhật …" dù dữ liệu đã lưu đủ (chủ dự án báo 14/12/2026 09:36 trên production; CHANGELOG 124). Nguyên nhân: `luuKlCapNhat` gọi `afterSave(row.id)` sau khi `closeKlCapNhat()` đã đặt `row = null` (có từ 02/10/2026; mọi lần lưu bằng hộp này đều gặp). Chỉ đổi `frontend/src/views/shared/kl/cap-nhat-modal.js` và bốn kịch bản e2e; không đổi cơ sở dữ liệu, không đổi Edge Function.
+
+- PR #253 merge `1d187b4` (CI: build, unit 470 ca, ESLint, 300 dòng, e2e 197 đạt và 4 bỏ qua). Bộ cài trên `main`: gói sản phẩm, cài thử trên Supabase trống, tệp cài tự kiểm đều đạt.
+- Trước khi sửa, tái hiện trên staging (NV-15699, cập nhật thường): thông báo thành công rồi 9 mili giây sau thông báo lỗi.
+- Sau khi sửa, Claude kiểm tay staging 14/12 lúc 10:40–10:44 (bản `1d187b4`, phiên `demo_qtht`): cập nhật thường; cập nhật kèm minh chứng nhanh; ghi rồi xoá vướng mắc; cập nhật từ ngăn chi tiết trên màn Việc của tôi — mỗi lần chỉ một thông báo thành công, ngăn chi tiết đổi ngay, không lỗi trang.
+- Trong lúc phát hành phát hiện `SUPABASE_ACCESS_TOKEN` hết hạn (Deploy staging lỗi "Invalid access token"; Backup định kỳ 13/12 đỏ). Chủ dự án thay token lúc 10:36 (loại toàn quyền, 90 ngày, hết hạn khoảng 14/3/2027); Deploy staging chạy lại đạt; Backup chạy tay đạt (`prod-20261214-0336-dinh-ky`).
+- Phát hành: nhánh `release/v3.42.2` → CI xanh → chủ dự án đẩy thẻ `v3.42.2`, duyệt → Claude kiểm production chỉ xem (bản đang chạy; lưu ở hộp Cập nhật do chủ dự án thử, chỉ còn một thông báo) → merge PR phát hành bằng merge commit. Kết quả ghi bổ sung sau khi triển khai.
+- Quay lui riêng bản này: phát hành lại thẻ `v3.42.1` (không có migration để lo); lỗi cũ chỉ là câu thông báo sai, không mất dữ liệu.
+
 ## Quay lui
 Theo `docs/kien-truc.md` mục 6 và `docs/xu-ly-su-co.md`.
 - Lỗi trước bước áp migration: production chưa đổi gì.
