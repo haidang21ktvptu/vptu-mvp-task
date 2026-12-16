@@ -24,7 +24,7 @@ import { chiXem } from '../../../lib/kl/pham-vi.js';
 import { oMucTieuHtml, khoiMucTieuHtml, tenMucTieuViec, napMucTieu } from './muc-tieu.js';   // v3.24 (0105): mục tiêu then chốt
 import { khoiGiaiNganHtml, hangGiaiNganHtml, napGiaiNgan } from './giai-ngan.js';   // v3.28 (0119): giải ngân vốn
 import { nutQuyenHtml, khoiQuyenHtml } from './nut-quyen.js';   // v3.29 (0123–0126): điều chỉnh hạn, đổi chủ trì, quyền tài khoản quản trị
-import { chiXemVoi } from '../../../lib/kl/quyen-them.js';
+import { chiXemVoi, duocGiaoTiepXuong } from '../../../lib/kl/quyen-them.js';
 import { hienGiaTri } from '../../../lib/kl/gia-tri.js';
 import { ghiViec, dangKyViecTrongMan } from '../../shell/duong-dan.js';
 
@@ -63,8 +63,8 @@ function hanhDongHtml(r, nhanViec = []) {
   const tuChoi = laBenTrong(r) && mo && !r.bi_tu_choi && !r.tu_choi_cho && (!r.toi_da_xac_nhan || (['A1', 'A2'].includes(state.user?.role_group) && !nhanTay));
   // Giao tiếp xuống (v8 đợt 4): chủ trì theo dõi của việc chưa hoàn thành (cán bộ chủ trì; việc giao cho phòng / Văn phòng: Trưởng phòng / Chánh VP —
   // nguoi_theo_doi nội bộ, 0128), và vai được giao việc (A1/A2/quan_tri_kl; 0085: cả chuyên viên — chuyên viên chủ trì tách việc được giao thành việc
-  // con cho chuyên viên khác; giao_viec là chốt).
-  const giaoTiep = mo && (r.owner_tai_khoan === state.user?.id || r.nguoi_theo_doi === state.user?.id) && (['A1', 'A2', 'A3'].includes(state.user?.role_group) || Boolean(state.user?.quan_tri_kl));
+  // con cho chuyên viên khác). v3.43 (0153): thư ký Thường trực, tài khoản toàn quyền giao tiếp xuống từ mọi việc chưa hoàn thành. giao_viec là chốt.
+  const giaoTiep = mo && duocGiaoTiepXuong(r, state.user);
   return `<div class="hanh-dong">
     ${laBenTrong(r) && mo && !r.toi_da_xac_nhan ? nut('xacNhanNhanViec', 'Xác nhận đã nhận việc', 'lam') : ''}
     ${tuChoi ? nut('moO', 'Từ chối', '', `data-o="oTcNgan-${r.id}"`) : ''}

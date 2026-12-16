@@ -153,7 +153,7 @@ export function phan1den4({ P1, P2, hinh, p, steps, bullets, luuY, bang, khoangT
       'Bấm **Giao việc** (hoặc **Giao 3 việc**…). Mỗi người được giao có thông báo ngay; việc đồng chí tự nhận nằm ở **Việc của tôi**, việc giao người khác ở **Việc tôi đã giao**.',
     ]),
     ...hinh('a3-11-giao-viec.jpg', 'Chuyên viên nhập nhiệm vụ từ một văn bản: ô Thay mặt để trống (giao thẳng), thẻ 1 giao chuyên viên khác — thẻ 2 giao chính mình, nút Giao 2 việc ở cuối biểu mẫu'),
-    p('Việc đã được giao cho đồng chí mà cần tách cho người khác cùng làm: mở việc, bấm **Giao tiếp xuống** — biểu mẫu mở sẵn văn bản của việc gốc.'),
+    p('Việc đã được giao cho đồng chí mà cần tách cho người khác cùng làm: mở việc, bấm **Giao tiếp xuống** — biểu mẫu mở sẵn văn bản của việc gốc. Nút này chỉ có với cán bộ chủ trì theo dõi của việc đó; riêng **thư ký Thường trực** có nút ở mọi việc chưa hoàn thành (v3.43) — khi đó cán bộ chủ trì theo dõi của việc gốc được báo tin và Diễn biến của việc gốc ghi một dòng *Giao tiếp xuống*.'),
     p('Trên **việc mình đã giao**, đồng chí là người xử lý chính (lãnh đạo được báo, không bắt buộc làm gì):'),
     ...bullets([
       '**Sửa thông tin giao** (nút bút trong ngăn chi tiết) và **duyệt đề nghị sửa** của người thực hiện.',

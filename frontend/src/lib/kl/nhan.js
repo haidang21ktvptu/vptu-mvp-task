@@ -123,6 +123,7 @@ export const TEN_COT = {
   giai_ngan: 'Giải ngân vốn',   // 0119: nhập / xoá kỳ số liệu, gắn / đổi / bỏ theo dõi
   van_ban_trich_yeu: 'Trích yếu văn bản',   // 0046 dat_trich_yeu_van_ban — trước đây diễn biến hiện tên cột thô (kiểm tay 18/10)
   dieu_chinh_han: 'Điều chỉnh hạn', doi_chu_tri: 'Đổi chủ trì theo dõi', sua_toan_bo: 'Tài khoản quản trị sửa thông tin', mo_lai: 'Mở lại nhiệm vụ',   // 0123–0125
+  giao_tiep_xuong: 'Giao tiếp xuống',   // 0153: thư ký Thường trực / tài khoản quản trị giao tiếp xuống từ việc người khác chủ trì — dòng ghi ở việc cha
   van_ban_sua: 'Sửa văn bản giao', sua_minh_chung: 'Sửa minh chứng', go_minh_chung: 'Gỡ minh chứng',   // 0126
   ngay_hoan_thanh_bo_sung: 'Ngày hoàn thành bổ sung',   // 0141
 };

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { laThuKyTT, thuKyGhi, chiXemVoi, chuTriTheoDoi, cheDoDieuChinhHan, duocDoiChuTri, duocSuaToanBo, duocMoLai, duocSuaVanBan, duocSuaMinhChung, duocGoMinhChung,
-  ghiChuHanMoi, nguoiNhapChoLanhDao } from '../src/lib/kl/quyen-them.js';
+  ghiChuHanMoi, nguoiNhapChoLanhDao, duocGiaoTiepXuong } from '../src/lib/kl/quyen-them.js';
 import { hoSoHieuDung } from '../src/lib/toan-quyen.js';
 
 const HOM_NAY = '2026-10-22';
@@ -97,4 +97,20 @@ test('v3.37 (0143): người nhập việc cho lãnh đạo tự chủ trì — 
   assert.equal(nguoiNhapChoLanhDao({ tao_boi: 'tp', giao_thay_mat_cho: 'tp', owner_tai_khoan: 'tp' }, { id: 'tp', role_group: 'A2' }), false);
   assert.equal(nguoiNhapChoLanhDao(viec, { ...cv, toan_quyen: true }), false, 'tài khoản quản trị');
   assert.equal(nguoiNhapChoLanhDao(null, cv), false); assert.equal(nguoiNhapChoLanhDao(viec, null), false);
+});
+
+test('v3.43 (0153): giao tiếp xuống — chủ trì theo dõi của việc, thư ký Thường trực, tài khoản quản trị; việc chưa hoàn thành; Thường trực không giao tiếp xuống', () => {
+  const v = viec();   // chủ trì: cv; người đại diện (nội bộ): td
+  assert.equal(duocGiaoTiepXuong(v, CV), true, 'cán bộ chủ trì');
+  assert.equal(duocGiaoTiepXuong(v, TD), true, 'người đại diện của chủ trì (việc của phòng: Trưởng phòng)');
+  assert.equal(duocGiaoTiepXuong(v, KHAC), false, 'chuyên viên khác — kể cả người giao, người nhập việc');
+  assert.equal(duocGiaoTiepXuong({ ...v, tao_boi: 'khac' }, KHAC), false, 'người nhập việc không phải chủ trì');
+  assert.equal(duocGiaoTiepXuong(v, TK), true, 'thư ký Thường trực: việc người khác chủ trì');
+  assert.equal(duocGiaoTiepXuong({ ...v, trong_pham_vi: false }, TK), true, 'thư ký: cả việc ngoài phạm vi cũ');
+  assert.equal(duocGiaoTiepXuong(v, { ...TK, role_group: 'A2' }), true, 'thư ký là Trưởng phòng');
+  assert.equal(duocGiaoTiepXuong(v, QT), true, 'tài khoản quản trị');
+  for (const u of [CV, TD, TK, QT]) assert.equal(duocGiaoTiepXuong(viec({ tien_do_ma: 'HOAN_THANH' }), u), false, 'việc đã hoàn thành');
+  assert.equal(duocGiaoTiepXuong(v, { ...TK, bi_khoa: true }), false, 'thư ký bị khoá');
+  assert.equal(duocGiaoTiepXuong({ ...v, owner_tai_khoan: 'a0' }, { id: 'a0', role_group: 'A0' }), false, 'Thường trực');
+  assert.equal(duocGiaoTiepXuong(null, CV), false); assert.equal(duocGiaoTiepXuong(v, null), false);
 });

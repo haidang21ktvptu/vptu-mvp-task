@@ -55,13 +55,14 @@ describe('0087–0088 — thông tin nguồn, mã theo nguồn (STT), loại vă
       [[1, null, 'BAN_TO_CHUC', 'KL_BCH'], [2, 'A', 'BAN_TO_CHUC', 'KL_BCH'], [3, null, 'BAN_TO_CHUC', 'KL_BCH']]);
   });
 
-  test('4. Giao tiếp xuống kế thừa ba ô nguồn của việc cha (chỉ việc thấy được); Thường trực giao → Thường trực chỉ đạo là chính người giao', async () => {
-    const r = await giao('demo_truongphong', { van_ban_id: vb1, nhiem_vu_cha: d1 });
+  test('4. Giao tiếp xuống kế thừa ba ô nguồn của việc cha; 0153: chỉ chủ trì theo dõi của việc cha giao tiếp xuống; Thường trực giao → Thường trực chỉ đạo là chính người giao', async () => {
+    // 0153 (v3.43): d1 do demo_cv1 chủ trì (người theo dõi nội bộ = chủ trì từ 0128) — chủ trì tách việc cho chính mình; Trưởng phòng (lãnh đạo trong
+    // phạm vi, không chủ trì) và chuyên viên không thấy việc cha đều bị chặn (trước 0153: nhận việc cha bất kỳ, việc không thấy được thì không kế thừa).
+    const r = await giao('demo_cv1', { van_ban_id: vb1, nhiem_vu_cha: d1 });
     assertOk(r, 'giao tiếp xuống'); const x = await doc(r.data.id);
     assert.deepEqual([x.stt_van_ban, x.muc_quan_trong, x.co_quan_trinh, x.thuong_truc_chi_dao], [3, 'B', 'DANG_UY_UBND', IDS.a0]);
-    const an = await giao('demo_cv2', { van_ban: vb(), owner_don_vi_ma: 'QUAN_TRI', owner_tai_khoan: IDS.cv2, nhiem_vu_cha: d1 });   // cv2 không thấy việc cha
-    assertOk(an, 'giao với việc cha không thấy được'); const z = await doc(an.data.id);
-    assert.deepEqual([z.muc_quan_trong, z.co_quan_trinh, z.thuong_truc_chi_dao], [null, null, null], 'không kế thừa từ việc không thấy được');
+    loi(await giao('demo_truongphong', { van_ban_id: vb1, nhiem_vu_cha: d1 }), /giao tiếp xuống từ nhiệm vụ đó/, 'Trưởng phòng không chủ trì việc cha');
+    loi(await giao('demo_cv2', { van_ban: vb(), owner_don_vi_ma: 'QUAN_TRI', owner_tai_khoan: IDS.cv2, nhiem_vu_cha: d1 }), /giao tiếp xuống từ nhiệm vụ đó/, 'việc cha không thấy được');
     const a = await giao('demo_a0', { van_ban: vb('KHAC'), owner_don_vi_ma: 'VAN_PHONG_TINH_UY', owner_tai_khoan: IDS.cvp });
     assertOk(a, 'Thường trực giao'); assert.equal((await doc(a.data.id)).thuong_truc_chi_dao, IDS.a0);
   });
