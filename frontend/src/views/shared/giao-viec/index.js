@@ -189,7 +189,10 @@ export async function openGiaoViec(opts = {}) {
   show('klThThayMatWrap', canThayMat());
   // Kiểm tay 18/10: mở biểu mẫu luôn ở "Văn bản mới" (trước đây chọn sẵn văn bản mới nhất của người khác — nhập tay dễ giao nhầm văn bản).
   const vbGiu = cha?.van_ban_id || opts.vanBan; if (vbGiu && timTrongDs(vbGiu)) $('klThVanBan').value = vbGiu; // giao tiếp xuống / giao thêm từ văn bản: đúng văn bản đó
-  setText('gvCha', cha ? `Giao tiếp xuống từ ${cha.ma}: ${cha.noi_dung}` : ''); show('gvCha', Boolean(cha)); $('gvCha').dataset.id = cha?.id || '';
+  // v3.43 (0153): thư ký Thường trực / tài khoản quản trị giao tiếp xuống từ việc người khác chủ trì — nói rõ chủ trì của việc đó được báo.
+  const khacChuTri = cha && cha.owner_tai_khoan !== state.user?.id && cha.nguoi_theo_doi !== state.user?.id;
+  setText('gvCha', cha ? `Giao tiếp xuống từ ${cha.ma}: ${cha.noi_dung}${khacChuTri ? ' — đồng chí không phải cán bộ chủ trì theo dõi của nhiệm vụ này; cán bộ chủ trì theo dõi được báo khi giao.' : ''}` : '');
+  show('gvCha', Boolean(cha)); $('gvCha').dataset.id = cha?.id || '';
   show('gvLuoiWrap', !cha && !opts.dienSan);   // giao tiếp xuống / hoàn thiện dòng chờ nhập Excel: một việc, không thêm thẻ
   $('klThLoaiVB').innerHTML = LOAI_VAN_BAN.map(([ma, ten]) => opt(ma, ten, ma === 'KL_BTV')).join('');
   $('klThNgayBH').max = homNay; $('klThNgayNhanVB').max = homNay;

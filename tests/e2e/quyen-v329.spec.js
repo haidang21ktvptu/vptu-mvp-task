@@ -3,7 +3,9 @@
 //    Diễn biến, tiêu đề ngăn theo hạn mới, chuông của chủ trì không có tin mình gửi; v3.34 (0131 — CAU-HOI T-1, T-2): việc do Trưởng phòng nhập
 //    (chủ trì không phải người nhập — như người được chuyển sang làm chủ trì): nút "Sửa thông tin giao" (không còn "Đề nghị sửa"), sửa mô tả sản
 //    phẩm ngay; việc đã quá hạn: chủ trì vẫn tự điều chỉnh hạn, lịch sử ghi lại.
-// 2. Thư ký Thường trực (demo_e2e_tk, cờ tạm): việc ngoài phạm vi cũ không còn "Chỉ xem"; nộp minh chứng → hoàn thành; đổi chủ trì theo dõi.
+// 2. Thư ký Thường trực (demo_e2e_tk, cờ tạm): việc ngoài phạm vi cũ không còn "Chỉ xem"; nộp minh chứng → hoàn thành; đổi chủ trì theo dõi;
+//    v3.43 (0153 — CAU-HOI AA-1): việc người khác chủ trì có nút "Giao tiếp xuống" — biểu mẫu ghi rõ chủ trì việc đó được báo; giao cho Trưởng phòng
+//    (nhóm Lãnh đạo) → việc con ghi người giao = Trưởng phòng, người nhập = thư ký; Diễn biến của việc cha có dòng "Giao tiếp xuống".
 // 3. Tài khoản quản trị (demo_e2e_tq, cờ toàn quyền tạm): việc đã hoàn thành — "Sửa văn bản giao" (trích yếu), "Sửa toàn bộ thông tin" (ghi chú),
 //    "Sửa" minh chứng (trích yếu), "Mở lại nhiệm vụ" (minh chứng chuyển "Bị trả lại").
 // 4. v3.32 (0130): chủ trì theo dõi (demo_e2e_nv) sửa minh chứng việc đã hoàn thành, đã có chất lượng — đổi số hiệu, gắn tệp qua ô "Chọn tệp mới…"
@@ -11,7 +13,7 @@
 // Dữ liệu riêng theo khoá E2E-TEST-Q329-<project>; cờ thu lại ở afterAll. Chạy MỘT MÌNH (project v329-quyen, nối cuối chuỗi): đổi cờ tài khoản dùng chung.
 import { existsSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { moViec, NAP } from './lib/app.js';
+import { moViec, moGiaoViec, chonPhanLoai, NAP } from './lib/app.js';
 import { storageStatePath } from './lib/roles.mjs';
 import { khoaRieng, taoVanBanRieng, donVanBan } from './lib/du-lieu.mjs';
 import { ID, dbAdmin, datCo, voiPhien, homNay, cong, taoMinhChung } from './lib/pr2b.mjs';
@@ -38,6 +40,7 @@ test.describe.serial('Quyền sửa v3.29 — điều chỉnh hạn, thư ký Th
     await viec(vbId, 'QUA_HAN', { han_xu_ly: cong(homNay(), -2) });
     await viec(vbId, 'NGOAI_PV', { owner_tai_khoan: ID.e2eKl, nguoi_theo_doi: ID.e2eKl });
     await viec(vbId, 'DOI_CT', { owner_tai_khoan: ID.e2eKl, nguoi_theo_doi: ID.e2eKl });
+    await viec(vbId, 'GIAO_TX', { owner_tai_khoan: ID.e2eKl, nguoi_theo_doi: ID.e2eKl });   // v3.43: thư ký giao tiếp xuống từ việc người khác chủ trì
     await viec(vbId, 'XONG', { tien_do_ma: 'HOAN_THANH', ngay_hoan_thanh: cong(homNay(), -5), nguon: 'excel', chat_luong: 'DAT' });
     v.mcXong = await taoMinhChung(db, v.XONG.id, ID.e2eNv, `${khoa}/MC`);
     await viec(vbId, 'MC_CT', { tien_do_ma: 'HOAN_THANH', ngay_hoan_thanh: homNay(), nguon: 'excel', chat_luong: 'DAT' });
@@ -112,8 +115,9 @@ test.describe.serial('Quyền sửa v3.29 — điều chỉnh hạn, thư ký Th
     });
   });
 
-  test('2. Thư ký Thường trực: việc ngoài phạm vi cũ ghi được — nộp minh chứng (hoàn thành), đổi chủ trì theo dõi', async ({ browser }, testInfo) => {
+  test('2. Thư ký Thường trực: việc ngoài phạm vi cũ ghi được — nộp minh chứng (hoàn thành), đổi chủ trì theo dõi; v3.43: giao tiếp xuống từ việc người khác chủ trì', async ({ browser }, testInfo) => {
     test.skip(!existsSync(storageStatePath('E2E_TK')), 'Chưa có demo_e2e_tk trên project này (seed-demo.mjs).');
+    test.setTimeout(150_000);
     await datCo(db, ID.e2eTk, { thu_ky_thuong_truc: true });
     await voiPhien(browser, 'E2E_TK', testInfo, async (p) => {
       const row = await moViec(p, v.NGOAI_PV.id, v.NGOAI_PV.ma);
@@ -133,6 +137,25 @@ test.describe.serial('Quyền sửa v3.29 — điều chỉnh hạn, thư ký Th
       await expect.poll(async () => (await doc('DOI_CT', 'owner_tai_khoan')).owner_tai_khoan, NAP).toBe(ID.cv1);
       const ls = await db.from('lich_su').select('gia_tri_moi').eq('nhiem_vu_id', v.DOI_CT.id).eq('cot', 'doi_chu_tri');
       expect(ls.data[0]?.gia_tri_moi).toMatch(/^chủ trì: .* → Demo Chuyên viên Một — lý do: /);
+      // v3.43 (0153): việc do demo_e2e_kl chủ trì — thư ký có nút Giao tiếp xuống; giao cho Trưởng phòng (ghi như nhập thay lãnh đạo, 0143)
+      await moViec(p, v.GIAO_TX.id, v.GIAO_TX.ma);
+      const nutGiao = p.locator(`#klGiaoTiep-${v.GIAO_TX.id}`);
+      await expect(nutGiao).toBeVisible();
+      await moGiaoViec(p, () => nutGiao.click());
+      await expect(p.locator('#gvCha')).toContainText(`Giao tiếp xuống từ ${v.GIAO_TX.ma}`);
+      await expect(p.locator('#gvCha')).toContainText('không phải cán bộ chủ trì theo dõi của nhiệm vụ này');
+      await expect(p.locator('#klThVanBan')).toHaveValue(vbId);
+      await p.locator('#klThNoiDung').fill(`${khoa} việc con thư ký giao tiếp xuống`);
+      await p.locator('#klThOwner').selectOption(`tk:${ID.tp}`);
+      await p.locator('#klThSanPham').selectOption('BAO_CAO'); await p.locator('#klThHan').fill(cong(homNay(), 10));
+      await chonPhanLoai(p);
+      await expect(p.locator('#gvConThieu')).toHaveText('', NAP); await expect(p.locator('#klThLuu')).toBeEnabled();
+      await p.locator('#klThLuu').click();
+      await expect(p.locator('#toastContainer')).toContainText('Đã giao việc', NAP);
+      await expect.poll(async () => ((await db.from('nhiem_vu').select('owner_tai_khoan, tao_boi, giao_thay_mat_cho').eq('nhiem_vu_cha', v.GIAO_TX.id)).data || [])
+        .map((x) => [x.owner_tai_khoan, x.tao_boi, x.giao_thay_mat_cho]), NAP).toEqual([[ID.tp, ID.e2eTk, ID.tp]]);
+      const gt = await db.from('lich_su').select('gia_tri_moi').eq('nhiem_vu_id', v.GIAO_TX.id).eq('cot', 'giao_tiep_xuong');
+      expect(gt.data[0]?.gia_tri_moi).toMatch(/ cho Demo Trưởng phòng — thư ký Thường trực giao$/);
     });
     await datCo(db, ID.e2eTk, { thu_ky_thuong_truc: false });
   });

@@ -1,5 +1,6 @@
-// v8 đợt 4 — màn hình cây "Theo văn bản" (A0/A1): Chánh Văn phòng tạo qua RPC giao_viec (token vai, RLS thật) một văn bản mới + việc cấp 1
-// + việc giao tiếp xuống (nhiem_vu_cha) và đặt trích yếu (van_ban_dat_trich_yeu 0046) → mở menu "Theo văn bản" → thấy gốc (số hiệu, trích yếu,
+// v8 đợt 4 — màn hình cây "Theo văn bản" (A0/A1): Chánh Văn phòng tạo qua RPC giao_viec (token vai, RLS thật) một văn bản mới + việc cấp 1;
+// cán bộ chủ trì việc đó (demo_e2e_kl) giao tiếp xuống (nhiem_vu_cha — v3.43, 0153: chỉ chủ trì theo dõi của việc cha, thư ký Thường trực, tài khoản
+// quản trị giao tiếp xuống); Chánh Văn phòng đặt trích yếu (van_ban_dat_trich_yeu 0046) → mở menu "Theo văn bản" → thấy gốc (số hiệu, trích yếu,
 // thanh tiến độ 0/2), nhánh cấp 1 chứa nhánh cấp 2, thu gọn/mở rộng, lọc trạng thái → bấm nhánh mở #klChiTiet trong ngăn chi tiết dùng chung ngay
 // trên trang (v9 đợt 2). Dữ liệu tự dọn theo khoá riêng.
 import { test, expect } from '@playwright/test';
@@ -33,7 +34,7 @@ test.describe.serial('Theo văn bản — cây văn bản → nhiệm vụ → v
       van_ban: { loai: 'CONG_VAN', so_ket_luan: khoa, ngay_ban_hanh: congNgay(homNay, -5), ngay_nhan: homNay } } });
     if (r1.error) throw new Error(`giao_viec (cấp 1) thất bại: ${r1.error.message}`);
     cha = r1.data; vbId = cha.van_ban_id;
-    const r2 = await a1.rpc('giao_viec', { p: { ...chung, noi_dung: `${E2E_TAG} TVB việc giao tiếp xuống ${testInfo.project.name}`, van_ban_id: vbId, nhiem_vu_cha: cha.id } });
+    const r2 = await clientCuaVai('E2E_KL').rpc('giao_viec', { p: { ...chung, noi_dung: `${E2E_TAG} TVB việc giao tiếp xuống ${testInfo.project.name}`, van_ban_id: vbId, nhiem_vu_cha: cha.id } });   // chủ trì việc cấp 1 tách việc cho chính mình
     if (r2.error) throw new Error(`giao_viec (giao tiếp xuống) thất bại: ${r2.error.message}`);
     con = r2.data;
     const r3 = await a1.rpc('van_ban_dat_trich_yeu', { p_id: vbId, p_trich_yeu: TRICH_YEU });
